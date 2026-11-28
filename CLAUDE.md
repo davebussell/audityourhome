@@ -532,7 +532,14 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
 - **Title test, live with this push:** the Toronto, Montréal and Winnipeg energy cost calculators lead their title and description
   with the dollar figures (`TITLE_TEST` in `src/lib/calc/pages/energy.ts`, which has the baseline). Read Search Console for those
   three pages four weeks after the deploy; revert a city that loses position.
-- **Live from GitHub (2026-11-28), `6a84981`** (the gate fix, the regenerated place pages and the title test): audityourhome.ca
+- **Live from GitHub (2026-11-28), `d2743b5`** (the Ontario well water sections and the shorter well water titles): audityourhome.ca
+  deploy `6b0b30bf8040e1789c8cf884`, audityourhome.com `6b0b30bf24a3f03de6d29c14`, audityourbuilding.com
+  `6b0b30bf3f59731f102951af`. Checked in Dave's Chrome: the Brampton, Ottawa and London well water pages (new section, first
+  FAQ, short titles), Calgary's title without "free", the Caledon area page's Peel sites, `/plan/`, `/geo.json`, the sitemap, one
+  GA tag on each site, the .com Phoenix page, the building site's Toronto page and request form.
+- **A commit that changes only notes** (this file, a README) can be pushed with `[skip netlify]` in its message: Netlify then
+  builds nothing, so the push costs no credits and the live sites stay on the last built commit.
+- **Before that, `6a84981`** (the gate fix, the regenerated place pages and the title test): audityourhome.ca
   deploy `6b0b2d4dc5c5c7b283bd526a`, audityourhome.com `6b0b2d4de05d28b004e72063`, audityourbuilding.com
   `6b0b2d4dd645c8532cc1ec40`. Checked in Dave's Chrome: the Saint John heat loss page's scale check (11 kW), no old deadline on
   the Toronto pages, the Toronto calculator's test title, the Okanagan humidity section, `/geo.json`, one GA tag on each site,
