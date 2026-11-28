@@ -9,7 +9,8 @@
     "radonLending": {
       "label": "Take Action on Radon — radon monitor lending programs (page updated 2026-04-17)",
       "href": "https://takeactiononradon.ca/resources/lending-programs/"
-    }
+    },
+    "cityNote": "cityUnits maps each Ontario city page (tools/local-pages) to its health unit; wells.whereByCity is the pick-up and drop-off text for that city. Units and city texts marked checked 2026-11-28 were read that day on the health unit's own page (WebFetch) and, for laboratory hours, on Public Health Ontario's well water testing page. Public bodies only: no private labs are named (Dave, 2026-11-16)."
   },
   "hu2007": {
     "3534": {
@@ -62,7 +63,10 @@
         "frequency": "The health unit says regular testing is the best way to make sure your water stays safe, because private water quality can change over time; it doesn't set a schedule.",
         "chemistry": "Public Health Ontario doesn't test for chemicals or minerals; for those, use a licensed private laboratory.",
         "url": "https://www.simcoemuskokahealth.org/Topics/SafeWater/drinkingwater.aspx",
-        "updated": "May 6, 2026"
+        "updated": "May 6, 2026",
+        "whereByCity": {
+          "barrie": "In Barrie, pick up a bottle at the Simcoe Muskoka District Health Unit's Barrie office Monday to Friday, 8:30 a.m. to 4:30 p.m., and drop the sample off there Monday to Thursday before 4:30 p.m.; health unit offices take no samples on Fridays."
+        }
       },
       "radon": {
         "text": "The health unit says the best time to test is fall to spring, that lower levels such as basements are at greater risk, and that Tarion's warranty covers radon mitigation in new Ontario homes 7 years old or less.",
@@ -74,7 +78,7 @@
       "short": "York Region",
       "wells": {
         "free": "Free bacteria testing for owners of private drinking-water wells, analyzed by Public Health Ontario for total coliforms and E. coli.",
-        "where": "Pick up bottles weekdays from 8:30 a.m. to 4:30 p.m. and drop samples off Monday to Thursday before each site's cut-off: in Georgina at 20849 Dalton Road, Sutton (10 a.m.), 24262 Woodbine Avenue, Keswick (11 a.m.) and the Georgina Civic Centre, 26557 Civic Centre Road (10 a.m.); in Newmarket at 17150 Yonge Street (10 a.m.); in Richmond Hill at 50 High Tech Road (11 a.m.); in Vaughan at 9060 Jane Street (11 a.m.); and in Unionville at 4261 Highway 7 (11 a.m.). The Public Health Ontario lab at 81 Resources Road in Etobicoke takes drop-offs only, weekdays 8 a.m. to 2 p.m.",
+        "where": "Pick up bottles weekdays from 8:30 a.m. to 4:30 p.m. and drop samples off Monday to Thursday before each site's cut-off: in Georgina at 20849 Dalton Road, Sutton (10 a.m.), 24262 Woodbine Avenue, Keswick (11 a.m.) and the Georgina Civic Centre, 26557 Civic Centre Road (10 a.m.); in Newmarket at 17150 Yonge Street (10 a.m.); in Richmond Hill at 50 High Tech Road (11 a.m.); in Vaughan at 9060 Jane Street (11 a.m.); and in Unionville at 4261 Highway 7 (11 a.m.). The Public Health Ontario lab at 81 Resources Road in Etobicoke also takes samples, weekdays 8:30 a.m. to 1:30 p.m.",
         "places": [
           "Sutton",
           "Keswick",
@@ -87,7 +91,12 @@
         "frequency": "Once results are safe, York Region recommends testing each spring, summer and fall, and again after well construction and disinfection, after the well has sat unused for a long time, after snowmelt and after heavy rain or flooding.",
         "chemistry": "The lab no longer tests well water for nitrates or sodium; York Region suggests a private licensed lab at your own expense, and notes that boiling kills bacteria but concentrates chemicals.",
         "url": "https://www.york.ca/environment/water-and-wastewater/private-well-water-testing",
-        "updated": "October 1, 2026"
+        "updated": "October 1, 2026",
+        "whereByCity": {
+          "markham": "In Markham, pick up a bottle (weekdays, 8:30 a.m. to 4:30 p.m.) and drop off the sample (Monday to Thursday, before 11 a.m.) at York Region's office at 4261 Highway 7 in Unionville. Other York Region sites are in Newmarket and Georgina, and the Public Health Ontario laboratory at 81 Resources Road in Etobicoke takes samples Monday to Friday, 8:30 a.m. to 1:30 p.m.",
+          "vaughan": "In Vaughan, pick up a bottle (weekdays, 8:30 a.m. to 4:30 p.m.) and drop off the sample (Monday to Thursday, before 11 a.m.) at York Region's office at 9060 Jane Street. Other York Region sites are in Newmarket and Georgina, and the Public Health Ontario laboratory at 81 Resources Road in Etobicoke takes samples Monday to Friday, 8:30 a.m. to 1:30 p.m.",
+          "richmond-hill": "In Richmond Hill, pick up a bottle (weekdays, 8:30 a.m. to 4:30 p.m.) and drop off the sample (Monday to Thursday, before 11 a.m.) at York Region's office at 50 High Tech Road. Other York Region sites are in Newmarket and Georgina, and the Public Health Ontario laboratory at 81 Resources Road in Etobicoke takes samples Monday to Friday, 8:30 a.m. to 1:30 p.m."
+        }
       }
     },
     "waterloo": {
@@ -106,7 +115,12 @@
         ],
         "frequency": "The Region advises testing for bacteria three times a year (spring, summer and fall) and for nitrate and fluoride once a year, and offers well-water reminder emails.",
         "chemistry": "Nitrate and fluoride: $21.40 each through the Region. Other chemistry goes to a private lab.",
-        "url": "https://www.regionofwaterloo.ca/programs-and-services/public-health/health-standards-for-businesses/small-drinking-water-systems-and-private-wells/"
+        "url": "https://www.regionofwaterloo.ca/programs-and-services/public-health/health-standards-for-businesses/small-drinking-water-systems-and-private-wells/",
+        "whereByCity": {
+          "kitchener": "For Kitchener, the urban receptions of Region of Waterloo Public Health, at 99 Regina Street South in Waterloo and 150 Main Street in Cambridge, hand out bottles and take samples Monday to Thursday. Take the sample and drop it off on the same day.",
+          "waterloo": "In Waterloo and Cambridge, the urban receptions of Region of Waterloo Public Health, at 99 Regina Street South in Waterloo and 150 Main Street in Cambridge, hand out bottles and take samples Monday to Thursday. Take the sample and drop it off on the same day.",
+          "cambridge": "In Cambridge and Waterloo, the urban receptions of Region of Waterloo Public Health, at 99 Regina Street South in Waterloo and 150 Main Street in Cambridge, hand out bottles and take samples Monday to Thursday. Take the sample and drop it off on the same day."
+        }
       }
     },
     "hpph": {
@@ -156,7 +170,14 @@
         ],
         "frequency": "Durham recommends testing for harmful bacteria at least three times a year.",
         "chemistry": "If you suspect chemical contamination (pesticides, oil or gasoline), Durham says not to boil the water and to call the Durham Health Connection Line at 905-668-2020 or 1-800-841-2729.",
-        "url": "https://www.durham.ca/en/living-here/private-wells.aspx"
+        "url": "https://www.durham.ca/en/living-here/private-wells.aspx",
+        "whereByCity": {
+          "whitby": "Durham Region's Headquarters, 605 Rossland Road East in Whitby, hands out bottles and takes samples until 10 a.m. for same-day delivery to the lab (the Health Department office at 101 Consumers Drive is closed for this service during renovations). Samples must reach the lab within 24 hours.",
+          "oshawa": "The nearest site to Oshawa is in Whitby. Durham Region's Headquarters, 605 Rossland Road East in Whitby, hands out bottles and takes samples until 10 a.m. for same-day delivery to the lab (the Health Department office at 101 Consumers Drive is closed for this service during renovations). Samples must reach the lab within 24 hours.",
+          "ajax": "The nearest site to Ajax is in Whitby. Durham Region's Headquarters, 605 Rossland Road East in Whitby, hands out bottles and takes samples until 10 a.m. for same-day delivery to the lab (the Health Department office at 101 Consumers Drive is closed for this service during renovations). Samples must reach the lab within 24 hours.",
+          "pickering": "The nearest site to Pickering is in Whitby. Durham Region's Headquarters, 605 Rossland Road East in Whitby, hands out bottles and takes samples until 10 a.m. for same-day delivery to the lab (the Health Department office at 101 Consumers Drive is closed for this service during renovations). Samples must reach the lab within 24 hours.",
+          "clarington": "In Clarington, the Garnet B. Rickard Recreation Complex, 2440 Durham Regional Highway 2 in Bowmanville, is a bottle pick-up and sample drop-off site. Durham Region's Headquarters, 605 Rossland Road East in Whitby, hands out bottles and takes samples until 10 a.m. for same-day delivery to the lab (the Health Department office at 101 Consumers Drive is closed for this service during renovations). Samples must reach the lab within 24 hours."
+        }
       }
     },
     "grand-erie": {
@@ -181,7 +202,11 @@
         ],
         "frequency": "Test at least three times a year (spring, summer, fall), after well repairs or flooding, after the well sits unused for several weeks, and whenever the water's taste, smell or colour changes. Inspect the well for damage once a year. Don't drop samples off on Fridays or holidays.",
         "chemistry": "Grand Erie Public Health doesn't do chemical testing; it points to Ontario's list of licensed laboratories.",
-        "url": "https://geph.ca/public-health-topic/environmental-health-and-safety/environmental-hazards/"
+        "url": "https://geph.ca/public-health-topic/environmental-health-and-safety/environmental-hazards/",
+        "whereByCity": {
+          "brantford": "In Brantford, pick up a bottle at Grand Erie Public Health, 194 Terrace Hill Street (Monday to Friday, 8:30 a.m. to 4:30 p.m., except holidays) and drop the sample off there Monday to Thursday, 8:30 a.m. to 4:30 p.m."
+        },
+        "cityChecked": "2026-11-28"
       }
     },
     "wdg": {
@@ -201,7 +226,10 @@
         ],
         "frequency": "Test for bacteria at least three times a year; spring is the most important time. Add a cell number to the requisition form to get text alerts about contamination.",
         "chemistry": "For nitrates, sodium, fluoride, metals or other chemicals, contact a private laboratory.",
-        "url": "https://wdgpublichealth.ca/health-topics/healthy-home/well-water-testing"
+        "url": "https://wdgpublichealth.ca/health-topics/healthy-home/well-water-testing",
+        "whereByCity": {
+          "guelph": "In Guelph, pick up a bottle and drop off the sample at Wellington-Dufferin-Guelph Public Health, 160 Chancellors Way, Monday to Thursday, 8:30 a.m. to 4:30 p.m., with a short window on Friday mornings. The drop-off times are set so the sample reaches the testing lab in Hamilton on time."
+        }
       },
       "radon": {
         "text": "Guelph Public Library, Orangeville Public Library and Wellington County Library lend digital radon detectors for a free screening test. The health unit recommends a long-term test of at least three months between October and March, with a device on the C-NRPP approved list.",
@@ -232,12 +260,19 @@
       "short": "Peel Region",
       "wells": {
         "free": "Free bacteria testing (E. coli and total coliforms) through the provincial Public Health Ontario program.",
-        "where": "Peel's well pages cover construction, maintenance and abandonment but give no testing locations; get bottles through Public Health Ontario, which says to contact your public health unit for a kit.",
-        "places": [],
-        "frequency": null,
+        "where": "Pick up bottles at the Town of Caledon Administration Building, 6311 Old Church Road, Caledon East (Monday to Friday, 8 a.m. to 4:30 p.m.), at the Cheltenham General Store, 14386 Creditview Road, or at a Caledon Public Library branch. Drop samples off at the Administration Building Monday to Thursday, 8:30 a.m. to 1 p.m., or at the Service Peel desk, 7120 Hurontario Street, Mississauga, Monday to Thursday, 8 a.m. to 4:30 p.m.; neither takes samples on Fridays.",
+        "places": [
+          "Caledon East"
+        ],
+        "frequency": "Peel Region recommends testing at least three times a year, in the spring, summer and fall.",
         "chemistry": "Chemistry (nitrate, sodium, metals) goes to a licensed private lab for a fee.",
         "extra": "Peel Region says private well owners are legally responsible for the wells on their property.",
-        "url": "https://peelregion.ca/water/drinking-water/private-wells"
+        "url": "https://peelregion.ca/node/62446",
+        "checked": "2026-11-28",
+        "whereByCity": {
+          "mississauga": "In Mississauga, pick up a bottle at the Service Peel desk, 7120 Hurontario Street (Monday to Friday, 8 a.m. to 5 p.m.) and drop the sample off there Monday to Thursday, 8 a.m. to 4:30 p.m.; there is no Friday drop-off. The Public Health Ontario laboratory at 81 Resources Road in Etobicoke also takes samples, Monday to Friday, 8:30 a.m. to 1:30 p.m.",
+          "brampton": "In Brampton, pick up a bottle at the Service Peel desk, 10 Peel Centre Drive (Monday to Friday, 8 a.m. to 5 p.m.) or at the Access Peel desk in the Peel Art Gallery, Museum and Archives, 9 Wellington Street East (call 905-791-4055 for its hours). Neither takes samples: drop yours off at the Service Peel desk, 7120 Hurontario Street, Mississauga, Monday to Thursday, 8 a.m. to 4:30 p.m. The Public Health Ontario laboratory at 81 Resources Road in Etobicoke also takes samples, Monday to Friday, 8:30 a.m. to 1:30 p.m."
+        }
       }
     },
     "halton": {
@@ -255,7 +290,13 @@
         ],
         "frequency": "Halton recommends testing for bacteria at least three times a year (spring, summer and fall), and after flooding, major rainfall or snowmelt, after disinfecting or servicing the well, and after nearby construction such as excavation or a septic installation.",
         "chemistry": "Nitrate testing is free through the Halton Health Department; other chemistry goes to a private accredited lab.",
-        "url": "https://www.halton.ca/for-residents/water-and-wastewater-services/drinking-water/well-water/testing-your-well-water"
+        "url": "https://www.halton.ca/for-residents/water-and-wastewater-services/drinking-water/well-water/testing-your-well-water",
+        "whereByCity": {
+          "oakville": "In Oakville, the water depot is the Halton Regional Centre, 1151 Bronte Road (Monday to Thursday, 8 a.m. to 5 p.m.). You can also have bottles mailed to you through Halton's online form or by calling 311. Drop the sample at a depot within 24 hours of taking it; a courier carries it to the Public Health Ontario laboratory at no charge.",
+          "burlington": "In Burlington, the water depot is the Conservation Halton office, 2596 Britannia Road (Tuesdays and Wednesdays, 8:30 a.m. to 4 p.m.); the Halton Regional Centre, 1151 Bronte Road in Oakville, is open Monday to Thursday, 8 a.m. to 5 p.m. You can also have bottles mailed to you through Halton's online form or by calling 311. Drop the sample at a depot within 24 hours of taking it; a courier carries it to the Public Health Ontario laboratory at no charge.",
+          "milton": "In Milton, the water depots are the Milton Public Library, 1010 Main Street East (Monday to Thursday, 9:30 a.m. to 9 p.m.), Fire Station No. 2, 2665 Reid Side Road in Campbellville (Monday to Thursday, around the clock) and the Brookville Veterinary Clinic, 11280 Guelph Line (Monday to Thursday, 7:30 a.m. to 4:30 p.m.). You can also have bottles mailed to you through Halton's online form or by calling 311. Drop the sample at a depot within 24 hours of taking it; a courier carries it to the Public Health Ontario laboratory at no charge."
+        },
+        "cityChecked": "2026-11-28"
       }
     },
     "bc-north": {
@@ -274,6 +315,221 @@
         "checked": "2026-10-08"
       },
       "wellsNote": "Interior Health's drinking water page (https://www.interiorhealth.ca/health-and-wellness/environmental-health-and-hazards/drinking-water, read 2026-10-08) gives no private-well testing program; gen_areas.py quotes its private drinking water safety section."
+    },
+    "toronto": {
+      "name": "Public Health Ontario",
+      "short": "Public Health Ontario's Toronto laboratory",
+      "wells": {
+        "free": "Free bacteria testing (E. coli and total coliforms) through Public Health Ontario.",
+        "where": "In Toronto, bottles and drop-off both run through Public Health Ontario's laboratory at 81 Resources Road in Etobicoke, which hands out collection kits and accepts private drinking water samples Monday to Friday, 8:30 a.m. to 1:30 p.m. (no samples the day before a weekday statutory holiday). The downtown laboratory at 661 University Avenue neither hands out kits nor takes samples, and reports can't be picked up at either Toronto site.",
+        "places": [
+          "Etobicoke"
+        ],
+        "frequency": "Public Health Ontario's advice is to test often, because well water quality can change; a sample has to be tested within 48 hours of collection.",
+        "chemistry": "The lab tests only for total coliforms and E. coli, so a clean result says nothing about chemical contaminants; those go to a licensed private lab.",
+        "url": "https://www.publichealthontario.ca/en/Laboratory-Services/Well-Water-Testing",
+        "checked": "2026-11-28"
+      }
+    },
+    "ottawa": {
+      "name": "Ottawa Public Health",
+      "short": "Ottawa Public Health",
+      "wells": {
+        "free": "Free bacteria testing (total coliforms and E. coli) at the Public Health Ontario laboratory on St. Laurent Boulevard.",
+        "where": "In the city, pick up bottles and drop off samples at the Ben Franklin Place Client Service Centre, 101 Centrepointe Drive (Monday to Thursday, 8:30 a.m. to 4 p.m.; Friday, 8:30 to 11 a.m.) or at the Public Health Ontario laboratory, 2380 St. Laurent Boulevard (Monday to Friday, 8 a.m. to 4 p.m.). Rural sites take samples one day a week. Tuesdays: Navan (JT Bradley Store), Greely (Foodland), Osgoode (Foodland and the Township Museum), Richmond (King's Your Independent Grocer), Orléans and Metcalfe (the Client Service Centres), Manotick (the library and Rural Ottawa South Support Services) and North Gower (the library). Wednesdays: Kinburn, Constance Bay, Dunrobin, Carp and the West Carleton Community Complex. Ottawa Public Health asks for the sample back within 12 hours of collection.",
+        "places": [
+          "Navan",
+          "Greely",
+          "Osgoode",
+          "Richmond",
+          "Orléans",
+          "Metcalfe",
+          "Manotick",
+          "North Gower",
+          "Kinburn",
+          "Constance Bay",
+          "Dunrobin",
+          "Carp"
+        ],
+        "frequency": "Ottawa Public Health encourages testing every spring, summer and fall, even when the water looks, tastes and smells fine, and inspecting the well at least once a year.",
+        "chemistry": "The lab doesn't test for other contaminants such as nitrates and sodium; Ottawa Public Health points to Ontario's list of licensed laboratories for those.",
+        "url": "https://www.ottawapublichealth.ca/clinics-education-and-supports/water-quality-and-safety/well-water-testing/",
+        "checked": "2026-11-28"
+      }
+    },
+    "hamilton": {
+      "name": "City of Hamilton Public Health Services",
+      "short": "the City of Hamilton",
+      "wells": {
+        "free": "Free bacteria testing (E. coli and total coliforms) for private wells and cisterns.",
+        "where": "Pick up a kit and drop off the sample at Hamilton City Hall (71 Main Street West), at the Public Health Lab (250 Fennell Avenue West, Monday to Friday) or at the Municipal Service Centres in Ancaster (300 Wilson Street East), Dundas (60 Main Street), Waterdown (163 Dundas Street East), Glanbrook (4280 Binbrook Road) and Stoney Creek (777 Highway 8); the Dundas and Waterdown centres are closed on most Fridays. Kits only, with no drop-off, at the Copetown General Store, the 97 General Store in Valens, the Carlisle and Lynden post offices, Rockton Berry Farm and Highland Country Markets in Stoney Creek. A sample has to be tested within 48 hours of collection.",
+        "places": [
+          "Ancaster",
+          "Dundas",
+          "Waterdown",
+          "Glanbrook",
+          "Stoney Creek",
+          "Copetown",
+          "Carlisle",
+          "Lynden",
+          "Rockton"
+        ],
+        "frequency": "Hamilton recommends three samples at least a week apart if the well hasn't been tested in over a year, then at least three tests a year: after the snow melts in spring, in mid-summer and in the fall.",
+        "chemistry": "Public Health Ontario tests private samples for E. coli and total coliform bacteria only; chemistry goes to a licensed private lab.",
+        "url": "https://hamilton.ca/home-neighbourhood/house-home/private-wells-cisterns/well-maintenance-water-testing",
+        "checked": "2026-11-28",
+        "updated": "October 3, 2025"
+      }
+    },
+    "mlhu": {
+      "name": "Middlesex-London Health Unit",
+      "short": "the Middlesex-London Health Unit",
+      "wells": {
+        "free": "Free testing for E. coli and total coliforms for private residences, through the London Public Health Laboratory.",
+        "where": "In London, the Public Health Laboratory at 1200 Commissioners Road East, Unit 102, hands out bottles (Monday to Friday, 8 a.m. to 5 p.m.) and takes samples (Monday to Friday, 8 a.m. to 4 p.m.), and the health unit's London office at Citi Plaza, 355 Wellington Street, Suite 110, hands out bottles on weekdays. Most of the health unit's other sites across Middlesex County are pick-up only, so check its list for the ones that take samples. Collect the sample on the day you drop it off, and not on a statutory holiday.",
+        "places": [
+          "London",
+          "Strathroy",
+          "Dorchester",
+          "Glencoe",
+          "Lucan",
+          "Parkhill"
+        ],
+        "frequency": "The health unit suggests testing frequently, because conditions can change and let harmful bacteria into the water, and it offers free reminder emails.",
+        "chemistry": "For chemicals or other contaminants, the health unit says to contact a licensed drinking water testing lab; fees apply.",
+        "url": "https://healthunit.com/water-bottle-pickup-dropoff-locations",
+        "checked": "2026-11-28",
+        "updated": "March 12, 2024"
+      }
+    },
+    "wechu": {
+      "name": "Windsor-Essex County Health Unit",
+      "short": "the Windsor-Essex County Health Unit",
+      "wells": {
+        "free": "Year-round testing for total coliform and E. coli bacteria is free for private residential wells.",
+        "where": "Pick up bottles and drop off samples at the health unit's Windsor office, 1005 Ouellette Avenue, or its Leamington office, 33 Princess Street. Bottle pick-up is Monday to Friday, 8:30 a.m. to 4:30 p.m.; drop-off is Monday to Thursday, 8:30 a.m. to 4:30 p.m., and Friday until noon, with no Friday drop-off before a holiday weekend.",
+        "places": [
+          "Windsor",
+          "Leamington"
+        ],
+        "frequency": "The health unit says to test at least three times a year, and after repairs, heavy rain, flooding, long periods without use or any change in the water's smell, colour, clarity or taste.",
+        "chemistry": "The free program covers bacteria only; for chemicals such as arsenic, lead and nitrate, the health unit advises contacting a water treatment specialist.",
+        "url": "https://www.wechu.org/drinking-water/private-well-water",
+        "checked": "2026-11-28"
+      }
+    },
+    "southeast": {
+      "name": "Southeast Public Health",
+      "short": "Southeast Public Health",
+      "wells": {
+        "free": "Free bacteria testing through Public Health Ontario, with kits at any Southeast Public Health office or at the Public Health Ontario laboratory.",
+        "where": "In Kingston, pick up a kit and drop off the sample at the Southeast Public Health office, 221 Portsmouth Avenue (Monday to Thursday, 8:30 a.m. to 4:30 p.m.; Friday, 8:30 to 11 a.m.) or at the Public Health Ontario laboratory, 181 Barrie Street (Monday to Friday, 8 a.m. to 4 p.m.). Outside the city there are sites in Napanee (99 Advance Avenue), Cloyne (Wednesday mornings) and Sharbot Lake (Tuesday mornings). The sample has to reach the lab within 48 hours of collection.",
+        "places": [
+          "Kingston",
+          "Napanee",
+          "Cloyne",
+          "Sharbot Lake"
+        ],
+        "frequency": "Southeast Public Health says to test regularly; results are usually ready two to four business days after drop-off.",
+        "chemistry": "The free test covers bacteria only; chemistry goes to a licensed private lab.",
+        "url": "https://southeastph.ca/health-topics/safe-water/private-well-water/",
+        "checked": "2026-11-28"
+      }
+    },
+    "phsd": {
+      "name": "Public Health Sudbury & Districts",
+      "short": "Public Health Sudbury & Districts",
+      "wells": {
+        "free": "Free bacteria testing through Public Health Ontario; sample bottles are available at all Public Health Ontario laboratories.",
+        "where": "In Greater Sudbury, pick up a bottle and bring the sample to the Public Health Ontario laboratory at 1300 Paris Street, Monday to Friday, 8:30 a.m. to 4:30 p.m. Public Health Sudbury & Districts also lists municipal offices in the outlying communities where bottles can be picked up. Take the sample when you can drop it off within 24 hours.",
+        "places": [
+          "Sudbury"
+        ],
+        "frequency": null,
+        "chemistry": null,
+        "url": "https://www.phsd.ca/services/food-water/water/drinking-water/testing-and-treatment/",
+        "checked": "2026-11-28"
+      }
+    },
+    "tbdhu": {
+      "name": "Thunder Bay District Health Unit",
+      "short": "the Thunder Bay District Health Unit",
+      "wells": {
+        "free": "Free bacteria testing through Ontario's Public Health Laboratory in Thunder Bay.",
+        "where": "Get a kit at the Thunder Bay District Health Unit's main office, 999 Balmoral Street, at the Public Health Laboratory, 336 South Syndicate Avenue, or at any of the health unit's branch offices in the district. Samples go to the laboratory on South Syndicate Avenue and have to arrive within 48 hours of collection; keep them cool, not frozen.",
+        "places": [
+          "Thunder Bay"
+        ],
+        "frequency": "The health unit recommends at least three tests a year for a drilled well (after the spring melt, then in summer and fall) and at least four for a dug well, with extra tests after heavy rain or flooding.",
+        "chemistry": "The lab doesn't test for metals or chemical contaminants; the health unit suggests a private lab test for those about every five years.",
+        "url": "https://www.tbdhu.com/health-topics/drinking-water/private-well-water-testing",
+        "checked": "2026-11-28"
+      }
+    },
+    "ckph": {
+      "name": "CK Public Health",
+      "short": "CK Public Health",
+      "wells": {
+        "free": "CK Public Health offers free testing of drinking water from private wells.",
+        "where": "Pick up a test kit at CK Public Health Clinic Services or at any municipal service centre, and bring the sample back to CK Public Health Clinic Services Monday to Thursday, 8:30 a.m. to 4:30 p.m., or Friday before 11 a.m. Keep the sample cold but not frozen.",
+        "places": [
+          "Chatham"
+        ],
+        "frequency": "CK Public Health says to test for harmful bacteria three to four times a year, especially in spring, when melting snow and rain can carry germs into the well.",
+        "chemistry": null,
+        "url": "https://ckphu.com/drinking-water/",
+        "checked": "2026-11-28"
+      }
+    },
+    "lakelands": {
+      "name": "Lakelands Public Health",
+      "short": "Lakelands Public Health",
+      "wells": {
+        "free": "Free bacteria testing through Public Health Ontario, with kits at Lakelands Public Health offices, participating municipal offices and the Public Health Ontario laboratory.",
+        "where": "In Peterborough, pick up a kit and drop off the sample at Lakelands Public Health, 185 King Street (Monday to Thursday, 8:30 a.m. to 4:30 p.m.; Friday, 8:30 a.m. to noon) or at the Public Health Ontario laboratory, 99 Hospital Drive (Monday to Friday, 8:30 a.m. to 4:30 p.m.). Around the county, the Havelock-Belmont-Methuen township office takes samples Monday to Thursday, and the Trent Lakes and North Kawartha offices take them seasonally (their drop-off is closed from November 27, 2026 until April 2027). Samples have to reach the lab within 48 hours.",
+        "places": [
+          "Peterborough",
+          "Havelock",
+          "Trent Lakes",
+          "Apsley"
+        ],
+        "frequency": "Lakelands Public Health says to test a private well at least twice a year.",
+        "chemistry": "Public Health Ontario doesn't test for chemicals or minerals; for nitrates, sodium, fluoride or metals, use a private licensed laboratory.",
+        "url": "https://www.lakelandsph.ca/classes-clinics-and-supports/water-quality-and-testing/well-water-testing/",
+        "checked": "2026-11-28"
+      }
     }
+  },
+  "cityUnits": {
+    "toronto": "toronto",
+    "ottawa": "ottawa",
+    "mississauga": "peel",
+    "brampton": "peel",
+    "hamilton": "hamilton",
+    "london": "mlhu",
+    "markham": "york",
+    "vaughan": "york",
+    "richmond-hill": "york",
+    "kitchener": "waterloo",
+    "waterloo": "waterloo",
+    "cambridge": "waterloo",
+    "windsor": "wechu",
+    "oakville": "halton",
+    "burlington": "halton",
+    "milton": "halton",
+    "oshawa": "durham",
+    "whitby": "durham",
+    "ajax": "durham",
+    "pickering": "durham",
+    "clarington": "durham",
+    "sudbury": "phsd",
+    "barrie": "smdhu",
+    "guelph": "wdg",
+    "st-catharines": "niagara",
+    "kingston": "southeast",
+    "thunder-bay": "tbdhu",
+    "brantford": "grand-erie",
+    "chatham-kent": "ckph",
+    "peterborough": "lakelands"
   }
 }

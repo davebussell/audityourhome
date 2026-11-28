@@ -28,6 +28,10 @@ PROGRAMS = json.load(open(f'{REPO}/src/data/programs.json'))
 # Regional climate profiles: per-city profile plus summerCooling / smoke / iceDams flags (src/data/climate/ca.json,
 # written from ECCC normals, the NBC, Health Canada and NRCan sources it lists; checked 2026-10-26).
 CLIM = json.load(open(f'{REPO}/src/data/climate/ca.json', encoding='utf-8'))
+# Health unit records, one per unit, shared with the area pages (tools/areas/research/health_units.json): where a well owner
+# picks up a bottle and drops off a sample. cityUnits maps each Ontario city to its unit. Public bodies only (Dave, 2026-11-16).
+HEALTH_UNITS = json.load(open(f'{REPO}/tools/areas/research/health_units.json', encoding='utf-8'))
+CITY_HU = HEALTH_UNITS.get('cityUnits', {})
 
 # Provider-list adjustments from the October 2026 fact-check (applied here so build_data.py needn't re-run):
 # - Reep Green Solutions' own service-area page (reepgreen.ca/energyevaluation/, checked 2026-10-02) lists Waterloo
@@ -1883,18 +1887,41 @@ def gen_wells(c, src):
         src.add(f"{c['name']} — private wells", w['source'])
     status = w.get('wells')
     label = {'common': 'Common', 'some': 'Some rural areas', 'rare': 'Rare'}.get(status, 'Unknown')
-    pg['title'] = f"Well water testing in {c['name']}: bacteria (E. coli and total coliform) tests and costs in {c['provName']}"
+    # Titles and descriptions answer what the searches ask ("well water testing near me": where, what it costs), within what a
+    # results page shows: the first candidate that fits. The old title ran to 110 characters and was cut off.
+    fits = lambda cands, n: next((x for x in cands if len(x) <= n), cands[-1])
+    pg['title'] = fits([f"Well water testing in {c['name']}: where to get a test, cost, how often",
+                        f"Well water testing in {c['name']}: where to test and what it costs",
+                        f"Well water testing in {c['name']}: where and what it costs",
+                        f"Well water testing in {c['name']}"], 65)
     status_txt = {'common': 'many homes outside the piped areas use private wells',
                   'some': 'some rural areas rely on private wells',
                   'rare': 'most homes are on city water, but some rely on wells'}.get(status, 'some homes rely on private wells')
-    pg['description'] = (f"Private well water testing in {c['name']}: {status_txt}. How {c['provName']}'s bacteria testing for E. coli and total coliforms works, "
-                         f"what it costs and how often to test.")
+    pg['description'] = fits([f"Private well water testing in {c['name']}: {status_txt}. Where {c['provName']} well owners get bottles, what a bacteria test costs and how often to test.",
+                              f"Well water testing in {c['name']}: where well owners in {c['provName']} get bottles, what a bacteria test costs and how often to test.",
+                              f"Well water testing in {c['name']}: where to get bottles, what a bacteria test costs and how often to test."], 160)
     pg['lede'] = (w.get('sentence') or f"Some {c['name']} homes are on private wells.") + ' ' + ("If yours is, here's how testing works in " + c['provName'] + '.')
+    # Ontario: the health unit's own pick-up and drop-off sites, which is what "well water testing near me" is asking for.
+    hu = HEALTH_UNITS['units'].get(CITY_HU.get(c['slug'], ''))
+    hw = hu['wells'] if hu else None
+    where = ((hw.get('whereByCity') or {}).get(c['slug']) or hw['where']) if hw else None
+    if hu:
+        titles = [f"Well water testing in {c['name']}: free bottles and drop-off sites",
+                  f"Well water testing in {c['name']}: where to get a free test",
+                  f"Free well water testing in {c['name']}: where to go"]
+        pg['title'] = fits(titles, 62)
+        pg['description'] = fits([
+            f"Where well owners in {c['name']} pick up a free bacteria test bottle and drop off the sample through {hu['short']}, how fast results come back and what the free test doesn't cover.",
+            f"Where to pick up a free well water test bottle in {c['name']}, where to drop off the sample, how fast results come back and what the free test doesn't cover.",
+            f"Where to pick up a free well water test bottle in {c['name']}, where to drop off the sample and how fast results come back."], 160)
+        pg['lede'] = ((w.get('sentence') or f"Some {c['name']} homes are on private wells.")
+                      + " If your home is on a well, the bacteria test is free: here's where to get a bottle, where to drop off the sample and how fast the result comes back.")
     pg['glance'] = [tile('Private wells in ' + c['name'], label, 'These tests matter only if your home has a well'),
                     tile('Testing cost', pt['wellCost']),
                     tile('Test for', 'Bacteria yearly or more', 'E. coli and total coliforms'), tile('Extended panels', 'Nitrate, metals, more')]
     local = []
-    if w.get('localProgram'):
+    # a local-program note that only repeats the health unit's bottle and drop-off details is left to the section below
+    if w.get('localProgram') and not (hu and re.search(r'bottle|drop-off|pick-up|pickup|nitrate|PHO', w['localProgram'], re.I)):
         lp = w['localProgram']
         urls = re.findall(r'https?://[^\s)]+', lp)
         lp_txt = re.sub(r'\s*\(?https?://[^\s)]+\)?', '', lp).strip().rstrip('.') + '.'
@@ -1909,9 +1936,21 @@ def gen_wells(c, src):
                                                'Metals and naturally occurring contaminants such as arsenic, uranium or manganese when a well is new and every few years after, depending on local geology.']) +
          p(a(SV['well-water-testing']['guide'], 'Our well water guide') + '.')},
     ]
+    if hu:
+        body = [p(esc(hw['free']), esc(where))]
+        more = ' '.join(esc(x) for x in (hw.get('frequency'), hw.get('chemistry')) if x)
+        if more:
+            body.append(p(more))
+        read = hw.get('cityChecked') or hw.get('checked') or HEALTH_UNITS['_meta']['checked']
+        y_, m_, d_ = (int(x) for x in read.split('-'))
+        read_words = f"{['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m_ - 1]} {d_}, {y_}"
+        body.append(p(f"We read these details on {read_words}. Sites, hours and holiday closures change, so check before you make the trip: "
+                      + a(hw['url'], f"{esc(hu['name'])}, well water testing") + '.'))
+        pg['sections'].insert(1, {'h2': f"Where to get a bottle and drop off a sample in {c['name']}", 'html': ''.join(body)})
+        src.add(f"{hu['name']} — private well water testing", hw['url'])
     pg['providers'] = None
     pg['programs'] = None
-    pg['faq'] = [
+    pg['faq'] = ([{'q': f"Where do I get a well water test bottle in {c['name']}?", 'a': where}] if hu else []) + [
         {'q': f'Is well water testing free in {c["provName"]}?', 'a': strip(pt['wells'][0])},
         {'q': 'How often should I test my well?', 'a': 'For bacteria, at least once a year and after flooding, heavy rain or well work; many health units recommend more often. Test chemistry when the well is new and every few years after.'},
         {'q': f'Are private wells common in {c["name"]}?', 'a': w.get('sentence') or 'It depends on the neighbourhood; rural areas are more likely to rely on wells.'},

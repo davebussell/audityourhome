@@ -7,7 +7,7 @@ pats = {
  'raw url in text': r'https?://',
  'none-ish': r'\bIn None\b|\bNone,|: None\b|\bnan\b|\bn/a\b|\bundefined\b',
  'one plural': r'\b1 (organizations|programs|homes|houses|incentives|rules|cities|services|kits)\b',
- 'lowercase sentence start': r'(?<!\b[A-Z])(?<!\bSt)(?<!\bMt)(?<!\bNo)[.!?] (?!e\.g|i\.e|a\.m|p\.m)[a-z]{2,}',
+ 'lowercase sentence start': r'(?<!\b[A-Z])(?<!\bSt)(?<!\bMt)(?<!\bNo)(?<!a\.m)(?<!p\.m)[.!?] (?!e\.g|i\.e|a\.m|p\.m)[a-z]{2,}',
  'double space': r'\S  +\S',
  'space before punct': r'\w [,;:.](?:\s|$)',
  'empty parens': r'\(\s*\)',

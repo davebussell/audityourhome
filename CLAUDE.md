@@ -513,14 +513,32 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
   the fix. `tools/local-pages/out/cities.json` now carries `hrs: true` and `hrsVia` for Nadeau (what `build_data.py`'s `HRS_VIA`
   rule produces), `providers_block()` passes `hrsVia` through, and the count of "the seven approved organizations" leaves out an
   organization that works through one of them.
-- **Ontario well water:** every Ontario city and area page now says the form can be filled in on Public Health Ontario's Water
-  Testing Portal and that the report is posted there within 2 to 4 business days (PHO's portal pages, read 2026-11-28; the paper
-  form still works). The health-unit records for the city pages are the next piece of the ranking plan.
+- **Ontario well water (the ranking plan's first item, done 2026-11-28):** every Ontario city and area page says the form can be
+  filled in on Public Health Ontario's Water Testing Portal and that the report is posted there within 2 to 4 business days (the
+  paper form still works). Each of the 30 Ontario city pages now has **"Where to get a bottle and drop off a sample in <city>"**:
+  the health unit's own sites, addresses, days and cut-offs, its testing frequency, a first FAQ ("Where do I get a well water
+  test bottle in <city>?") and the date the details were read. Records live in `tools/areas/research/health_units.json`, one per
+  health unit, shared with the area pages: `cityUnits` maps a city to its unit and `wells.whereByCity` holds the city's own
+  wording. Ten units were read on their own pages that day (Toronto through Public Health Ontario's lab, Ottawa, Hamilton,
+  Middlesex-London, Windsor-Essex, Southeast for Kingston, Sudbury, Thunder Bay, Chatham-Kent, Lakelands for Peterborough), and
+  Halton's depots, Brantford's office and Peel's sites were re-read (Peel listed no sites on October 8 and does now, so the
+  Caledon area page gained its pick-up and drop-off places). Public bodies only, as Dave decided: no private lab is named.
+  **Well water titles and descriptions** on all 70 city pages were shortened to what a results page shows (the old title ran to
+  110 characters): Ontario cities lead with "free bottles and drop-off sites" or "where to get a free test", the others with
+  "where to test and what it costs". Alberta's titles do not say "free": the plan could not confirm that from a current page.
+  Baseline for the four-week comparison: about 5,670 impressions and 6 clicks in the 12 weeks to November 13, positions 9 to 18.
+  Still open: London's health unit office (its page is unclear on whether the office takes samples, so the text sends samples
+  to the laboratory), and hours everywhere, which change; re-read the records each quarter.
 - **Title test, live with this push:** the Toronto, Montréal and Winnipeg energy cost calculators lead their title and description
   with the dollar figures (`TITLE_TEST` in `src/lib/calc/pages/energy.ts`, which has the baseline). Read Search Console for those
   three pages four weeks after the deploy; revert a city that loses position.
-- **Live from GitHub (2026-11-28), `1f4946b`:** audityourhome.ca deploy `6b0b1f5b5494374fa6509d22`, audityourhome.com deploy
-  `6b0b2079b08a701d135c2cc9`, audityourbuilding.com from the same commit (first linked builds). Checked in Dave's Chrome: the .ca
+- **Live from GitHub (2026-11-28), `6a84981`** (the gate fix, the regenerated place pages and the title test): audityourhome.ca
+  deploy `6b0b2d4dc5c5c7b283bd526a`, audityourhome.com `6b0b2d4de05d28b004e72063`, audityourbuilding.com
+  `6b0b2d4dd645c8532cc1ec40`. Checked in Dave's Chrome: the Saint John heat loss page's scale check (11 kW), no old deadline on
+  the Toronto pages, the Toronto calculator's test title, the Okanagan humidity section, `/geo.json`, one GA tag on each site,
+  the .com Phoenix page and sitemap (389 addresses), the building site's Toronto page.
+- **Before that, `1f4946b`:** audityourhome.ca deploy `6b0b1f5b5494374fa6509d22`, audityourhome.com deploy
+  `6b0b2079b08a701d135c2cc9`, audityourbuilding.com `6b0b152c1642eb16e4b0b655` (first linked builds). Checked in Dave's Chrome: the .ca
   Home Renovation Savings page says March 31, 2027, `/ca/plan/` → `/plan/`, `/geo.json`, forms still listed on .ca and .com,
   .com Phoenix page, `/provinces/ontario/` → .ca, the commercial address → audityourbuilding.com, Nadeau's listing (HRSP-approved,
   for-profit). Gabriel Nadeau and Mauralea Austin (Nova Scotia, sent to Efficiency Nova Scotia's assessment line) were answered
