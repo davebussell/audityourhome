@@ -106,6 +106,15 @@ condo units; the building site is for owners and managers of commercial, institu
   requests with an H postal code (Montréal and Laval), sent in French (`lang: 'fr'`). Both free, one company per request, with
   contact@audityourhome.ca in copy. Greener Homes (Surrey) stays `agreed: false`: no answer yet. Everything else is still matched
   by hand. A local partner placed above a wider one in `partners.mjs` takes its own area first.
+- **Nothing has ever been sent (found 2026-11-28).** Netlify shows "No environment variables set" for `audityourhome-ca`, the
+  team has no shared variables, and Gmail holds no reply to, or copy of, any auto-reply: `RESEND_API_KEY` was never pasted, so
+  since 2026-11-12 the function has logged "skipped" for every request. The earlier lines here that call the Canadian auto-reply
+  "live" describe the code, not what happened. **It starts the moment Dave adds the key** (Resend → API keys → create one with
+  sending access for audityourhome.ca; Netlify → `audityourhome-ca` → Project configuration → Environment variables → add
+  `RESEND_API_KEY`, secret, scope Functions; the same in `audityourhome` for the US site; then "Trigger deploy" or the next
+  push, because functions read variables at deploy time). After that: submit one labelled test from an Ontario postal code with
+  the service left on energy audit and read the function log for "sent homeowner" and "sent partner:energy-werx" (tell Energy
+  Werx first that a test is coming, or test with a non-Ontario postal code to check the homeowner reply alone).
 - **US (2026-11-28):** audityourhome.com is `live: true` and sends through the verified audityourhome.ca domain (From
   contact@audityourhome.ca, replies to contact@audityourhome.com) until its own domain is verified in Resend. `us-question` can be
   routed too (the US forms ask consent to share with one company since 2026-11-22). There is no agreed US partner yet, and the US
@@ -542,7 +551,11 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
 - **Title test, live with this push:** the Toronto, Montréal and Winnipeg energy cost calculators lead their title and description
   with the dollar figures (`TITLE_TEST` in `src/lib/calc/pages/energy.ts`, which has the baseline). Read Search Console for those
   three pages four weeks after the deploy; revert a city that loses position.
-- **Live from GitHub (2026-11-28), `d2743b5`** (the Ontario well water sections and the shorter well water titles): audityourhome.ca
+- **Live from GitHub (2026-11-28), `1875ea5`** (direct feed switched on in code for Energy Werx and Energie3R; US sends through
+  the .ca domain): audityourhome.ca deploy `6b0b39a601387d5d7e2bf3bf`, audityourhome.com `6b0b39a665298161d4608467`,
+  audityourbuilding.com `6b0b39a64448522ad229982f`. No page changed; one function on each residential project. **No email is
+  sent until `RESEND_API_KEY` is in the Netlify projects** (see "Auto-replies and partner routing").
+- **Before that, `d2743b5`** (the Ontario well water sections and the shorter well water titles): audityourhome.ca
   deploy `6b0b30bf8040e1789c8cf884`, audityourhome.com `6b0b30bf24a3f03de6d29c14`, audityourbuilding.com
   `6b0b30bf3f59731f102951af`. Checked in Dave's Chrome: the Brampton, Ottawa and London well water pages (new section, first
   FAQ, short titles), Calgary's title without "free", the Caledon area page's Peel sites, `/plan/`, `/geo.json`, the sitemap, one
