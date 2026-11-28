@@ -98,8 +98,18 @@ condo units; the building site is for owners and managers of commercial, institu
   field, else the `context`), so a radon or lead-paint request isn't told about an EnerGuide visit.
 - **Routing (Dave, 2026-11-12): only to partners who have agreed.** A request is forwarded to one partner only when that partner has
   `agreed: true` and matches the site, form, service and postal prefix or region. Otherwise the reply says we'll match them by hand and
-  the morning lead digest (scheduled task "Morning lead digest", 7:40 daily) shows it to Dave. Energy Werx, Energie3R and Greener Homes
-  (Surrey) are listed with `agreed: false`: each got its first request by hand on 2026-11-12, free, with no agreement yet.
+  the morning lead digest (scheduled task "Morning lead digest", 7:40 daily) shows it to Dave.
+- **Direct feed switched on (Dave, 2026-11-28: "enable the ability to have leads feed direct to dealers, installers and energy
+  auditors").** Two partners are `agreed: true`, because each had said in writing on 2026-11-18 that it wants our requests:
+  **Energy Werx** ("Leads can go to info@ewx.ca", Leslie Payne): every Ontario energy-audit request (the form's Ontario areas, or a
+  postal code starting K, L, M, N or P); **Energie3R** ("Au plaisir de recevoir d'autres demandes", Caroline Reeves): energy-audit
+  requests with an H postal code (Montréal and Laval), sent in French (`lang: 'fr'`). Both free, one company per request, with
+  contact@audityourhome.ca in copy. Greener Homes (Surrey) stays `agreed: false`: no answer yet. Everything else is still matched
+  by hand. A local partner placed above a wider one in `partners.mjs` takes its own area first.
+- **US (2026-11-28):** audityourhome.com is `live: true` and sends through the verified audityourhome.ca domain (From
+  contact@audityourhome.ca, replies to contact@audityourhome.com) until its own domain is verified in Resend. `us-question` can be
+  routed too (the US forms ask consent to share with one company since 2026-11-22). There is no agreed US partner yet, and the US
+  Netlify project needs `RESEND_API_KEY` (Dave pastes it) before anything is sent.
 - **Sending:** Resend (account "clickshift", GitHub login). `SITES` in core.mjs has `live` per domain: audityourhome.ca is live (domain
   added in Resend 2026-11-12, DNS at GoDaddy: TXT `resend._domainkey`, CNAME `send` and `rsend` → `*.forge.rmta.net`; the root has had
   Google MX and SPF since 2026-11-21 for contact@, which Resend's `send` subdomain doesn't touch). audityourhome.com and audityourbuilding.com stay `live: false` until Dave upgrades Resend (the free plan allows

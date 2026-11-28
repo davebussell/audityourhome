@@ -8,11 +8,15 @@ export const SITES = {
     key: 'ca', live: true, brand: 'AuditYourHome', url: 'https://audityourhome.ca',
     from: 'AuditYourHome <contact@audityourhome.ca>', replyTo: 'contact@audityourhome.ca',
   },
-  // Not live until their domains are verified in Resend (needs the paid plan): plan() returns nothing for them.
+  // audityourhome.com is not verified in Resend (the free plan's three domains are taken), so since 2026-11-28 the US
+  // site sends through the verified audityourhome.ca domain: same brand, and replies still go to contact@audityourhome.com.
+  // Change `from` back to contact@audityourhome.com once that domain is verified. It still needs RESEND_API_KEY in the
+  // US Netlify project ("audityourhome"): without the key the function logs "skipped" and sends nothing.
   'audityourhome.com': {
-    key: 'us', live: false, brand: 'AuditYourHome', url: 'https://audityourhome.com',
-    from: 'AuditYourHome <contact@audityourhome.com>', replyTo: 'contact@audityourhome.com',
+    key: 'us', live: true, brand: 'AuditYourHome', url: 'https://audityourhome.com',
+    from: 'AuditYourHome <contact@audityourhome.ca>', replyTo: 'contact@audityourhome.com',
   },
+  // Not live until its domain is verified in Resend (needs the paid plan): plan() returns nothing for it.
   'audityourbuilding.com': {
     key: 'bu', live: false, brand: 'AuditYourBuilding', url: 'https://audityourbuilding.com',
     from: 'AuditYourBuilding <contact@audityourbuilding.com>', replyTo: 'dave@clickshift.ca',
@@ -130,7 +134,7 @@ function homeownerMessage(site, form, data, partner) {
   }
 
   const opener = hi ? `Hi ${hi},` : 'Hi,';
-  if (form === 'us-question') {
+  if (form === 'us-question' && !partner) {
     const p = [
       opener,
       `Thanks for your request through ${site.brand}. We read every one ourselves. Within one business day we'll introduce you to one certified energy auditor or contractor who serves your area (that's the only company that sees your request) and tell you which utility programs apply.`,
@@ -161,6 +165,7 @@ function homeownerMessage(site, form, data, partner) {
 }
 
 function partnerMessage(site, form, data, partner) {
+  if (partner.lang === 'fr') return partnerMessageFr(site, data, partner);
   const rows = [
     ['Name', data.name],
     ['Email', data.email],
@@ -180,11 +185,35 @@ function partnerMessage(site, form, data, partner) {
     `Hello ${partner.name} team,`,
     `A new request from ${site.brand} (${site.url}). The homeowner agreed on our form that we share it with one company serving their area, and that's you. Please contact them directly, ideally within one business day.`,
     rows.map(([k, v]) => `${k}: ${clean(v, 1000)}`).join('\n'),
-    `Reply to this email once you've reached them, or if you can't take it, so we can pass it to someone else.`,
+    `Reply to this email once you've reached them, or if you can't take it, so we can pass it to someone else. There's no charge.`,
     `${SIGNOFF}\n${site.brand}`,
   ];
   const where = clean(data.postal || data.zip, 12).toUpperCase();
   return { subject: `New ${site.brand} request${where ? ` in ${where}` : ''}: ${clean(data.name, 60) || 'homeowner'}`, ...render(p, site.brand, site.url) };
+}
+
+function partnerMessageFr(site, data, partner) {
+  const rows = [
+    ['Nom', data.name],
+    ['Courriel', data.email],
+    ['Téléphone', data.phone],
+    ['Code postal', data.postal || data.zip],
+    ['Secteur', data.region || data.area || data.province || data.city],
+    ['Bâtiment', data.building || data.home || data.building_type],
+    ['Service demandé', data.service || data.project || data.need],
+    ['Échéancier', data.timeline],
+    ['Chauffage actuel', data.heating],
+    ['Message', data.message],
+  ].filter(([, v]) => clean(v));
+  const p = [
+    `Bonjour à l'équipe ${partner.name},`,
+    `Voici une nouvelle demande reçue sur ${site.brand} (${site.url}). Dans notre formulaire, le propriétaire a accepté que sa demande soit transmise à une seule entreprise qui dessert son secteur, et c'est vous. Merci de communiquer directement avec lui, idéalement en un jour ouvrable.`,
+    rows.map(([k, v]) => `${k} : ${clean(v, 1000)}`).join('\n'),
+    `Répondez à ce courriel une fois le contact établi, ou si vous ne pouvez pas prendre la demande, pour que nous la transmettions à quelqu'un d'autre. Il n'y a aucuns frais.`,
+    `${SIGNOFF}\n${site.brand}`,
+  ];
+  const where = clean(data.postal || data.zip, 12).toUpperCase();
+  return { subject: `Nouvelle demande ${site.brand}${where ? ` (${where})` : ''} : ${clean(data.name, 60) || 'propriétaire'}`, ...render(p, site.brand, site.url) };
 }
 
 /**
@@ -199,7 +228,8 @@ export function plan(payload, partners = PARTNERS) {
   if (!site || !site.live || !FORMS.includes(form) || !EMAIL.test(email)) return [];
   if (clean(data['bot-field'])) return [];
 
-  const partner = form === 'us-question' ? null : matchPartner(site.key, form, data, partners);
+  // Every form asks consent to share the request with ONE company (the US forms since 2026-11-22), so all can be routed.
+  const partner = matchPartner(site.key, form, data, partners);
   const replyTo = site.replyTo || REPLY_TO;
   const out = [{ kind: 'homeowner', from: site.from, to: email, reply_to: replyTo, ...homeownerMessage(site, form, data, partner) }];
   if (partner) {
