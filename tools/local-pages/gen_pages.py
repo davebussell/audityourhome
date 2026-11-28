@@ -226,7 +226,7 @@ PT = {
         radonHelp=("Tarion's new-home warranty covers radon remediation for seven years from possession, and the Canadian Lung Association's Lungs Matter program offers up to $1,500 toward mitigation for households with low to moderate incomes or a lung cancer diagnosis.",
                    [('Tarion — eight quick facts about radon (new-home warranty)', 'https://www.tarion.com/media/eight-quick-facts-about-radon'),
                     ('Canadian Lung Association — Lungs Matter radon mitigation funding', 'https://www.lung.ca/how-to-protect-your-lungs/air-quality/radon/lungs-matter-radon/')]),
-        wells=("Free bacteria testing through Public Health Ontario labs: pick up a kit at a PHO lab or your public health unit and drop it back off. Chemistry (nitrate, sodium, metals) goes to a licensed private lab for a fee. Local health units recommend testing at least three times a year: spring, summer and fall.",
+        wells=("Free bacteria testing through Public Health Ontario labs: pick up a bottle at a PHO lab or your public health unit, fill in the form online through PHO's Water Testing Portal (the paper form still works) and drop the sample back off. The report is posted on the portal within 2 to 4 business days of the sample being submitted. Chemistry (nitrate, sodium, metals) goes to a licensed private lab for a fee. Local health units recommend testing at least three times a year: spring, summer and fall.",
                'https://www.ontario.ca/page/testing-and-treating-private-water-wells'),
         wellCost='Bacteria free (Public Health Ontario)',
         evalPrice=("Typical Ontario prices are about $500–$700 for the initial EnerGuide evaluation and $200–$450 for the follow-up, plus HST where it applies. "
@@ -932,9 +932,11 @@ def providers_block(c, svc):
     note = PROVIDER_NOTE.get(svc, '').format(city=c['name'])
     if note:
         note = f"{SO_EXPLAIN} {note}"
+    # hrsVia: an organization whose Home Renovation Savings assessments go through one of the seven approved ones
+    # (HRS_VIA in build_data.py); the templates say so on the chip.
     items = [{'name': x['name'], 'phone': x['phone'], 'coverage': x['coverage'],
               'profile': f"/providers/{x['profile']}/" if x['profile'] else None,
-              'hrs': x['hrs'], 'gcc': x['gcc']} for x in provs]
+              'hrs': x['hrs'], 'gcc': x['gcc'], **({'hrsVia': x['hrsVia']} if x.get('hrsVia') else {})} for x in provs]
     special = None
     if c['prov'] == 'NS' and not provs:
         special = ("In Nova Scotia, EnerGuide home energy assessments are booked through Efficiency Nova Scotia's Home Energy Assessment program, "
@@ -1021,7 +1023,8 @@ def municipal_eval_subsidies(c):
 def gen_home_energy_audit(c, src):
     pg = page_base(c, 'home-energy-audit')
     k = len(c['providers'])
-    hrs_k = sum(1 for x in c['providers'] if x.get('hrs'))
+    # the seven approved organizations themselves: one that works through another (hrsVia) is not an eighth
+    hrs_k = sum(1 for x in c['providers'] if x.get('hrs') and not x.get('hrsVia'))
     h = c['housing']
     ev_text, ev_short = eval_price(c, src)
     subs = municipal_eval_subsidies(c)
@@ -1873,6 +1876,9 @@ def gen_wells(c, src):
     w = c.get('wells') or {}
     pt = PT[c['prov']]
     src.add(f"{c['provName']} — private well testing", pt['wells'][1])
+    if c['prov'] == 'ON':
+        # the online form and the 2 to 4 business day turnaround (read on PHO's portal pages, 2026-11-28)
+        src.add('Public Health Ontario — Online Water Testing Portal', 'https://www.publichealthontario.ca/WaterPortal')
     if w.get('source'):
         src.add(f"{c['name']} — private wells", w['source'])
     status = w.get('wells')

@@ -430,12 +430,29 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
   noindex is in a sitemap. A place whose name isn't found on its own page is reported: add how it is written to `alias`.
   **It warns until `enforceFrom` (2026-11-30) and fails the build from then on.** `THIN_GATE=warn npm run build` is the override for
   an urgent deploy, with Dave's OK. `--pages` lists every page that breaks a rule.
-- **Open before 2026-11-30:** 25 pages would fail: 14 service-in-a-city pages just under the line in carbon monoxide testing, energy
-  bill analysis and heat loss calculation (116 to 145 words), and 11 of the 15 `/areas/*/mold-testing/` pages (109 to 145). Strengthen
-  them, or ask Dave for an exception. **Open before 2026-12-15 (decision 5):** the `pending` sets, lead paint, mold, blower door and
-  thermal imaging city pages (184 short pages). The city records hold no local facts beyond what those pages already use (checked
-  2026-11-16: climate station, design temperature, census construction eras, heating fuels, utilities, radon, wells), so new facts need
-  new public data; the ranking plan below says which. If none is found for a set, fold it.
+- **Closed on 2026-11-28 (both deadlines):** the 25 pages that would have failed from 2026-11-30 (carbon monoxide, energy bill and
+  heat loss city pages, and 11 `/areas/*/mold-testing/` pages) and the 114 short pages in the `pending` sets (mould, blower door,
+  thermal imaging) now pass, through the computed sections below. The gate reports "clean"; the only pages under 150 words of their
+  own are the 70 lead paint pages on Dave's standing exception. The three `pending` entries in the policy are no longer needed and
+  lapse on 2026-12-15 by themselves; removing them sooner is a policy change, so ask Dave first.
+- **Computed local sections (`src/lib/local-figures.ts`, 2026-11-28):** the earlier finding still holds that the city records have no
+  unused local facts, so these sections are built from the calculators' data instead: each city's ECCC 1981–2010 normals (January and
+  July means, nights below −10°C and −20°C), its design temperature and its energy prices, run through the planner's typical-house
+  model at build time. One section per service, added by the two templates after a named section (`after`), with its own sources
+  and sometimes one more question for the FAQ markup:
+  heat loss = "A scale check" (yearly heat need, a design-day heat loss in kW and BTU/h for three house ages at the building code's
+  22°C indoors, how rare the design day is); energy bills = "What a year of energy costs a typical house" (two heating systems, hot
+  water, cooling, the average price against the price of one more unit, and a plain statement where the price is a provincial
+  stand-in, such as Toronto Hydro's for London); carbon monoxide = "When the risk peaks" (cold nights; where Statistics Canada
+  publishes only electric shares, what that means for CO); mould, cities and areas = "Winter humidity: where condensation starts"
+  (the humidity a clear and a low-e double-glazed window can take at the January average and on the design day, after the CMHC
+  rule, as `health.json` asks); blower door = "What the leaks cost" (NRCan's 25% of heat loss in dollars, and the calculators' air
+  sealing saving); thermal imaging = "The temperature difference you can count on". Medians after: energy bills 484, heat loss 390,
+  carbon monoxide 304, mould 251 (areas 278), blower door 227, thermal imaging 220.
+  **Rules for that file:** never type a figure; a block must not reuse a sentence another service's block uses for the same city
+  (the gate counts a sentence on two of a city's pages as the city's shared block); headings and FAQ text take the plain place name
+  and HTML takes the escaped one; no possessive of a place name ("St. John's's"). Try a change with a scratch bundle
+  (esbuild, as `scripts/test-calc.mjs` does) before a four-minute build.
 - **The area pages** (`/areas/<area>/<service>/`, 15 Ontario and BC areas × 6 services, 90 pages) are a third grid the plan's count
   left out. They hold more of their own (well water 854 words, home energy audit 657, radon 530) and they rank: 24 clicks and about
   16,500 impressions in the 12 weeks. Their local detail (the health unit, the towns with bottle pick-up) is the model for the city pages.
@@ -475,10 +492,39 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
 ## State (2026-11-28)
 - Ontario Home Renovation Savings: Enbridge Gas extended the program from November 30, 2026 to **March 31, 2027** (contractor notice
   October 27, 2026; reported by GNI and Renovation Advisor; the official with-assessment page shows no dates). Every "booked by
-  Nov 30 / done by Dec 31, 2026" line now says done within 180 days and by March 31, 2027; a feed item was added to
+  Nov 30 / done by Dec 31, 2026" line now says done within 180 days and by March 31, 2027 (the first pass, `1f4946b`, covered the
+  program data; the second, below, the generated place pages and the hand-written ones); a feed item was added to
   `program-updates.json`. Re-read the official terms PDF when it's updated and adjust.
 - Netlify projects linked to GitHub (see Netlify below); the first linked deploys publish `a733a23` (Nadeau) and the US sharing change.
-- **Publishing gate:** 25 pages still fail from 2026-11-30; until they're fixed, deploys after Nov 30 need `THIN_GATE=warn`.
+- **Publishing gate: clean** since the computed local sections (see "Thin content" above); no `THIN_GATE=warn` is needed after Nov 30.
+- **The place pages were regenerated (2026-11-28), and they had been stale.** `src/data/local/cities/*.json` and `src/data/areas/*.json`
+  copy each program's summary out of `programs.json` when the generators run, and nobody had run them since before November 7. So
+  every Ontario city and area page still told readers the Home Renovation Savings follow-up was due December 31, 2026, and every
+  place page still described the federal heat pump rebate as "announced October 8". Both are right now. **After any change to
+  `programs.json`, run `python3 tools/local-pages/gen_pages.py`, `python3 tools/areas/gen_areas.py` and
+  `node tools/fr/build-villes.mjs`, and read the diff** (a field-by-field comparison with `git show HEAD:<file>` is quicker than a
+  text diff: each city file is one long line).
+- **The same search found the old deadline in hand-written pages too**, missed by the first pass that day: `LocalSwitcher.astro`,
+  `src/lib/find.ts`, how-it-works, the Ontario requirements and Toronto loans articles, the "what is an audit" article,
+  `find/[city].astro`, and `guides.json`, `provinces.json`, `learn.json`. All now say within 180 days and by March 31, 2027.
+  `LocalSwitcher.astro` and the "what is an audit" FAQ also still had Rénoclimat's old $150 assigned evaluation; they now give the
+  October 1, 2026 rules from `programs.json`. When a date or rule changes, grep the whole of `src` for the old wording, not only the data.
+- **Nadeau in the generator:** commit `a733a23` had patched the generated city files by hand, so a regeneration would have dropped
+  the fix. `tools/local-pages/out/cities.json` now carries `hrs: true` and `hrsVia` for Nadeau (what `build_data.py`'s `HRS_VIA`
+  rule produces), `providers_block()` passes `hrsVia` through, and the count of "the seven approved organizations" leaves out an
+  organization that works through one of them.
+- **Ontario well water:** every Ontario city and area page now says the form can be filled in on Public Health Ontario's Water
+  Testing Portal and that the report is posted there within 2 to 4 business days (PHO's portal pages, read 2026-11-28; the paper
+  form still works). The health-unit records for the city pages are the next piece of the ranking plan.
+- **Title test, live with this push:** the Toronto, Montréal and Winnipeg energy cost calculators lead their title and description
+  with the dollar figures (`TITLE_TEST` in `src/lib/calc/pages/energy.ts`, which has the baseline). Read Search Console for those
+  three pages four weeks after the deploy; revert a city that loses position.
+- **Live from GitHub (2026-11-28), `1f4946b`:** audityourhome.ca deploy `6b0b1f5b5494374fa6509d22`, audityourhome.com deploy
+  `6b0b2079b08a701d135c2cc9`, audityourbuilding.com from the same commit (first linked builds). Checked in Dave's Chrome: the .ca
+  Home Renovation Savings page says March 31, 2027, `/ca/plan/` → `/plan/`, `/geo.json`, forms still listed on .ca and .com,
+  .com Phoenix page, `/provinces/ontario/` → .ca, the commercial address → audityourbuilding.com, Nadeau's listing (HRSP-approved,
+  for-profit). Gabriel Nadeau and Mauralea Austin (Nova Scotia, sent to Efficiency Nova Scotia's assessment line) were answered
+  from contact@audityourhome.ca the same day.
 
 ## State (2026-11-22)
 - **Live: everything through `704150c`** on the two residential sites: advisors told introductions are free (`cecf9ef`; the .ca

@@ -8,6 +8,15 @@ import { money, unitPrice, int, qty, gj, longDate, signed, pct, degC } from '../
 import { TYPICAL, TYPICAL_LINE, srcs, addSrc, type Fact, type Faq, type SourceRef, addTariffSources, fit } from './common';
 import type { EnergyPayload } from '../../../components/calc/energy-costs';
 
+/**
+ * Title and description test (decision 6 of the ranking plan; Dave said yes on 2026-11-16; shipped 2026-11-28). The three big
+ * cities whose calculators sit on page one and are passed over: 12 weeks to November 13, Toronto 460 impressions at position
+ * 7.7 and 1 click, Montréal 245 at 6.7 and none, Winnipeg 249 at 7.6 and 3. Their title and description lead with the dollar
+ * figures instead of the word "calculator"; every other city keeps the old form. Read the same Search Console views four weeks
+ * after the deploy: a city that loses position goes back to the old title, and if the three gain clicks the form goes to all 70.
+ */
+const TITLE_TEST = new Set(['toronto', 'montreal', 'winnipeg']);
+
 const GLANCE_SYSTEMS: SystemKey[] = [
   'gasFurnaceMid', 'gasFurnaceHigh', 'oilFurnaceMid', 'oilFurnaceNew', 'propaneFurnaceStd', 'propaneFurnaceCond',
   'electricResistance', 'ashpStandard', 'ashpCold', 'gshp', 'woodCertified', 'pellet',
@@ -87,9 +96,25 @@ export function energyPage(city: CalcCity) {
   const gasUtil = rp.gas ? rp.gas.utility.split('(')[0].split(' - ')[0].split(',')[0].trim().replace(/\s+natural gas$/i, '') : null;
   const h2k = city.hot2000;
 
-  const title = fit([`Home heating cost calculator for ${name} (2026)`, `Heating cost calculator for ${name} (2026)`, `Heating costs in ${name} (2026)`], 60);
+  let title = fit([`Home heating cost calculator for ${name} (2026)`, `Heating cost calculator for ${name} (2026)`, `Heating costs in ${name} (2026)`], 60);
   const leadSys = gasMid ? `${money(gasMid.cost)} with a mid-efficiency gas furnace` : `${money(elec.cost)} with electric baseboards`;
-  const description = `${name}: a typical 1,600 sq ft house costs about ${gasMid ? money(gasMid.cost) + ' a year to heat with gas' : money(elec.cost) + ' a year to heat with electricity'}. Compare oil, electric and heat pumps at October 2026 prices.`;
+  let description = `${name}: a typical 1,600 sq ft house costs about ${gasMid ? money(gasMid.cost) + ' a year to heat with gas' : money(elec.cost) + ' a year to heat with electricity'}. Compare oil, electric and heat pumps at October 2026 prices.`;
+  if (TITLE_TEST.has(city.slug)) {
+    // Lead with the answer, in the order people in this city heat: the commonest system first, then the heat pump.
+    const gasLed = !!gasMid && defaultSystem(city) === 'gasFurnaceMid';
+    const priced = longDate([rp.asOf, rp.elecAsOf, rp.gasAsOf ?? ''].sort().pop()!.slice(0, 7));
+    const g = gasMid ? money(gasMid.cost) : null, e = money(elec.cost), hp = money(ccHp.cost);
+    title = fit(gasLed
+      ? [`${name} heating costs 2026: ${g} gas, ${hp} heat pump`, `${name} heating 2026: ${g} gas, ${hp} heat pump`, title]
+      : [`${name} heating costs 2026: ${e} baseboards, ${hp} heat pump`, `${name} heating 2026: ${e} baseboards, ${hp} heat pump`, title], 60);
+    const order = gasLed
+      ? `about ${g} with gas, ${hp} with a heat pump, ${e} with baseboards`
+      : `about ${e} with baseboards, ${hp} with a heat pump${g ? `, ${g} with gas` : ''}`;
+    description = fit([
+      `What a typical 1,600 sq ft ${name} house costs to heat a year at ${priced} prices: ${order}. Enter your own bills.`,
+      `What a typical 1,600 sq ft ${name} house costs to heat a year at ${priced} prices: ${order}.`,
+    ], 160);
+  }
   const h1 = `Home heating cost calculator for ${name}`;
   const kicker = `${city.provName} · prices checked ${pricesCheckedWords(rp)}`;
   const lede = hasGas

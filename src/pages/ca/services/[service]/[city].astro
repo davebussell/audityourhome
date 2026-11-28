@@ -10,6 +10,7 @@ import { breadcrumbSchema, faqSchema } from '../../../../lib/schema';
 import { localIndex, loadCity, services, SERVICE_COUNT } from '../../../../lib/local';
 import type { LocalPage, LocalService, LocalCity } from '../../../../lib/local';
 import { ogFor } from '../../../../lib/photos';
+import { cityFigures, withSources } from '../../../../lib/local-figures';
 import policy from '../../../../data/index-policy.json';
 
 export function getStaticPaths() {
@@ -38,6 +39,13 @@ const PROV_AREA: Record<string, string> = {
 };
 const area = city.prov === 'ON' ? city.onRegion ?? 'other-ontario' : PROV_AREA[city.prov] ?? '';
 
+// Figures worked out at build time from this city's climate normals and prices (src/lib/local-figures.ts): the part of the
+// page nobody else publishes for the place. It adds a section, sometimes a question, and its own sources.
+const fig = cityFigures(service.slug, city.slug, city.name);
+const figAfter = fig ? Math.min(fig.after ?? pg.sections.length - 1, pg.sections.length - 1) : -1;
+const faq = fig?.faq ? [...pg.faq, ...fig.faq] : pg.faq;
+const sources = withSources(pg.sources, fig);
+
 const path = `/services/${service.slug}/${city.slug}/`;
 // Folded sets (src/data/index-policy.json): the page stays up and linked, but carries noindex, which also keeps it out of
 // the sitemap (postbuild lists indexable pages only). The publishing gate checks that the two agree.
@@ -49,7 +57,7 @@ const schema = [
     { name: service.h1, path: `/services/${service.slug}/` },
     { name: city.name, path },
   ]),
-  faqSchema(pg.faq),
+  faqSchema(faq),
 ];
 
 const leadHeading = service.cat === 'energy'
@@ -126,6 +134,12 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
               <div class="tc-wrap">
                 <ThermalCompare caption="Illustration: the same house in visible light and in infrared. A winter scan shows where heat escapes: door and window edges, the eaves, and the rim joist above the foundation." />
               </div>
+            )}
+            {fig && i === figAfter && (
+              <section class="sec fig" id={fig.id}>
+                <h2>{fig.h2}</h2>
+                <div class="prose" set:html={fig.html} />
+              </section>
             )}
           </>
         ))}
@@ -212,7 +226,7 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
 
         <section class="sec">
           <h2>{service.name} in {city.name}: common questions</h2>
-          {pg.faq.map((f) => (
+          {faq.map((f) => (
             <details class="faq"><summary>{f.q}</summary><div class="faq-body"><p>{f.a}</p></div></details>
           ))}
         </section>
@@ -250,7 +264,7 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
     <div class="card card-pad srcs">
       <h3>Sources</h3>
       <ul>
-        {pg.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
+        {sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
       </ul>
       <p class="meta">Checked {localIndex.checked}. Census figures are for the municipality ({city.provName}); climate data is NRCan's HOT2000 station {city.facts.station} ({city.facts.stationKm} km away).</p>
     </div>

@@ -9,6 +9,7 @@ import { breadcrumbSchema, faqSchema } from '../../../../lib/schema';
 import { areaIndex, loadArea, fmt } from '../../../../lib/areas';
 import type { Area, AreaPage, AreaService, AreaProviders } from '../../../../lib/areas';
 import { ogFor } from '../../../../lib/photos';
+import { areaFigures, withSources } from '../../../../lib/local-figures';
 
 export function getStaticPaths() {
   const out = [];
@@ -33,6 +34,12 @@ const { page: pg, area, service } = Astro.props;
 const CITY_SERVICES = new Set(['home-energy-audit', 'heat-loss-calculation', 'radon-testing', 'mold-testing', 'well-water-testing']);
 const cityHref = (slug: string) => (CITY_SERVICES.has(service.slug) ? `/services/${service.slug}/${slug}/` : `/cities/${slug}/`);
 
+// Figures worked out at build time from the area's climate normal and design temperatures (src/lib/local-figures.ts).
+const fig = areaFigures(service.slug, area);
+const figAfter = fig ? Math.min(fig.after ?? pg.sections.length - 1, pg.sections.length - 1) : -1;
+const faq = fig?.faq ? [...pg.faq, ...fig.faq] : pg.faq;
+const sources = withSources(pg.sources, fig);
+
 const path = `/areas/${area.slug}/${service.slug}/`;
 const schema = [
   breadcrumbSchema([
@@ -41,7 +48,7 @@ const schema = [
     { name: area.name, path: `/areas/${area.slug}/` },
     { name: service.name, path },
   ]),
-  faqSchema(pg.faq),
+  faqSchema(faq),
 ];
 
 const allNames = [
@@ -119,11 +126,19 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
 
         <p class="scope small">{area.scope}</p>
 
-        {pg.sections.map((s) => (
-          <section class="sec">
-            <h2>{s.h2}</h2>
-            <div class="prose" set:html={s.html} />
-          </section>
+        {pg.sections.map((s, i) => (
+          <>
+            <section class="sec">
+              <h2>{s.h2}</h2>
+              <div class="prose" set:html={s.html} />
+            </section>
+            {fig && i === figAfter && (
+              <section class="sec fig" id={fig.id}>
+                <h2>{fig.h2}</h2>
+                <div class="prose" set:html={fig.html} />
+              </section>
+            )}
+          </>
         ))}
 
         {clim && mainCity && climVariant && (
@@ -232,7 +247,7 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
 
         <section class="sec">
           <h2>{service.name} in {area.inName}: common questions</h2>
-          {pg.faq.map((f) => (
+          {faq.map((f) => (
             <details class="faq"><summary>{f.q}</summary><div class="faq-body"><p>{f.a}</p></div></details>
           ))}
         </section>
@@ -269,7 +284,7 @@ const climVariant: 'compact' | 'service' | null = !clim ? null
     <div class="card card-pad srcs">
       <h3>Sources</h3>
       <ul>
-        {pg.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
+        {sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
       </ul>
       <p class="meta">Checked {area.checked}. Census figures are 2021 totals for the municipalities listed; the climate normal is Environment and Climate Change Canada's station {area.portrait.station} ({area.portrait.stationKm} km from the area's centre point).</p>
     </div>

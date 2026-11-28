@@ -113,6 +113,11 @@ export interface Area {
   articles: LinkItem[];
   communityCount: number;
   portrait: { hdd: number; designHeat: number; station: string; stationKm: number; source: string };
+  /** ECCC 1981–2010 normals at one or more points in the area, and NBC 2020 January design temperatures for its towns */
+  climate?: {
+    eccc: { station: string; km: number; hdd18: number; cdd18: number; janMean: number; julMean: number; annualMean: number; point: { label: string } }[];
+    nbc: { location: string; jan25: number; jan1: number; hdd: number; elevM: number }[];
+  };
   hub: {
     h1: string;
     title: string;

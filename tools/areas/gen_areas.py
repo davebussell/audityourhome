@@ -113,6 +113,7 @@ SRC = {
                  'https://assets.cmhc-schl.gc.ca/sites/cmhc/professional/industry-innovation-and-leadership/industry-expertise/indigenous-housing/develop-manage-indigenous-housing/maintenance-solutions/mould-in-housing/pdfs/mould-info-kit-en-acc.pdf'),
     'aihalap': GP.SRC['aihalap'],
     'pho-wells': ('Public Health Ontario — Well water testing', 'https://www.publichealthontario.ca/en/Laboratory-Services/Well-Water-Testing'),
+    'pho-portal': ('Public Health Ontario — Online Water Testing Portal', 'https://www.publichealthontario.ca/WaterPortal'),
     'pho-contact': ('Public Health Ontario — Well water testing: who to contact',
                     'https://www.publichealthontario.ca/en/Laboratory-Services/Well-Water-Testing/Water-Contact'),
     'on-wells': ('Government of Ontario — Testing and treating private water wells', 'https://www.ontario.ca/page/testing-and-treating-private-water-wells'),
@@ -831,7 +832,11 @@ def gen_wells(a, area, src):
         secs = [{'h2': f"Free testing through {hu['short']}", 'html': ''.join(body)}]
         secs.append({'h2': 'What the free test covers, and what it doesn’t', 'html': p(
             "Public Health Ontario's lab tests only for indicator bacteria: total coliforms and E. coli. Samples have to reach the lab within a day or two, so collect "
-            "them early in the week and check the drop-off cut-off times.", esc(w['chemistry']))})
+            "them early in the week and check the drop-off cut-off times.", esc(w['chemistry'])) + p(
+            "You can fill in the form online through Public Health Ontario's Water Testing Portal instead of on paper, and the report is posted there within 2 to 4 "
+            "business days of the sample being submitted; keep the barcode from the bottle, because you need it to see the report. The paper form, and results by "
+            "phone or mail, still work.")})
+        src.add('pho-portal')
         secs.append({'h2': 'Reading the results, and what to do next', 'html': (
             p("Ontario's guide to testing and treating private wells reads the counts (per 100 mL) like this:")
             + ul(["<strong>E. coli above 0</strong>: unsafe to drink, with evidence of animal or human waste getting into the well. Stop drinking the water and call "
