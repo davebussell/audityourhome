@@ -121,7 +121,7 @@ condo units; the building site is for owners and managers of commercial, institu
   Netlify project needs `RESEND_API_KEY` (Dave pastes it) before anything is sent.
 - **One sender for all three sites (Dave, 2026-11-28, late: "use the .com to reply to all three sites"):** every
   acknowledgement and partner forward is to go out from contact@audityourhome.com, with replies to the same address,
-  and the building site's replies are to be switched on. The change is ready on branch **`reply-from-com`** (`SITES`
+  and the building site's replies are to be switched on. **Merged and live on 2026-11-30**: Dave removed bethepuck.com from Resend (done in his Chrome), audityourhome.com was added and verified the same morning (DNS in GoDaddy: TXT `resend._domainkey`, CNAME `send` and `rsend` → `*.forge.rmta.net`), and the key "Audit Your Home (new)" (full access, so every domain) is in all three Netlify projects. Before that: The change is ready on branch **`reply-from-com`** (`SITES`
   in `netlify/autoreply/core.mjs`; `plan()` tested for the three sites) and is **not merged**: a send from a domain
   Resend has not verified is refused, so merging early would stop the Canadian replies that work today. Merge it to
   `main` (a push deploys all three sites) only when (1) audityourhome.com shows Verified in Resend → Domains and

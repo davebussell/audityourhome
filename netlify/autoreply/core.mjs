@@ -3,28 +3,29 @@
 
 import { PARTNERS } from './partners.mjs';
 
+// Dave, 2026-11-28: "use the .com to reply to all three sites". Every acknowledgement and partner forward goes out
+// from contact@audityourhome.com, and replies come back to it (a Google Group that reaches Dave and team@clickshift.ca).
+// Two things must be true before this is deployed, or nothing at all is sent: audityourhome.com is verified in Resend
+// (a send from an unverified domain is refused), and each of the three Netlify projects has a RESEND_API_KEY that
+// covers that domain. Until 2026-11-28 the Canadian site sent from contact@audityourhome.ca, the US site sent through
+// that domain too, and the building site was switched off.
+const SENDER = 'contact@audityourhome.com';
 export const SITES = {
   'audityourhome.ca': {
     key: 'ca', live: true, brand: 'AuditYourHome', url: 'https://audityourhome.ca',
-    from: 'AuditYourHome <contact@audityourhome.ca>', replyTo: 'contact@audityourhome.ca',
+    from: `AuditYourHome <${SENDER}>`, replyTo: SENDER,
   },
-  // audityourhome.com is not verified in Resend (the free plan's three domains are taken), so since 2026-11-28 the US
-  // site sends through the verified audityourhome.ca domain: same brand, and replies still go to contact@audityourhome.com.
-  // Change `from` back to contact@audityourhome.com once that domain is verified. It still needs RESEND_API_KEY in the
-  // US Netlify project ("audityourhome"): without the key the function logs "skipped" and sends nothing.
   'audityourhome.com': {
     key: 'us', live: true, brand: 'AuditYourHome', url: 'https://audityourhome.com',
-    from: 'AuditYourHome <contact@audityourhome.ca>', replyTo: 'contact@audityourhome.com',
+    from: `AuditYourHome <${SENDER}>`, replyTo: SENDER,
   },
-  // Not live until its domain is verified in Resend (needs the paid plan): plan() returns nothing for it.
   'audityourbuilding.com': {
-    key: 'bu', live: false, brand: 'AuditYourBuilding', url: 'https://audityourbuilding.com',
-    from: 'AuditYourBuilding <contact@audityourbuilding.com>', replyTo: 'dave@clickshift.ca',
+    key: 'bu', live: true, brand: 'AuditYourBuilding', url: 'https://audityourbuilding.com',
+    from: `AuditYourBuilding <${SENDER}>`, replyTo: SENDER,
   },
 };
 
-// Replies go to the site's contact@ address (Dave, 2026-11-21): a Google Group that reaches Dave and team@clickshift.ca.
-// audityourbuilding.com has no contact@ yet (no inquiry so far), so its replies still go to Dave.
+// Only a fallback: every site above names its own replyTo.
 export const REPLY_TO = 'dave@clickshift.ca';
 export const SIGNOFF = 'Dave Bussell';
 const FORMS = ['audit-request', 'heat-pump-quote', 'us-question', 'building-audit-request'];
