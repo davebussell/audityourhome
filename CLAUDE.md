@@ -119,6 +119,17 @@ condo units; the building site is for owners and managers of commercial, institu
   contact@audityourhome.ca, replies to contact@audityourhome.com) until its own domain is verified in Resend. `us-question` can be
   routed too (the US forms ask consent to share with one company since 2026-11-22). There is no agreed US partner yet, and the US
   Netlify project needs `RESEND_API_KEY` (Dave pastes it) before anything is sent.
+- **One sender for all three sites (Dave, 2026-11-28, late: "use the .com to reply to all three sites"):** every
+  acknowledgement and partner forward is to go out from contact@audityourhome.com, with replies to the same address,
+  and the building site's replies are to be switched on. The change is ready on branch **`reply-from-com`** (`SITES`
+  in `netlify/autoreply/core.mjs`; `plan()` tested for the three sites) and is **not merged**: a send from a domain
+  Resend has not verified is refused, so merging early would stop the Canadian replies that work today. Merge it to
+  `main` (a push deploys all three sites) only when (1) audityourhome.com shows Verified in Resend → Domains and
+  (2) all three Netlify projects (`audityourhome-ca`, `audityourhome`, `audityourbuilding`) hold a `RESEND_API_KEY`
+  that covers that domain (an "All domains" sending key does). Dave was doing both that evening: removing
+  bethepuck.com from Resend to free a slot (the free plan holds three domains; **guiltfreetakeout.com must stay**,
+  its sign-in emails go through Resend) and adding audityourhome.com, whose DNS records go in GoDaddy. A reply to a
+  lead written by hand, from any of the three sites, also goes from contact@audityourhome.com from now on.
 - **Sending:** Resend (account "clickshift", GitHub login). `SITES` in core.mjs has `live` per domain: audityourhome.ca is live (domain
   added in Resend 2026-11-12, DNS at GoDaddy: TXT `resend._domainkey`, CNAME `send` and `rsend` → `*.forge.rmta.net`; the root has had
   Google MX and SPF since 2026-11-21 for contact@, which Resend's `send` subdomain doesn't touch). audityourhome.com and audityourbuilding.com stay `live: false` until Dave upgrades Resend (the free plan allows
