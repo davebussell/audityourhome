@@ -49,9 +49,7 @@ html[data-site='building'] {
 
 html[data-site='building'] .chip-neutral { background: #E7EDF3; }
 
-/* skip link */
-.skip { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
-.skip:focus { top: 10px; color: #fff; }
+/* skip link: in global.css since 2026-12-03, shared with the residential sites */
 
 /* ---- drafting-sheet motifs ---- */
 /* a faint square grid behind a hero or band */

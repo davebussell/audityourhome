@@ -33,6 +33,7 @@
 .hp .dt .brand-cell a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .hp .dt .brand-cell a:hover { text-decoration: underline; }
 .hp .dt .sub { display: block; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+.hp .dt .sub a { display: inline-block; min-height: 24px; line-height: 24px; } /* WCAG 2.5.8 target size */
 .hp .tablewrap.card { padding: 0; box-shadow: none; }
 .hp .tnote { font-size: 13px; color: var(--muted); margin: 10px 0 0; max-width: 90ch; }
 .hp .yes { color: var(--pine); font-weight: 700; }

@@ -32,7 +32,7 @@
 
   --dead: #B3372E;
   --dead-tint: #F8E7E5;
-  --warn: #A97710;
+  --warn: #8C6209;  /* was #A97710 (3.4–3.9:1 on the light chips); 4.7–5.4:1 now, WCAG 1.4.3, 2026-12-03 */
   --warn-tint: #F7EFDC;
 
   /* the wash behind the page top (sky.css): pale enough that the orange hero label keeps 4.5:1 on it */
@@ -126,8 +126,13 @@ section.tight { padding: 40px 0; }
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 .btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--heat); color: #fff; }
-.btn-primary:hover { background: var(--heat-deep); color: #fff; }
+/* skip link: off-screen until focused (WCAG 2.4.1), on every page of all three sites */
+.skip { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 10px; color: #fff; }
+
+/* White on --heat is 3.67:1, under the 4.5:1 that WCAG 1.4.3 asks of button text; --heat-deep is 5.32:1 (2026-12-03 audit). */
+.btn-primary { background: var(--heat-deep); color: #fff; }
+.btn-primary:hover { background: #963A10; color: #fff; }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
 .btn-light { background: #fff; color: var(--navy); }
@@ -353,3 +358,6 @@ details.faq .faq-body { padding: 0 0 16px; color: var(--muted); max-width: 68ch;
 /* ---- a page that exists in the other language (the French site under /fr/) ---- */
 .lang-bar { margin: 0; padding: 7px 22px; text-align: center; font-size: 13.5px; background: var(--wash); border-bottom: 1px solid var(--line); }
 .lang-bar a { color: var(--steel); font-weight: 600; }
+
+/* A link alone on its line gets a 24px-tall target (WCAG 2.5.8). */
+a.tap { display: inline-block; min-height: 24px; line-height: 24px; }

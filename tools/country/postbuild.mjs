@@ -186,7 +186,14 @@ for (const c of SITE_KEYS) {
         html = html.replace(/<link rel="alternate" hreflang="en-[A-Z]{2}" href="[^"]+">/g, '');
         const hasFrench = html.includes('hreflang="fr-CA"');
         if (!noindex(html) && indexable[c].has(rel) && indexable[other(c)].has(rel)) {
-          const tags = COUNTRIES.map((k) => `<link rel="alternate" hreflang="${SITES[k].locale}" href="${SITES[k].url}${rel}">`).join('');
+          let tags = COUNTRIES.map((k) => `<link rel="alternate" hreflang="${SITES[k].locale}" href="${SITES[k].url}${rel}">`).join('');
+          // A US page whose Canadian twin has a French version lists that fr-CA link too, so the three pages
+          // name the same set (hreflang must be reciprocal; the US home lacked fr-CA until 2026-12-03).
+          if (c !== 'ca') {
+            const twin = join(DIST, 'ca', rel.endsWith('/') ? rel + 'index.html' : rel);
+            const fr = existsSync(twin) && readFileSync(twin, 'utf8').match(/<link rel="alternate" hreflang="fr-CA" href="[^"]+">/);
+            if (fr && !html.includes('hreflang="fr-CA"')) tags += fr[0];
+          }
           html = html.replace('</head>', `${tags}</head>`);
           linked++;
         } else if (hasFrench) {

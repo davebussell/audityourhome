@@ -327,13 +327,15 @@ const auditPoints = [
   .mc-l a { color: var(--ink); text-decoration-color: var(--line-strong); }
   .mc-l a:hover { color: var(--heat-deep); }
   .mc-f { margin-top: auto !important; padding-top: 4px; }
+  .mc-f a { text-decoration: underline; text-underline-offset: 2px; } /* a link inside text needs more than colour (WCAG 1.4.1) */
   .mc-r { display: grid; gap: 4px; padding: 10px 12px; background: var(--paper); border-radius: 8px; }
   .mc-r .mc-lh { margin-top: 0 !important; }
 
   .fed { border-left: 4px solid var(--steel); display: grid; gap: 12px; }
   .fed-line { font-size: 14px; color: var(--muted); margin: 0; }
+  .up-meta a { text-decoration: underline; text-underline-offset: 2px; }
   .fed-line .chip { margin-right: 6px; vertical-align: 1px; }
   .fed-line strong { color: var(--ink); }
-  .fed-line a { color: var(--heat-deep); text-decoration: none; margin-right: 6px; }
+  .fed-line a { color: var(--heat-deep); text-decoration: underline; text-underline-offset: 2px; margin-right: 6px; }
   .fed-line a:hover { text-decoration: underline; }
 </style>

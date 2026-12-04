@@ -31,7 +31,8 @@ const SHORT: Record<string, string> = { open: 'open', limited: 'open with limits
   <ul class="grid" aria-label="Home Energy Rebates by state; each tile opens that state's page">
     {STATES.map((s) => {
       const [c, r] = TILE_POS[s.code];
-      const label = `${s.name}: ${GROUPS[s.group].label}`;
+      // The accessible name starts with the visible code (WCAG 2.5.3, label in name), then says the rest.
+      const label = `${s.code}, ${s.name}: ${GROUPS[s.group].label}`;
       return (
         <li style={`grid-column:${c + 1};grid-row:${r + 1}`}>
           <a

@@ -107,6 +107,7 @@ const langLinks = altPath && country === 'ca'
     {blocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
   </head>
   <body>
+    <a class="skip" href="#main">{pageLang === 'fr' ? 'Aller au contenu' : 'Skip to the content'}</a>
     <Sky kind={sky} />
     {pageLang === 'fr' ? <FrHeader altPath={altPath} /> : <Fragment><OtherSite country={country ?? 'ca'} /><Header /></Fragment>}
     {pageLang !== 'fr' && altPath && (

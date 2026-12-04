@@ -13,3 +13,13 @@
   # submissions are emailed to dave@clickshift.ca by the form notification set in the Netlify UI.
   # AYH_SITE lets the build refuse to run against the wrong Netlify site.
   environment = { NODE_VERSION = "22", FORMS = "netlify" }
+
+# Security headers for all three sites (2026-12-03 portfolio audit: none of these were sent).
+# No Content-Security-Policy yet: GA, Clarity and the Netlify form scripts need an allow-list tested on a deploy preview first.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
