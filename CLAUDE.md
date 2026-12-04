@@ -519,6 +519,26 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
   dates: Alberta's Rate of Last Resort ends 2026-12-31; Enbridge's next quarterly reset and Nova Scotia Power's approved step are
   2027-01-01; Manitoba Hydro gas resets 2027-02-01; SaskPower plans an increase 2027-02-01.
 
+## State (2026-12-04)
+- **Fonts served from the site (merged to `main` on 2026-12-04 from branch `perf/self-host-fonts`, by pull request, on top of
+  the December 3 accessibility and security-header commit `5ef1d59`).** The Google Fonts
+  stylesheet is gone from `Base.astro` and `BuildingBase.astro`. The same 21 woff2 files Google served (Archivo 600–900, Public Sans
+  400–700 and italic 400, IBM Plex Mono 500 and 600, with Google's subsets and unicode ranges) are in `src/assets/fonts/`, with
+  their `@font-face` rules in `src/styles/fonts.css`. Vite fingerprints them into `/_astro/`, which is how `postbuild.mjs` carries
+  them to the building site too (files in `public/` other than its own root files do not reach `dist-bu/`). The body and display
+  latin files are preloaded. Why: the stylesheet held up first paint on all three sites (about 0.8 s in the December 3 lab tests)
+  and was a third-party request on every page.
+- **`/_astro/*` is cached for a year (`immutable`)** by a `[[headers]]` rule in `netlify.toml`, the file all three linked
+  projects build with, after the security headers rule (the two fallback tomls carry it too). Every file there has a content
+  hash in its name. Before this the live sites answered `max-age=0, must-revalidate` for them.
+- **Checked:** `FORMS=netlify npm run build` clean (publishing gate clean; 1,966 / 393 / 88 pages), `test:calc` 18 of 18,
+  `tools/us/test-plan.mjs` 27 of 27. Full-page screenshots of 15 pages across the three sites at 375 and 1280 px, before and
+  after: 29 of 30 pairs are pixel-identical and the building home at 1280 px differs by 20 pixels of 8.1 million, on a photo's
+  edge. No page requests `fonts.googleapis.com` or `fonts.gstatic.com`. When comparing full-page screenshots, scroll the page
+  first: a lazy-loaded photo that has not loaded yet shows up as a false difference.
+- **To add a weight or family later:** fetch Google's css2 URL with a browser user agent, download the woff2 files it names,
+  and add the `@font-face` blocks to `fonts.css`. Keep the relative `url('../assets/fonts/…')` form.
+
 ## State (2026-11-28)
 - Ontario Home Renovation Savings: Enbridge Gas extended the program from November 30, 2026 to **March 31, 2027** (contractor notice
   October 27, 2026; reported by GNI and Renovation Advisor; the official with-assessment page shows no dates). Every "booked by
