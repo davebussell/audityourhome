@@ -4,6 +4,9 @@ import { absolutize } from '../lib/schema';
 import BHeader from '../components/building/BHeader.astro';
 import BFooter from '../components/building/BFooter.astro';
 import Sky from '../components/Sky.astro';
+import '../styles/fonts.css';
+import fontBody from '../assets/fonts/public-sans-normal-400-700-latin.woff2?url';
+import fontDisplay from '../assets/fonts/archivo-normal-600-900-latin.woff2?url';
 import '../styles/global.css';
 import '../styles/sky.css';
 import '../styles/building.css';
@@ -78,12 +81,9 @@ const blocks = [website, ...schema].map((b) => absolutize(b, BUILDING.url));
       })(window, document, "clarity", "script", "yjaem8xfxi");
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
-    />
+    <!-- Fonts are served from this site (src/assets/fonts, rules in src/styles/fonts.css). The two files every page needs are preloaded. -->
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontDisplay} as="font" type="font/woff2" crossorigin />
 
     {blocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
     <style is:global>
