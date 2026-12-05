@@ -406,8 +406,8 @@ pumps through AuditYourHome.ca: plan" (claude.ai/artifact/DKd9dRFvhy2SBwAeGVPtgM
   10 tracked sales in 60 days, then 10 sales a month and a workable dealer margin).
 - **Its rule for copy: never publish "no professional needed" for Canada.** Québec requires a licensed electrical contractor, refrigerant
   work is certified-trade work everywhere, and BC's safety authority says retail availability doesn't mean a unit can be self-installed.
-  A fully self-installed unit loses the main rebates; Kanartic says an RBQ-licensed commissioning visit keeps LogisVert (unconfirmed with
-  Hydro-Québec), and LogisVert needs a unit bought from a Québec retailer.
+  A fully self-installed unit loses the main rebates; Kanartic says an RBQ-licensed commissioning visit keeps LogisVert (LogisVert said
+  no in writing on 2026-12-02: see the last point of this section), and LogisVert needs a unit bought from a Québec retailer.
 - **Our copy now follows that rule (fixed 2026-11-15, Dave: "yes - fix and then push").** The wording lives in `src/lib/picks.ts`:
   `diyWho(market, lang)` is the line on every do-it-yourself card ("You buy the kit and mount it; an electrician wires it and a
   refrigeration technician starts it." in Canada; the US line keeps to the electrician and the circuit), `diyRules(market)` is the first
@@ -423,6 +423,15 @@ pumps through AuditYourHome.ca: plan" (claude.ai/artifact/DKd9dRFvhy2SBwAeGVPtgM
 - **Outreach on 2026-11-13 (from dave@clickshift.ca):** Acclimatic, Klimaire and Hydro-Québec's LogisVert desk by email, Kanartic through its
   contact form. No replies by the evening of the 13th. With Dave: a FlexOffers publisher account for Senville's Canadian programme, and
   the RBQ question (its form needs a phone number; the text is a Gmail draft).
+- **LogisVert answered on 2026-12-02 (read 2026-12-04), and Kanartic's claim does not hold.** In writing, from the program's customer
+  service (info@logisvert.ca): (1) a heat pump the owner mounts is not eligible, even when a company with the right RBQ licences then
+  checks the connections, opens the valves and starts it; the licensed company has to do the installation, and a commissioning invoice
+  is not enough; (2) the invoice has to show the owner's contact details, the address of the work, the company's name and RBQ licence
+  number, the date, and a description of the unit and of the work; there is no minimum amount; (3) the unit has to be bought from a
+  retailer with a Québec address, in a store or online, so an Ontario-only distributor that ships to Québec does not qualify. **The site
+  says so since 2026-12-04:** a sentence in `diyRules('ca')`, a fourth entry in `DIY_RULES_SOURCES` (an email, labelled as one), and the
+  cards' rebate line adds "even when a licensed company then starts it up" when the program is LogisVert (`TopPicks.astro`, both
+  languages). For the selling plan: in Québec a do-it-yourself kit is sold without LogisVert, whoever commissions it.
 
 ## Thin content and affiliate links: the plan and the publishing gate (plan 2026-11-15; Dave approved all seven decisions on 2026-11-16)
 Dave's location guide Pecker & Jay ran into thin-content and affiliate trouble and had to move domains; he asked for a plan to keep the
