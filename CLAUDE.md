@@ -529,6 +529,19 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
   2027-01-01; Manitoba Hydro gas resets 2027-02-01; SaskPower plans an increase 2027-02-01.
 
 ## State (2026-12-04)
+- **LogisVert wording live (evening of 2026-12-04, `33ec2d5`, pull request #3):** audityourhome.ca `6b1381bc9e7f8935c846b098`,
+  audityourhome.com `6b1381bcbd2260da256c3f09`, audityourbuilding.com `6b1381bc67841fa16b7b3f49`. Checked live: the heat pump buying
+  guide and `/heat-pumps/quebec/` carry the new lines and `/fr/thermopompes/` the French one; `/ca/plan/` still redirects; one GA
+  tag on each home page. The first preview builds failed with "git ref pull/3/head does not exist" (Netlify fetched the pull
+  request before GitHub had the ref). Closing and reopening the pull request does not retry them; a new commit on the branch does.
+- **Search (read in Search Console on 2026-12-04): both home sites lost their Google visibility in mid-November.** audityourhome.ca
+  went from 505 to 729 impressions a day (November 6 to 14) to 42 on November 15, and audityourhome.com from about 1,400 to 2,450 a
+  day to 42 on November 22; each has had about 50 a day and no clicks since. No manual action, pages still indexed, no deploy on
+  either drop day, and the old addresses redirect cleanly. It falls inside Google's November core update (November 10 to 24) and
+  on top of the address moves of October 12 and November 2. The full reading is in the Claude Doc "Site Portfolio Reset Plan",
+  section "December 4, evening". **The title test in "State (2026-11-28)" can no longer be read**, the well water baseline no
+  longer holds, and the weekly Search Console trip wires need new baselines. Count search-driven income from these sites at zero
+  until the daily numbers recover, and add no new page sets meanwhile.
 - **Fonts served from the site (merged to `main` on 2026-12-04 from branch `perf/self-host-fonts`, by pull request, on top of
   the December 3 accessibility and security-header commit `5ef1d59`).** The Google Fonts
   stylesheet is gone from `Base.astro` and `BuildingBase.astro`. The same 21 woff2 files Google served (Archivo 600–900, Public Sans
