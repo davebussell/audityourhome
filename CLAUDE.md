@@ -551,6 +551,11 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
   data service could not be queried from the cloud workspace (the request was refused, and it must not be routed around). The list page
   has a "Download all (CSV)" button; a model-level page needs that file, downloaded in a browser.
+- **Live (2026-12-08, `b0b2be0`, pushed to `main`):** audityourhome.ca `6b186a410f10e387d57684b7`, audityourhome.com
+  `6b186a41a28031e8d8e8e0ca`, audityourbuilding.com `6b186a416bb2864bdd43aac5`. Checked: the guide page at 375 and 1280 px on the
+  built site (no overflow), live title, canonical, one GA tag, FAQPage markup; `/ca/plan/` redirects, `/geo.json` answers, the Daikin
+  page and the US Mitsubishi page unchanged, both .ca forms still listed. Build and gate clean, `test:calc` 18 of 18, US planner 27 of 27.
+  **Waiting on Dave's review of the first guide before any batch.**
 - **The search note still stands:** "add no new page sets" (State 2026-12-04). Guides upgrade pages that already exist; names on NRCan's
   list with no brand page are a new set and would ship noindex under the publishing gate until Dave decides otherwise.
 
