@@ -565,6 +565,10 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   Consumer Choice warranty (10-year parts, or 5-year parts plus 3-year labour); Gree's terms set by the distributor; **LG Canada's
   warranty page, now in `brands.json`** (10/10 registered; unregistered 5/10 on single wall units, 5/7 on the rest). `npm run picks`
   was not re-run, so LG stays out of the zone picks until the next run: read that diff before publishing it.
+- **Live (2026-12-08, `0ae2775`, batch 1; `157568b` before it carried the ranking layer):** audityourhome.ca `6b187044f257cf54b0fd8d9f`,
+  audityourhome.com `6b18704447d050bf53cac64b` (the building site was built by the same push; its ID was not read). Checked: the six
+  guide pages at 375 and 1280 px on the built site (no overflow), and live: titles, FAQ markup, one GA tag each, Midea (no guide)
+  unchanged, `/ca/plan/` redirects, the US LG page answers. Gate clean, `test:calc` 18 of 18, US planner 27 of 27.
 - **Still to do:** the other 36 brand pages (next: Midea, Bosch, Samsung, Panasonic, Napoleon, Lennox, Trane, Moovair, Senville,
   MrCool), then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
