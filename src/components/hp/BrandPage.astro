@@ -72,8 +72,9 @@ const schema = [
   ...(g ? [faqSchema(g.faqs), articleSchema({ headline: g.title, description: g.description, path: brandHref(market, slug), published: g.published, modified: g.checked, country: market })] : []),
 ];
 const jump: [string, string][] = g ? [
-  ['verdict', 'The short version'],
-  ['which', 'Which system'],
+  ['verdict', 'Our verdict'],
+  ['ranks', 'Where it ranks'],
+  ['which', 'Our picks'],
   ['lines', 'The range'],
   ...(g.central ? ([['cold', 'Heat at −15°C']] as [string, string][]) : []),
   ['models', 'Certified models'],

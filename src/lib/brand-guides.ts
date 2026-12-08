@@ -4,6 +4,7 @@
  * Every figure in a guide file comes from the sources it lists, read on its `checked` date.
  */
 import nhpr from '../data/heatpumps/nhpr-brands.json';
+import { type BrandStats, brandSlugs, statsFor, fmtCop, fmtPct, fmt1, fmtInt } from './heatpumps';
 
 export interface GuideLine { name: string; models: string; type: string; sizes: string; coldClimate: boolean | null; holds: string; ratings: string }
 export interface GuideCentralRow { size: string; outdoor: string; indoor: string; rated: number; at15: number; hspf2v: number; seer2: number }
@@ -17,7 +18,9 @@ export interface BrandGuide {
   bottomLine: string;
   buyIf: string[];
   skipIf: string[];
-  chooser: { situation: string; pick: string; why: string; watch: string }[];
+  placing: { place: string; when: string }[];
+  picks: { situation: string; alt: 'ductless' | 'ducted'; choices: { name: string; bestFor: string; why: string }[]; watch: string }[];
+  howWeRank: string[];
   lineup: GuideLine[];
   lineupNote: string;
   central?: { intro: string; rows: GuideCentralRow[]; source: { title: string; url: string }; notes: string[] };
@@ -47,4 +50,31 @@ export const NHPR_READ = (nhpr as any).read as string;
 const NHPR_BY_NAME = new Map<string, number>(((nhpr as any).brands as { name: string; pairings: number }[]).map((b) => [b.name.toLowerCase(), b.pairings]));
 export function nhprPairings(names: string[]): { name: string; pairings: number }[] {
   return names.map((n) => ({ name: n, pairings: NHPR_BY_NAME.get(n.toLowerCase()) ?? 0 })).filter((x) => x.pairings > 0);
+}
+
+/** Ordinal words for a placing: 1st, 2nd, 3rd, 22nd. */
+export const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+export interface BrandRank { label: string; value: string; rank: number; of: number; tied: number; note: string }
+/**
+ * Where a brand stands among the brands with a page, on each certified measure (ENERGY STAR's list for that country).
+ * A placing on one measure, never a blended score: rank 1 = the highest figure; `tied` counts the brands sharing it.
+ */
+export function brandRanks(market: 'ca' | 'us', slug: string): BrandRank[] {
+  const slugs = brandSlugs(market);
+  const me = statsFor(market, slug)!;
+  const M: { label: string; get: (b: BrandStats) => number | null; fmt: (x: number) => string; note: string }[] = [
+    { label: 'Best single pairing, COP at −15°C', get: (b) => b.bestCop5, fmt: fmtCop, note: 'the most efficient certified pairing in the cold' },
+    { label: 'Typical cold-climate pairing, COP at −15°C', get: (b) => b.medianCop5Cold, fmt: fmtCop, note: 'the median across its cold-climate pairings' },
+    { label: 'Most heat held at −15°C', get: (b) => b.bestRet5, fmt: (x) => (x >= 1.5 ? '150%+' : fmtPct(x)), note: 'best pairing, against its rated output' },
+    { label: 'Best seasonal heating rating (HSPF2)', get: (b) => b.bestHspf2, fmt: fmt1, note: 'higher is cheaper to run over a winter' },
+    { label: 'Best cooling rating (SEER2)', get: (b) => b.bestSeer2, fmt: fmt1, note: 'higher is cheaper to run over a summer' },
+    { label: 'Cold-climate models to choose from', get: (b) => b.coldOutdoorModels, fmt: (x) => fmtInt(x, market), note: 'outdoor models that meet ENERGY STAR Cold Climate' },
+  ];
+  return M.flatMap((m) => {
+    const v = m.get(me);
+    if (v == null) return [];
+    const all = slugs.map((s) => m.get(statsFor(market, s)!) ?? 0);
+    return [{ label: m.label, value: m.fmt(v), rank: 1 + all.filter((x) => x > v).length, of: slugs.length, tied: all.filter((x) => x === v).length, note: m.note }];
+  });
 }

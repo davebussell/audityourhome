@@ -545,7 +545,17 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   the MEQ dealer and grey-market pages) and two published Ontario price pages. Every figure is in the file's `sources`.
 - **Rules for the next guides:** Canadian sources first (the brands.json research of October 19 leans on US pages); maker claims are
   labelled as the maker's; prices are someone else's published ranges with the source named, never ours; rivals are compared on the same
-  ENERGY STAR numbers for every brand; no brand grade or score.
+  ENERGY STAR numbers for every brand; no blended grade or score.
+- **Ranking and recommendation layer (2026-12-08, Dave: "more of a ranking and recommendation feel ... like we have done at"
+  automateyourbrokerage.com, which he called audityourbrokerage.com).** Taken from that site's pattern: ordinal placings, a
+  "Best for" line on every choice, "If it does not fit", criteria written down, no scores. On a guide page: "Our verdict" with three
+  placing cards (`placing` in the guide file); "Where <brand> ranks among N brands" (`brandRanks()` in `src/lib/brand-guides.ts`: its
+  place on six ENERGY STAR measures against every brand with a page, ties shown, computed at build time, so never type a rank);
+  "How we rank" (`howWeRank`); "Our picks, by house" (`picks`: first, second and sometimes third choice within the brand's own range,
+  a watch-for line, and an "If it does not fit" rival chosen by code from the guide's `rivals`: highest typical COP at −15°C for
+  ductless, best HSPF2 among rivals with ducted models for ducted); the rivals table is placed by typical COP. **A cross-brand
+  "first" is only ever a computed rank on a named measure;** the verdict's placings are conditional recommendations ("first choice
+  when..."), not superlatives. Mitsubishi's ranks that day: 1st best pairing, tied 27th typical COP, 12th heat held, 23rd HSPF2.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
   list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's

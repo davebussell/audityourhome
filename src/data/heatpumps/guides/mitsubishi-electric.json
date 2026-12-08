@@ -18,38 +18,6 @@
     "You need more than 4 tons of cold-climate ducted capacity from one outdoor unit: the Zuba Central cold-climate sizes stop at 48,000 BTU/h",
     "You want the maker to cover labour: it doesn't, at any term"
   ],
-  "chooser": [
-    {
-      "situation": "One room, an addition or a cold floor, no ducts",
-      "pick": "Zuba Single: FX or GX cold-climate wall unit",
-      "why": "The FX is the strongest unit Mitsubishi sells in Canada: the maker rates it at full heating output down to −23°C and it keeps running to about −37°C. The GX cold-climate version holds full output to −15°C and comes in larger sizes, up to 36,000 BTU/h.",
-      "watch": "The HX and JX wall units look the same on a quote and cost less, but they are standard heat pumps that stop heating near −25°C. Check the series letters."
-    },
-    {
-      "situation": "Whole house, no ducts (baseboards or a boiler)",
-      "pick": "Zuba Multi, or two or three Zuba Singles",
-      "why": "One Zuba Multi outdoor unit runs up to five indoor units and holds full output at −15°C. Separate single-zone systems cost more outdoor units but rate higher: the maker lists up to 12.1 HSPF2 for an FX single against 8.6 for the Zuba Multi, and one failure doesn't take out the whole house.",
-      "watch": "Ask for a room-by-room heat loss. A multi-zone outdoor unit sized for five heads and running one small bedroom is the usual cause of short cycling."
-    },
-    {
-      "situation": "House with ducts, replacing the furnace",
-      "pick": "Zuba Central with an electric backup heater",
-      "why": "An SVZ or PVA air handler goes where the furnace was and uses the existing ducts. Sizes run from 12,000 to 48,000 BTU/h, and every size but the largest is rated at 100% of its heating output at −15°C. Backup heater kits come in 8, 10, 15 and 17.5 kW.",
-      "watch": "The outdoor unit and the backup heater each need their own 208/230 V circuit. On a 100 A panel, get a load calculation before you sign."
-    },
-    {
-      "situation": "House with ducts, keeping a newer gas or propane furnace",
-      "pick": "Zuba Hybrid: a PAA coil on the furnace",
-      "why": "The coil sits on top of the furnace you already own. The heat pump carries the house for most of the winter and the system hands over to the furnace in deep cold. It is the cheapest way into a ducted Mitsubishi and it needs no panel upgrade for backup heat.",
-      "watch": "The 10-year warranty on the coil requires a furnace that meets ANSI Z21.47/CSA 2.3. Ask the installer to write the switch-over temperature on the quote: set too high, the furnace does most of the work."
-    },
-    {
-      "situation": "Prairie, northern or other very cold design temperatures",
-      "pick": "FX singles for the rooms that matter, with backup heat kept",
-      "why": "Below −25°C the difference between lines is large. The FX is rated at full output to −23°C. Zuba Central and Zuba Multi are rated at full output to −15°C and are pre-programmed to stop heating at a set outdoor temperature, as low as about −30°C depending on the model.",
-      "watch": "Every certified rating stops at −15°C. Ask for the maker's capacity table at your design temperature and size the backup heat for the coldest night."
-    }
-  ],
   "lineup": [
     {
       "name": "Zuba Single: FX",
@@ -304,7 +272,7 @@
     "The statement Mitsubishi Electric Sales Canada links today is dated January 25, 2023. It gives 12 years only to approved combinations of the older FS series. The registration page advertises 10 and 12-year terms and the BC dealer program advertises 12 years on Zuba cold-climate products, so ask your installer to put the term for your model in writing."
   ],
   "strengths": [
-    "Deepest cold-weather claims of any brand sold through Canadian dealers: FX at 100% output to −23°C, Zuba Central and Zuba Multi at 100% to −15°C (maker's figures)",
+    "Strong cold-weather claims: FX at 100% output to −23°C, Zuba Central and Zuba Multi at 100% at −15°C (maker's figures)",
     "One maker covers every layout: wall units, floor units, cassettes, concealed ducted, full air handlers and a coil for an existing furnace",
     "Sold only through trained (MEQ) contractors, which is where most heat pump problems are prevented",
     "The whole current residential range uses R-454B",
@@ -526,5 +494,118 @@
       "url": "https://getabetterquote.com/guides/mitsubishi-vs-daikin-heat-pump-ontario/"
     }
   ],
-  "modelsNote": "How to read these tables: ENERGY STAR's rows are ranked by efficiency at −15°C, so the first mini-split rows are standard units that are efficient but hold only about half their output in the cold. The cold-climate FX units are in the cooling table further down, marked ENERGY STAR Cold Climate. The two central rows carry model numbers from the Trane and American Standard co-brand; Zuba Central's figures are in the maker's table above."
+  "modelsNote": "How to read these tables: ENERGY STAR's rows are ranked by efficiency at −15°C, so the first mini-split rows are standard units that are efficient but hold only about half their output in the cold. The cold-climate FX units are in the cooling table further down, marked ENERGY STAR Cold Climate. The two central rows carry model numbers from the Trane and American Standard co-brand; Zuba Central's figures are in the maker's table above.",
+  "placing": [
+    {
+      "place": "First choice",
+      "when": "when the heat pump has to be the main heat in a house without ducts, and a trained installer is close by"
+    },
+    {
+      "place": "Second choice",
+      "when": "for a ducted house on a budget: Zuba Central holds its output, but brands sold through furnace dealers certify higher seasonal ratings for less"
+    },
+    {
+      "place": "Not our pick",
+      "when": "when lowest price decides it, or you want to buy online and install it yourself"
+    }
+  ],
+  "picks": [
+    {
+      "situation": "One room, an addition or a cold floor, no ducts",
+      "alt": "ductless",
+      "choices": [
+        {
+          "name": "Zuba Single FX",
+          "bestFor": "Best for a room the heat pump has to carry alone",
+          "why": "The maker rates it at full heating output down to −23°C and it keeps running to about −37°C. On ENERGY STAR's list its smallest size delivers more heat at −15°C than its rated output."
+        },
+        {
+          "name": "Zuba Single GX cold climate",
+          "bestFor": "Best for a larger room or an open main floor",
+          "why": "Full output to −15°C, and sizes up to 36,000 BTU/h where the FX stops at 24,000."
+        },
+        {
+          "name": "HX",
+          "bestFor": "Best for mild coastal winters and cooling",
+          "why": "A standard heat pump that costs less and stops heating near −25°C. Not for a cold-climate rebate."
+        }
+      ],
+      "watch": "The three look the same on a quote. Check the series letters, and that the outdoor unit ends in NLHZ if you are paying for cold-climate."
+    },
+    {
+      "situation": "Whole house, no ducts (baseboards or a boiler)",
+      "alt": "ductless",
+      "choices": [
+        {
+          "name": "Two or three Zuba Singles",
+          "bestFor": "Best for efficiency and for not losing the whole house to one failure",
+          "why": "The maker lists up to 12.1 HSPF2 for an FX single against 8.6 for the Zuba Multi."
+        },
+        {
+          "name": "Zuba Multi",
+          "bestFor": "Best where there is room for only one outdoor unit",
+          "why": "One outdoor unit runs up to five indoor units and holds full output at −15°C."
+        }
+      ],
+      "watch": "Ask for a room-by-room heat loss. A multi-zone outdoor unit sized for five heads and running one small bedroom is the usual cause of short cycling."
+    },
+    {
+      "situation": "House with ducts, replacing the furnace",
+      "alt": "ducted",
+      "choices": [
+        {
+          "name": "Zuba Central with an SVZ air handler",
+          "bestFor": "Best for most furnace replacements",
+          "why": "Sizes from 12,000 to 48,000 BTU/h, every size but the largest rated at 100% of its heating output at −15°C, and the lower-priced of the two air handlers."
+        },
+        {
+          "name": "Zuba Central with a PVA air handler",
+          "bestFor": "Best where summers are hot too",
+          "why": "The same heat at −15°C, with cooling ratings around SEER2 20 against 15 to 18 for the SVZ."
+        }
+      ],
+      "watch": "The outdoor unit and the backup heater (8 to 17.5 kW) each need their own 208/230 V circuit. On a 100 A panel, get a load calculation before you sign."
+    },
+    {
+      "situation": "House with ducts, keeping a newer gas or propane furnace",
+      "alt": "ducted",
+      "choices": [
+        {
+          "name": "Zuba Hybrid",
+          "bestFor": "Best for the lowest cost into a ducted Mitsubishi",
+          "why": "A coil on the furnace you already own. The heat pump carries most of the winter, the furnace takes the deep cold, and no panel upgrade is needed for backup heat."
+        },
+        {
+          "name": "Zuba Central with electric backup",
+          "bestFor": "Best if you want off gas now",
+          "why": "Removes the gas account and its fixed charges, at a higher installed price."
+        }
+      ],
+      "watch": "The 10-year warranty on the coil requires a furnace that meets ANSI Z21.47/CSA 2.3. Get the switch-over temperature in writing: set too high, the furnace does most of the work."
+    },
+    {
+      "situation": "Prairie, northern or other very cold design temperatures",
+      "alt": "ductless",
+      "choices": [
+        {
+          "name": "Zuba Single FX, with backup heat kept",
+          "bestFor": "Best below −25°C",
+          "why": "Rated at full output to −23°C, the deepest in the range."
+        },
+        {
+          "name": "Zuba Central with the largest heater kit the panel allows",
+          "bestFor": "Best where the house has ducts",
+          "why": "Rated at full output to −15°C, then pre-programmed to stop heating at a set outdoor temperature, as low as about −30°C depending on the model."
+        }
+      ],
+      "watch": "Every certified rating stops at −15°C. Ask for the maker's capacity table at your design temperature and size the backup heat for the coldest night."
+    }
+  ],
+  "howWeRank": [
+    "Heat the unit still makes at −15°C, from the maker's own capacity table and from ENERGY STAR's certified pairings",
+    "Certified efficiency in the cold and across the season (COP at −15°C, HSPF2)",
+    "Warranty terms read on the maker's Canadian statement, including what voids them",
+    "What it costs installed, from published ranges",
+    "Who is allowed to sell and install it"
+  ]
 }

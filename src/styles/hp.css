@@ -143,7 +143,6 @@
 .hp .g-byline a { font-weight: 600; }
 .hp .bg-verdict { margin-top: 14px; font-size: 16.5px; line-height: 1.6; }
 .hp .bg-verdict p { max-width: 78ch; }
-.hp .bg-choose .c { border-left: 4px solid var(--steel); }
 .hp .bg-notes { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; max-width: 90ch; }
 .hp .callout .bg-notes { margin-top: 4px; }
 .hp .bg-bars .bar { display: inline-block; vertical-align: middle; width: min(140px, 40vw); height: 10px; border-radius: 5px; background: var(--wash); overflow: hidden; margin-right: 8px; }
@@ -168,3 +167,35 @@
   .hp .bg-bars td[data-label]::before { margin: 0; flex-shrink: 0; text-align: left; }
   .hp .bg-bars .bar { width: 84px; }
 }
+
+/* brand guides: placings and picks (ordinal placings on stated measures, never a blended score) */
+.hp .bg-place { font-family: var(--display); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.hp .p1 > .bg-place { color: var(--pine); }
+.hp .p2 > .bg-place { color: var(--steel); }
+.hp .bg-placing { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hp .bg-placing li { display: grid; gap: 6px; align-content: start; padding: 14px 16px; box-shadow: none; font-size: 15px; line-height: 1.5; border-top: 4px solid var(--line-strong); }
+.hp .bg-placing li.p1 { border-top-color: var(--pine); }
+.hp .bg-placing li.p2 { border-top-color: var(--steel); }
+.hp .bg-placing li.p3 { border-top-color: var(--warn); }
+.hp .bg-placing li.p3 > .bg-place { color: var(--warn); }
+@media (max-width: 760px) { .hp .bg-placing { grid-template-columns: 1fr; } }
+.hp .bg-ranks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .hp .bg-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .hp .bg-ranks { grid-template-columns: 1fr; } }
+.hp .bg-rank { padding: 14px 16px; box-shadow: none; display: grid; gap: 4px; align-content: start; }
+.hp .bg-rank.top { border-left: 4px solid var(--pine); }
+.hp .bg-ord { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.15; }
+.hp .bg-ord small { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 5px; }
+.hp .bg-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 860px) { .hp .bg-picks { grid-template-columns: 1fr; } }
+.hp .bg-pick { padding: 18px 20px; box-shadow: none; display: grid; gap: 10px; align-content: start; }
+.hp .bg-pick h3 { font-size: 17px; margin: 0; line-height: 1.3; }
+.hp .bg-pick ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hp .bg-pick li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--wash); font-size: 14.5px; line-height: 1.5; }
+.hp .bg-pick li.p1 { background: var(--pine-tint); }
+.hp .bg-pick li strong { font-family: var(--display); font-size: 16px; }
+.hp .bg-pick li em { font-style: normal; font-weight: 600; }
+.hp .bg-pick li span:last-child { color: var(--muted); }
+.hp .bg-pick p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+.hp .bg-pick .bg-watch { color: var(--muted); }
+.hp .bg-pos { font-family: var(--display); font-weight: 800; white-space: nowrap; }
