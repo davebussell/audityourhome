@@ -594,6 +594,9 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   add per-brand model tables then. Links in: the hub's rebate note, the CA directory (now headed "Brand buyer's guides"), the
   buying guide's new "Brand by brand" section, the federal rebate program page, and each guide's rebate paragraph. English
   Canadian pick cards now link "Our <brand> buyer's guide" (`TopPicks.astro`), which reaches the zone, province and hub pages.
+  Live from `956b91c`: audityourhome.ca `6b1876bf32c846a61cdbd69c` (the other two sites were rebuilt by the same push; IDs not read).
+  Checked live: the page (331 rows, in the sitemap, one GA tag, indexable), the links on the hub, directory, buying guide, program
+  page, a zone page and a brand guide; audityourhome.com redirects the address to .ca. Built pages checked at 375 and 1280 px.
 - **Still to do:** a Canadian-source pass on the batch 3 and 4 guides (warranty certificates, Canadian product pages, published
   prices), brand-specific capacity tables and decoders where makers publish them, then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
