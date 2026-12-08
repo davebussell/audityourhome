@@ -582,6 +582,10 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   names, York, Innova). Pioneer's page leads with its US-only warranty. Sister brands say whose equipment they share. A guide may
   set `h1` (families of brands), and `BrandGuide.astro` uses plural verbs for a name with a comma or " and ". **Gotcha:** two
   `{expression}`s separated by a space lose the space in Astro output; write the whole heading as one template string.
+- **Live (2026-12-08, `dffd8d0`, all 42 guides; `961b4bb` before it was batch 2):** audityourhome.ca `6b18750c9432f5188ae2cce8`,
+  audityourhome.com `6b18750c5e5e4de57d028b74` (the building site was rebuilt by the same pushes; its ID was not read). Checked: all
+  26 new pages at 375 and 1280 px on the built site (no overflow), every guide page answering live with its rank tiles, plural
+  headings, the home page, `/ca/plan/` redirecting and a US brand page. Gate clean, `test:calc` 18 of 18, US planner 27 of 27.
 - **Still to do:** a Canadian-source pass on the batch 3 and 4 guides (warranty certificates, Canadian product pages, published
   prices), brand-specific capacity tables and decoders where makers publish them, then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
