@@ -3,7 +3,7 @@
  * The buyer's-guide sections of a brand page (see src/lib/brand-guides.ts). BrandPage places each part:
  * top (verdict, which system), lineup, cold (maker's capacity table), rivals + cost, decoder + quote checks + FAQ.
  */
-import { type BrandGuide, brandRanks, ordinal } from '../../lib/brand-guides';
+import { type BrandGuide, brandRanks, ordinal, DEFAULT_HOW_WE_RANK, DEFAULT_QUOTE_CHECKS } from '../../lib/brand-guides';
 import { type Market, brandInfo, statsFor, brandHref, fmtInt, fmtPct, fmtCop, fmt1, tierLabel, warrantyHeadline, at5, hostOf, AHRI_URL, NRCAN_LIST_URL } from '../../lib/heatpumps';
 import { PICKS_COSTS, PICKS_HREF } from '../../lib/picks';
 
@@ -25,6 +25,9 @@ const rivalRows = part === 'compare'
 const maxMed = Math.max(...rivalRows.map((r) => r.st.medianCop5Cold ?? 0), 0.01);
 const kept = (x: number | null) => (x == null ? '—' : x >= 1.5 ? '150% or more' : fmtPct(x));
 const general = PICKS_COSTS[market];
+const howWeRank = g.howWeRank ?? DEFAULT_HOW_WE_RANK;
+const checks = g.quoteChecks ?? DEFAULT_QUOTE_CHECKS;
+const costIntro = g.costs?.intro ?? `We hold no published installed prices for ${name} on its own, so these are the ranges for any brand in Canada, before rebates. Use them to tell a fair quote from an outlier, then compare three written quotes for the same model numbers.`;
 const ranks = part === 'top' ? brandRanks(market, slug) : [];
 const PLACE = ['First choice', 'Second choice', 'Third choice'];
 // "If it does not fit": the rival in this guide's comparison that leads on the measure that matters for that kind of system
@@ -32,7 +35,12 @@ const rivalStats = g.rivals.map((s) => ({ s, b: brandInfo(s), st: statsFor(marke
 const best = (get: (r: (typeof rivalStats)[number]) => number) => rivalStats.slice().sort((a, b) => get(b) - get(a))[0];
 const ALT = {
   ductless: (() => { const r = best((x) => x.st.medianCop5Cold ?? 0); return r && { s: r.s, name: r.b.name, why: `the highest typical COP at −15°C of the rivals compared here (${fmtCop(r.st.medianCop5Cold)})` }; })(),
-  ducted: (() => { const r = best((x) => ((x.st.byType.ducted?.outdoorModels ?? 0) > 0 ? x.st.bestHspf2 ?? 0 : 0)); return r && { s: r.s, name: r.b.name, why: `the best seasonal heating rating of the rivals compared here (HSPF2 ${fmt1(r.st.bestHspf2)})` }; })(),
+  ducted: (() => {
+    // the rival whose best certified cold-climate ducted pairing keeps the most of its rated heat at −15°C (then the higher COP there)
+    const row = (x: (typeof rivalStats)[number]) => (x.st.top.ducted ?? []).filter((r) => r.cold && r.ret != null).sort((p, q) => q.ret! - p.ret! || (q.cop5 ?? 0) - (p.cop5 ?? 0))[0];
+    const r = rivalStats.filter((x) => row(x)).sort((p, q) => row(q).ret! - row(p).ret! || (row(q).cop5 ?? 0) - (row(p).cop5 ?? 0))[0];
+    return r && { s: r.s, name: r.b.name, why: `whose best certified ducted pairing keeps ${fmtPct(Math.min(row(r).ret!, 1.5))} of its rated heat at −15°C` };
+  })(),
 };
 // rivals table: placed by typical COP at −15°C, highest first
 const placed = rivalRows.slice().sort((a, b) => (b.st.medianCop5Cold ?? 0) - (a.st.medianCop5Cold ?? 0));
@@ -78,7 +86,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
       </div>
       <div class="callout card">
         <p><strong>How we rank.</strong> The placings above are counted from ENERGY STAR's list for Canada. Our choices below weigh, in this order:</p>
-        <ol class="bg-notes">{g.howWeRank.map((x) => <li>{x}</li>)}</ol>
+        <ol class="bg-notes">{howWeRank.map((x) => <li>{x}</li>)}</ol>
         <p>No maker pays to be placed, and none saw this page before it was published. <a href="/heat-pumps/how-we-pick/">How we pick across all brands</a>.</p>
       </div>
     </section>
@@ -112,7 +120,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
   </>
 )}
 
-{part === 'lineup' && (
+{part === 'lineup' && g.lineup && (
   <section id="lines" class="sec">
     <h2>The {name} range in Canada</h2>
     <p class="sec-intro">{g.lineupNote}</p>
@@ -121,7 +129,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
         <caption class="sr-only">{name} heat pump lines sold in Canada</caption>
         <thead><tr><th scope="col">Line</th><th scope="col">What it is</th><th scope="col">Sizes</th><th scope="col">Cold-climate</th><th scope="col">Heat in deep cold (maker's claim)</th><th scope="col">Maker's ratings</th></tr></thead>
         <tbody>
-          {g.lineup.map((l) => (
+          {g.lineup!.map((l) => (
             <tr>
               <td>{l.name}<span class="sub mono">{l.models}</span></td>
               <td data-label="What it is">{l.type}</td>
@@ -197,13 +205,13 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
     <section id="cost" class="sec">
       <h2>What a {name} system costs installed</h2>
-      <p class="sec-intro">{g.costs.intro}</p>
+      <p class="sec-intro">{costIntro}</p>
       <div class="tablewrap card">
         <table class="stack dt">
           <caption class="sr-only">Published installed price ranges for {name} systems in Ontario</caption>
           <thead><tr><th scope="col">System</th><th scope="col" class="num">Published range, installed</th><th scope="col">Whose figure</th></tr></thead>
           <tbody>
-            {g.costs.rows.map((r) => (
+            {(g.costs?.rows ?? []).map((r) => (
               <tr>
                 <td>{r.system}</td>
                 <td class="num" data-label="Published range">{r.range}</td>
@@ -223,39 +231,43 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
           </tbody>
         </table>
       </div>
-      <div class="callout card">
-        <p><strong>What moves a quote more than the equipment:</strong></p>
-        <ul class="bg-notes">{g.costs.moves.map((m) => <li>{m}</li>)}</ul>
-      </div>
+      {g.costs?.moves && (
+        <div class="callout card">
+          <p><strong>What moves a quote more than the equipment:</strong></p>
+          <ul class="bg-notes">{g.costs.moves.map((m) => <li>{m}</li>)}</ul>
+        </div>
+      )}
     </section>
   </>
 )}
 
 {part === 'buy' && (
   <>
+    {g.decoder && (
     <section id="decoder" class="sec">
       <h2>How to read a {name} model number</h2>
-      <p class="sec-intro">{g.decoder.intro}</p>
+      <p class="sec-intro">{g.decoder!.intro}</p>
       <div class="card bg-code" data-no-gloss>
         <span class="lbl">Example</span>
-        <p class="code">{g.decoder.example.code}</p>
+        <p class="code">{g.decoder!.example.code}</p>
         <dl>
-          {g.decoder.example.parts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          {g.decoder!.example.parts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </div>
       <div class="tablewrap card">
         <table class="stack dt" data-no-gloss>
           <caption class="sr-only">{name} model number prefixes and suffixes</caption>
           <thead><tr><th scope="col">On the quote</th><th scope="col">What it means</th></tr></thead>
-          <tbody>{g.decoder.rows.map(([k, v]) => <tr><td class="mono">{k}</td><td data-label="Means">{v}</td></tr>)}</tbody>
+          <tbody>{g.decoder!.rows.map(([k, v]) => <tr><td class="mono">{k}</td><td data-label="Means">{v}</td></tr>)}</tbody>
         </table>
       </div>
     </section>
+    )}
 
     <section id="checklist" class="sec">
-      <h2>{NUM[g.quoteChecks.length] ?? g.quoteChecks.length} things to get in writing before you sign</h2>
+      <h2>{NUM[checks.length] ?? checks.length} things to get in writing before you sign</h2>
       <ol class="bg-steps">
-        {g.quoteChecks.map((c) => <li><strong>{c.t}.</strong>{' '}{c.d}</li>)}
+        {checks.map((c) => <li><strong>{c.t}.</strong>{' '}{c.d}</li>)}
       </ol>
       <p class="tnote">Check the pairing in the <a href={AHRI_URL} rel="noopener" target="_blank">AHRI Directory&nbsp;↗</a> and on <a href={NRCAN_LIST_URL} rel="noopener" target="_blank">NRCan's list&nbsp;↗</a>.</p>
     </section>

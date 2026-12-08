@@ -83,7 +83,7 @@ const jump: [string, string][] = g ? [
   ['warranty', 'Warranty'],
   ['proscons', 'Strengths and watch-outs'],
   ['rebates', 'Rebates'],
-  ['decoder', 'Model numbers'],
+  ...(g.decoder ? ([['decoder', 'Model numbers']] as [string, string][]) : []),
   ['checklist', 'Before you sign'],
   ['faq', 'Questions'],
   ['quote', 'Get matched'],
@@ -171,7 +171,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
       </dl>
     </section>
 
-    {g ? <BrandGuide g={g} market={market} slug={slug} name={name} part="lineup" /> : (
+    {g?.lineup ? <BrandGuide g={g} market={market} slug={slug} name={name} part="lineup" /> : (
     <section id="lines" class="sec">
       <h2>Product lines</h2>
       <p class="sec-intro">The current residential heat pump lines we found on {name}'s own pages, with the low-temperature claim in the maker's words.{coldLines.length ? ` ${coldLines.length} of ${lines.length} are sold as cold-climate.` : ''}</p>

@@ -20,19 +20,19 @@ export interface BrandGuide {
   skipIf: string[];
   placing: { place: string; when: string }[];
   picks: { situation: string; alt: 'ductless' | 'ducted'; choices: { name: string; bestFor: string; why: string }[]; watch: string }[];
-  howWeRank: string[];
-  lineup: GuideLine[];
-  lineupNote: string;
+  howWeRank?: string[];
+  lineup?: GuideLine[];
+  lineupNote?: string;
   central?: { intro: string; rows: GuideCentralRow[]; source: { title: string; url: string }; notes: string[] };
   modelsNote?: string;
   rivals: string[];
   rivalsNote: string;
-  costs: { intro: string; rows: { system: string; range: string; source: string; url: string }[]; moves: string[] };
+  costs?: { intro: string; rows: { system: string; range: string; source: string; url: string }[]; moves: string[] };
   warrantyNotes: string[];
   strengths: string[];
   watchouts: string[];
-  decoder: { intro: string; example: { code: string; parts: [string, string][] }; rows: [string, string][] };
-  quoteChecks: { t: string; d: string }[];
+  decoder?: { intro: string; example: { code: string; parts: [string, string][] }; rows: [string, string][] };
+  quoteChecks?: { t: string; d: string }[];
   faqs: { q: string; a: string }[];
   sources: { title: string; url: string }[];
 }
@@ -78,3 +78,22 @@ export function brandRanks(market: 'ca' | 'us', slug: string): BrandRank[] {
     return [{ label: m.label, value: m.fmt(v), rank: 1 + all.filter((x) => x > v).length, of: slugs.length, tied: all.filter((x) => x === v).length, note: m.note }];
   });
 }
+
+/** Used when a guide file does not set its own. */
+export const DEFAULT_HOW_WE_RANK = [
+  "Heat the unit still makes at −15°C, from the maker's own figures and from ENERGY STAR's certified pairings",
+  'Certified efficiency in the cold and across the season (COP at −15°C, HSPF2)',
+  "Warranty terms read on the maker's or distributor's Canadian statement, including what voids them",
+  'What it costs installed, from published ranges',
+  'Who is allowed to sell and install it',
+];
+export const DEFAULT_QUOTE_CHECKS = [
+  { t: 'Both model numbers, in full', d: 'Outdoor and indoor. A series name on its own does not tell you whether you are getting the cold-climate version.' },
+  { t: 'The AHRI number for that pairing', d: "Look it up in the AHRI Directory and on NRCan's list. Rebates are paid on the exact pairing, not on the brand." },
+  { t: 'A heat loss calculation, not a rule of thumb', d: "Ask for the house's heat loss at your design temperature and the unit's output at that temperature, side by side." },
+  { t: 'Backup heat and the switch-over setting', d: 'Which backup (an electric kit, baseboards or your furnace), and at what outdoor temperature it takes over.' },
+  { t: 'Who registers the warranty, and by when', d: 'Get the registration deadline, the term in years and what it covers in writing.' },
+  { t: 'Labour warranty', d: 'Ask how many years of labour the installer includes and what a service call costs after that.' },
+  { t: 'Electrical scope', d: 'New circuits, breaker sizes, and whether your panel has room. This is the most common surprise extra.' },
+  { t: 'Outdoor unit placement', d: 'Above the snow line, clear of roof run-off, and away from a bedroom window.' },
+];

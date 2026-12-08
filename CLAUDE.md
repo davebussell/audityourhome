@@ -553,9 +553,20 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   place on six ENERGY STAR measures against every brand with a page, ties shown, computed at build time, so never type a rank);
   "How we rank" (`howWeRank`); "Our picks, by house" (`picks`: first, second and sometimes third choice within the brand's own range,
   a watch-for line, and an "If it does not fit" rival chosen by code from the guide's `rivals`: highest typical COP at −15°C for
-  ductless, best HSPF2 among rivals with ducted models for ducted); the rivals table is placed by typical COP. **A cross-brand
+  ductless; for ducted, the rival whose best certified cold-climate ducted pairing keeps the most of its rated heat at −15°C); the rivals table is placed by typical COP. **A cross-brand
   "first" is only ever a computed rank on a named measure;** the verdict's placings are conditional recommendations ("first choice
   when..."), not superlatives. Mitsubishi's ranks that day: 1st best pairing, tied 27th typical COP, 12th heat held, 23rd HSPF2.
+- **Batch 1 (2026-12-08, Dave: "start pushing through and publishing these"): Fujitsu, Daikin, Carrier, Gree, LG.** Leaner files than
+  Mitsubishi's: `lineup`, `central`, `costs`, `decoder`, `howWeRank` and `quoteChecks` are optional (the page then keeps the
+  brands.json lines table, shows the any-brand price ranges, and uses `DEFAULT_HOW_WE_RANK` and `DEFAULT_QUOTE_CHECKS`). Each file's
+  comparative sentences were checked against the computed ranks before publishing (Fujitsu's typical COP is 2nd of 42, not 1st:
+  **build first, read the rank tiles, then fix the prose**). Canadian facts read that day: Fujitsu 5/7, 10/10 registered in 60 days,
+  12/12 through an Elite contractor; Daikin 12-year parts registered in 60 days; Carrier Canada's 27VNA1 "100% down to 0°F" and the
+  Consumer Choice warranty (10-year parts, or 5-year parts plus 3-year labour); Gree's terms set by the distributor; **LG Canada's
+  warranty page, now in `brands.json`** (10/10 registered; unregistered 5/10 on single wall units, 5/7 on the rest). `npm run picks`
+  was not re-run, so LG stays out of the zone picks until the next run: read that diff before publishing it.
+- **Still to do:** the other 36 brand pages (next: Midea, Bosch, Samsung, Panasonic, Napoleon, Lennox, Trane, Moovair, Senville,
+  MrCool), then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
   list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
