@@ -625,7 +625,9 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
 - **US brand guides:** the guide layer now works on audityourhome.com (`BrandGuide.astro` and `brandRanks()` print 5°F, "the US" and
   no NRCan link there; the cost table takes the US source's average and upper figure through `rangeOf()`). A US guide is a file
   `src/data/heatpumps/guides/us.<slug>.json` with `market: "us"`, and must carry its own `howWeRank` and `quoteChecks` (the defaults
-  are Canadian). First: Mitsubishi Electric, from the US warranty statement on file and METUS pages. 42 to go.
+  are Canadian). First: Mitsubishi Electric, from the US warranty statement on file and METUS pages. Batch 1 the same day:
+  Fujitsu, Daikin, Carrier, Gree, LG, written from the US facts in `brands.json` (October 19 research) with no new reading, and checked
+  against their computed US ranks. 37 to go.
 - **US eligibility lists:** there is no national list (Section 25C ended for installs after December 31, 2025). The plan is the
   Claude Doc "US heat pump eligibility lists and brand guides: plan for audityourhome.com"
   (claude.ai/artifact/Qps4ATe3y8YZY3SPZAY7Bf): ENERGY STAR for the federally funded state rebates, NEEP's cold-climate list in NY, VT
