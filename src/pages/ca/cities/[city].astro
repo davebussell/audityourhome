@@ -1,4 +1,6 @@
 ---
+import WhatToDo from '../../../components/WhatToDo.astro';
+import { cityNextSteps } from '../../../lib/next-steps';
 import Base from '../../../layouts/Base.astro';
 import Photo from '../../../components/Photo.astro';
 import HousingPortrait from '../../../components/HousingPortrait.astro';
@@ -83,6 +85,8 @@ const frPath = city.prov === 'QC' ? `/fr/villes/${city.slug === 'quebec-city' ? 
     </div>
 
     <div class="jb-wrap"><JourneyBar country="ca" current={1} ticks={false} compact /></div>
+
+    <WhatToDo heading={`What we'd do in ${city.name}, in order`} steps={cityNextSteps(city)} note="Everything below is the detail behind these steps." />
 
     <HousingPortrait
       slug={city.slug}

@@ -8,6 +8,7 @@ import JourneyBar from '../../../components/JourneyBar.astro';
 import { SITE } from '../../../config/site';
 import { breadcrumbSchema, cityDirectorySchema, faqSchema } from '../../../lib/schema';
 import { regions, providersForRegion, regionBySlug } from '../../../lib/data';
+import { providerChoices } from '../../../lib/next-steps';
 
 export function getStaticPaths() {
   return regions.map((r) => ({ params: { city: r.slug } }));
@@ -17,6 +18,9 @@ const { city } = Astro.params;
 const region = regionBySlug(city!)!;
 const list = providersForRegion(region.slug);
 const hrsCount = list.filter((p) => p.hrsApproved).length;
+const choices = providerChoices(list);
+// Ontario energy-audit requests from the form go to one company that agreed to take them (netlify/autoreply/partners.mjs)
+const partner = list.find((p) => p.slug === 'energy-werx');
 
 const title = `Home energy auditors in ${region.name} (${list.length} registered providers) | AuditYourHome`;
 const description = `Compare ${list.length} NRCan-licensed service organizations delivering EnerGuide home energy assessments in ${region.name}. Registration shown, prices where published, rebate guidance included.`;
@@ -83,6 +87,31 @@ const schema = [
       <a href="/programs/home-renovation-savings-assessment/">See the seven and the deadlines</a>
     </p>
 
+    <section class="card card-pad choose" aria-labelledby="choose-h">
+      <h2 id="choose-h">How to choose in {region.name}</h2>
+      <p class="small">Pick the line that matches what you are doing. {list.some((p) => p.hrsApproved && p.pricing) ? "We don't place one approved company above another: the records don't support an order." : "We don't place one approved company above another: none of them publishes a price, so the order would be a guess."}</p>
+      <div class="choose-grid">
+        {choices.map((c, i) => (
+          <div class={`choose-item c${i + 1}`}>
+            <h3>{c.goal}</h3>
+            <p>{c.pick}</p>
+            {c.names.length > 0 && (
+              <ul>
+                {c.names.map((n) => <li><a href={`/providers/${n.slug}/`}>{n.name}</a>{n.extra && <span class="small">{` (${n.extra})`}</span>}</li>)}
+              </ul>
+            )}
+            {c.ask && <p class="small"><strong>Then:</strong>{' '}{c.ask}</p>}
+          </div>
+        ))}
+        <div class="choose-item c4">
+          <h3>You would rather not choose</h3>
+          <p>Use the form at the foot of this page and we introduce you to one company, never a list.</p>
+          {partner && <p class="small">For energy audits in Ontario that company is <a href={`/providers/${partner.slug}/`}>{partner.name}</a>, which agreed to take our requests. It pays us nothing, and it is listed below on the same terms as everyone else.</p>}
+          <p><a class="btn btn-primary btn-sm" href="#lead-form">Get matched</a></p>
+        </div>
+      </div>
+    </section>
+
     <div class="provider-grid">
       {list.map((p) => <ProviderCard provider={p} />)}
     </div>
@@ -110,5 +139,14 @@ const schema = [
   .crumbs { padding-top: 24px; font-size: 13.5px; color: var(--muted); }
   .crumbs a { color: var(--muted); }
   .hrs-callout { border-left: 4px solid var(--pine); margin: 0 0 16px; }
+  .choose { border-left: 4px solid var(--heat); margin: 0 0 20px; }
+  .choose h2 { font-size: clamp(21px, 2.6vw, 26px); margin: 0 0 4px; }
+  .choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  @media (max-width: 760px) { .choose-grid { grid-template-columns: 1fr; } }
+  .choose-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--paper); }
+  .choose-item.c1 { background: var(--pine-tint); border-color: transparent; }
+  .choose-item h3 { font-size: 16px; margin: 0 0 6px; line-height: 1.3; }
+  .choose-item p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+  .choose-item ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; display: grid; gap: 4px; }
   .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
 </style>

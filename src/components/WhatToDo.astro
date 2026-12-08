@@ -1,0 +1,45 @@
+---
+/**
+ * "What we'd do, in order": the directional block for information-heavy pages. Numbered actions, each one thing to do with
+ * where to do it, then one button. Steps come from data (src/lib/next-steps.ts), never typed into a page.
+ */
+import type { Step } from '../lib/next-steps';
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  steps: Step[];
+  note?: string;
+}
+const { heading = "What we'd do, in order", intro, steps, note } = Astro.props;
+---
+
+<section class="wtd card" aria-labelledby="wtd-h">
+  <h2 id="wtd-h">{heading}</h2>
+  {intro && <p class="wtd-intro">{intro}</p>}
+  <ol>
+    {steps.map((s) => (
+      <li>
+        <strong>{s.t}</strong>
+        <span>{s.d}</span>
+        {s.href && <a href={s.href}>{`${s.label ?? 'Go'} →`}</a>}
+      </li>
+    ))}
+  </ol>
+  {note && <p class="wtd-note">{note}</p>}
+</section>
+
+<style>
+  .wtd { padding: 22px 26px; margin: 24px 0; border-left: 4px solid var(--heat); }
+  .wtd h2 { font-size: clamp(21px, 2.6vw, 26px); margin: 0; }
+  .wtd-intro { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+  .wtd ol { list-style: none; counter-reset: wtd; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .wtd li { counter-increment: wtd; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; }
+  .wtd li::before { content: counter(wtd); grid-row: 1 / span 3; width: 30px; height: 30px; border-radius: 50%; background: var(--heat-tint); color: var(--heat-deep); font-family: var(--display); font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+  .wtd li strong { font-family: var(--display); font-size: 16.5px; line-height: 1.3; }
+  .wtd li span { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 76ch; }
+  .wtd li a { font-weight: 600; font-size: 15px; justify-self: start; min-height: 24px; }
+  .wtd li strong, .wtd li span, .wtd li a { grid-column: 2; }
+  .wtd-note { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); max-width: 80ch; }
+  @media (max-width: 520px) { .wtd { padding: 18px 18px; } }
+</style>
