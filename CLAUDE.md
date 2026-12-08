@@ -569,8 +569,16 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   audityourhome.com `6b18704447d050bf53cac64b` (the building site was built by the same push; its ID was not read). Checked: the six
   guide pages at 375 and 1280 px on the built site (no overflow), and live: titles, FAQ markup, one GA tag each, Midea (no guide)
   unchanged, `/ca/plan/` redirects, the US LG page answers. Gate clean, `test:calc` 18 of 18, US planner 27 of 27.
-- **Still to do:** the other 36 brand pages (next: Midea, Bosch, Samsung, Panasonic, Napoleon, Lennox, Trane, Moovair, Senville,
-  MrCool), then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
+- **Batch 2 (2026-12-08, Dave: "Keep going"): Midea, Bosch, Samsung, Panasonic, Napoleon, Lennox, Trane, Moovair, Senville, MrCool.**
+  Sixteen of 42 brand pages now carry a guide. Written mostly from the October 19 brands.json research, with one search each for the
+  three brands that had no Canadian warranty on file: **Midea** (no Canadian heat pump warranty statement found; its Quebec notice gives
+  heat pumps the 6-year legal warranty), **Samsung** (no Canadian terms published; its HVAC site says registration is required),
+  **Panasonic** (INTERIOS 10/10 through a certified technician, on na.panasonic.ca; nothing for the wall units). Those three pages say
+  plainly what could not be read. The MrCool and Senville pages follow the do-it-yourself rule above (you mount it, licensed trades
+  finish it; a self-mounted unit loses the main rebates; LogisVert's written answer). Each guide's `rivals` is its own set of five.
+- **Still to do:** the other 26 brand pages (American Standard, Bryant, Payne, ICP brands, Goodman, Amana, Rheem, Ruud, York,
+  Coleman-Luxaire, Allied Air brands, Nortek brands, Friedrich, GE-Haier, Hisense, TCL, AUX, Cooper & Hunter, Pioneer, ACiQ, Blueridge,
+  DuraStar, Comfort-Aire, Hitachi, Quilt, Innova, Innovair group), then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
   list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
