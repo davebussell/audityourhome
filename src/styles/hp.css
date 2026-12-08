@@ -199,3 +199,6 @@
 .hp .bg-pick p { margin: 0; font-size: 14.5px; line-height: 1.55; }
 .hp .bg-pick .bg-watch { color: var(--muted); }
 .hp .bg-pos { font-family: var(--display); font-weight: 800; white-space: nowrap; }
+
+/* rebate-eligible brands page: a brand name with no guide yet, shown in the same row of pills */
+.hp .nb .bg-plain { display: inline-flex; align-items: center; gap: 8px; border: 1.5px dashed var(--line-strong); border-radius: 999px; padding: 8px 14px; font-size: 14.5px; font-weight: 600; color: var(--muted); }

@@ -46,8 +46,9 @@ const schema = [
     </div>
 
     <section class="sec" id="pages">
-      <h2>Brands with full pages</h2>
-      <p class="sec-intro">Owner, product lines, warranty, price tier, top certified models and the rebates they fit.</p>
+      <h2>{isCA ? "Brand buyer's guides" : 'Brands with full pages'}</h2>
+      <p class="sec-intro">{isCA ? 'Our verdict, where each brand ranks on certified numbers, which line to ask for by house, warranty conditions and the rebates they fit.' : 'Owner, product lines, warranty, price tier, top certified models and the rebates they fit.'}</p>
+      {isCA && <p class="tnote">Checking the federal rebate? <a href="/heat-pumps/rebate-eligible-brands/">Every brand on NRCan's National Heat Pump Rebate list</a>.</p>}
       <div class="nb">
         {pages.map((s) => <a href={brandHref(market, s)}>{brandInfo(s).name} <span class="st">{fmtInt(statsFor(market, s)!.outdoorModels, market)}</span></a>)}
       </div>

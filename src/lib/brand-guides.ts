@@ -4,6 +4,7 @@
  * Every figure in a guide file comes from the sources it lists, read on its `checked` date.
  */
 import nhpr from '../data/heatpumps/nhpr-brands.json';
+import brandMap from '../../tools/heatpumps/brand-map.json';
 import { type BrandStats, brandSlugs, statsFor, fmtCop, fmtPct, fmt1, fmtInt } from './heatpumps';
 
 export interface GuideLine { name: string; models: string; type: string; sizes: string; coldClimate: boolean | null; holds: string; ratings: string }
@@ -99,3 +100,21 @@ export const DEFAULT_QUOTE_CHECKS = [
   { t: 'Electrical scope', d: 'New circuits, breaker sizes, and whether your panel has room. This is the most common surprise extra.' },
   { t: 'Outdoor unit placement', d: 'Above the snow line, clear of roof run-off, and away from a bedroom window.' },
 ];
+
+export const NHPR_PAGE = '/heat-pumps/rebate-eligible-brands/';
+export const NHPR_TYPES = (nhpr as any).types as Record<string, number>;
+const squash = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** NRCan writes some names its own way; these point them at the brand page that covers them. */
+const NHPR_ALIASES: Record<string, string> = { yorkbyjohnsoncontrols: 'york' };
+const NAME_TO_SLUG = new Map<string, string>();
+for (const [slug, page] of Object.entries((brandMap as any).pages as Record<string, { variants: Record<string, string> }>)) {
+  for (const [k, v] of Object.entries(page.variants)) { NAME_TO_SLUG.set(squash(k), slug); NAME_TO_SLUG.set(squash(v), slug); }
+}
+/** Every brand name on NRCan's National Heat Pump Rebate list, with its pairing count and our guide when one covers it. */
+export function nhprBrands(): { name: string; pairings: number; slug: string | null }[] {
+  const have = new Set(brandSlugs('ca'));
+  return ((nhpr as any).brands as { name: string; pairings: number }[]).map((b) => {
+    const slug = NHPR_ALIASES[squash(b.name)] ?? NAME_TO_SLUG.get(squash(b.name)) ?? null;
+    return { ...b, slug: slug && have.has(slug) ? slug : null };
+  });
+}

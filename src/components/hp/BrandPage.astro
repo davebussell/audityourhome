@@ -8,7 +8,7 @@ import ModelTable from './ModelTable.astro';
 import QuoteForm from './QuoteForm.astro';
 import BrandGuide from './BrandGuide.astro';
 import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../lib/schema';
-import { guideFor, nhprPairings, NHPR_LIST_URL, NHPR_READ } from '../../lib/brand-guides';
+import { guideFor, nhprPairings, NHPR_LIST_URL, NHPR_READ, NHPR_PAGE } from '../../lib/brand-guides';
 import {
   type Market, type Warranty, brandInfo, statsFor, brandHref, brandSlugs, FAMILIES, ESTAR, ESTAR_URL, AHRI_URL, NRCAN_LIST_URL,
   HP_CHECKED, fmtInt, fmtPct, fmtCop, fmt1, fmtDate, tierLabel, channelLabel, warrantyHeadline, registrationNote, at5, TYPE_LABEL,
@@ -288,7 +288,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
               <strong>National Heat Pump Rebate:</strong> NRCan's list of eligible models showed {fmtInt(nhprTotal)} pairing{nhprTotal === 1 ? '' : 's'} under
               {nhpr.length === 1 ? ` the ${nhpr[0].name} name` : ` these names: ${nhpr.map((x) => `${x.name} (${fmtInt(x.pairings)})`).join(', ')}`} when we read it on {fmtDate(NHPR_READ, market)}.
               The list changes, so <a href={NHPR_LIST_URL} rel="noopener" target="_blank">search NRCan's list&nbsp;↗</a> for the exact outdoor and indoor model numbers on your quote.
-              <a href="/programs/national-heat-pump-rebate/">How the rebate works</a>.
+              <a href="/programs/national-heat-pump-rebate/">How the rebate works</a>, and <a href={NHPR_PAGE}>every brand on the list</a>.
             </p>
           )}
         </div>

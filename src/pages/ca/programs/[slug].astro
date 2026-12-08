@@ -181,6 +181,7 @@ const FR_PATH: Record<string, string> = { renoclimat: '/fr/programmes/renoclimat
           {province ? `Heat pumps in ${province.name}: costs and qualifying systems →` : 'Compare the heat pumps that qualify →'}
         </a>
       )}
+      {p.slug === 'national-heat-pump-rebate' && <a class="btn btn-ghost" href="/heat-pumps/rebate-eligible-brands/">Every brand on NRCan's eligible list →</a>}
       {province && <a class="btn btn-ghost" href={`/provinces/${province.slug}/`}>All {province.name} programs &amp; guide →</a>}
       {relatedProgs.map((r) => (
         <a class="btn btn-ghost" href={`/programs/${r!.slug}/`}>Related: {r!.shortName}</a>

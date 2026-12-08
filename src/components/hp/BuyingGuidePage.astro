@@ -1,4 +1,5 @@
 ---
+import { brandInfo } from '../../lib/heatpumps';
 /**
  * /heat-pumps/buying-guide/ on both sites: the decision, in order. Whether a heat pump pays with what you heat with
  * now, which type fits the house, the three we'd buy for the climate, what the cold-weather numbers mean, sizing,
@@ -386,6 +387,18 @@ const asOf = [
       ))}
     </div>
   </section>
+
+  {market === 'ca' && (
+    <section id="brand-guides" class="sec">
+      <h2>Brand by brand</h2>
+      <p>Once you know the type and size, the brand decides the warranty, the installer and the price. Each of our brand guides gives a verdict, where the brand ranks on certified numbers, and which of its lines to ask for.</p>
+      <p>
+        {['mitsubishi-electric', 'fujitsu', 'daikin', 'carrier', 'lennox', 'trane', 'bosch', 'napoleon', 'moovair', 'gree', 'midea', 'lg'].map((s, i) => <>{i > 0 && ' · '}<a href={`/heat-pumps/brands/${s}/`}>{brandInfo(s).name}</a></>)}
+        {' · '}<a href="/heat-pumps/brands/">all brand guides</a>
+      </p>
+      <p>Checking a federal rebate? <a href="/heat-pumps/rebate-eligible-brands/">Every brand on NRCan's National Heat Pump Rebate list</a>.</p>
+    </section>
+  )}
 
   <div class="sec">
     <QuoteForm market={market} context="buying-guide" />

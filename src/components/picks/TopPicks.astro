@@ -11,6 +11,8 @@
  * "Get quotes for this" fills the page's quote form (when there is one) with the pick, and analytics get the
  * zone, slot and brand only, never anything the visitor typed.
  */
+import { guideFor } from '../../lib/brand-guides';
+import { brandHref, brandInfo } from '../../lib/heatpumps';
 import {
   zone as getZone, SITUATIONS, SLOTS, slotLabel, slotShort, diyWho, situationLabel, situationLong, pickName, pickFacts, capacityText,
   costLine, rebateNoteCA, rebateNoteUS, quotePrefill, zoneHref, HOW_HREF, lineUrl, PICKS_CHECKED_ISO, zoneWords, programNameFr,
@@ -129,6 +131,9 @@ const T = fr
                     )}
                     <a class="tp-whylink" href={`${zoneHref(zoneKey)}#${s}-${slot}`} data-pick-act="why">{T.why}</a>
                   </div>
+                  {!fr && market === 'ca' && guideFor('ca', p.slug) && (
+                    <p class="tp-ru" data-no-gloss><a href={brandHref('ca', p.slug)}>{`Our ${brandInfo(p.slug).name} buyer's guide`}</a></p>
+                  )}
                   {p.runnerUp && (
                     <p class="tp-ru" data-no-gloss>
                       {`${T.runner} ${pickName(p.runnerUp, lang)} `}<span class="tp-src">{`(${p.runnerUp.outdoor})`}</span>

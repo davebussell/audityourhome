@@ -586,6 +586,14 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   audityourhome.com `6b18750c5e5e4de57d028b74` (the building site was rebuilt by the same pushes; its ID was not read). Checked: all
   26 new pages at 375 and 1280 px on the built site (no overflow), every guide page answering live with its rank tiles, plural
   headings, the home page, `/ca/plan/` redirecting and a US brand page. Gate clean, `test:calc` 18 of 18, US planner 27 of 27.
+- **Rebate-eligible brands page and interlinking (2026-12-08, later):** `/heat-pumps/rebate-eligible-brands/` (Canada only;
+  `RebateBrandsPage.astro`) lists all 331 names from `nhpr-brands.json` with pairing counts, a filter, how to check an exact model,
+  a button to NRCan's list and our guide where one covers the name (`nhprBrands()` matches NRCan's spellings through
+  `tools/heatpumps/brand-map.json` plus `NHPR_ALIASES`: 102 names, 86% of pairings). **It deliberately shows no model rows:** they
+  are NRCan's, they change, and we could not read them; every row links to NRCan's list instead. If Dave supplies the list's CSV,
+  add per-brand model tables then. Links in: the hub's rebate note, the CA directory (now headed "Brand buyer's guides"), the
+  buying guide's new "Brand by brand" section, the federal rebate program page, and each guide's rebate paragraph. English
+  Canadian pick cards now link "Our <brand> buyer's guide" (`TopPicks.astro`), which reaches the zone, province and hub pages.
 - **Still to do:** a Canadian-source pass on the batch 3 and 4 guides (warranty certificates, Canadian product pages, published
   prices), brand-specific capacity tables and decoders where makers publish them, then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
