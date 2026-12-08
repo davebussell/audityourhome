@@ -66,10 +66,11 @@ export interface BrandRank { label: string; value: string; rank: number; of: num
 export function brandRanks(market: 'ca' | 'us', slug: string): BrandRank[] {
   const slugs = brandSlugs(market);
   const me = statsFor(market, slug)!;
+  const T = market === 'ca' ? '−15°C' : '5°F';
   const M: { label: string; get: (b: BrandStats) => number | null; fmt: (x: number) => string; note: string }[] = [
-    { label: 'Best single pairing, COP at −15°C', get: (b) => b.bestCop5, fmt: fmtCop, note: 'the most efficient certified pairing in the cold' },
-    { label: 'Typical cold-climate pairing, COP at −15°C', get: (b) => b.medianCop5Cold, fmt: fmtCop, note: 'the median across its cold-climate pairings' },
-    { label: 'Most heat held at −15°C', get: (b) => b.bestRet5, fmt: (x) => (x >= 1.5 ? '150%+' : fmtPct(x)), note: 'best pairing, against its rated output' },
+    { label: `Best single pairing, COP at ${T}`, get: (b) => b.bestCop5, fmt: fmtCop, note: 'the most efficient certified pairing in the cold' },
+    { label: `Typical cold-climate pairing, COP at ${T}`, get: (b) => b.medianCop5Cold, fmt: fmtCop, note: 'the median across its cold-climate pairings' },
+    { label: `Most heat held at ${T}`, get: (b) => b.bestRet5, fmt: (x) => (x >= 1.5 ? '150%+' : fmtPct(x)), note: 'best pairing, against its rated output' },
     { label: 'Best seasonal heating rating (HSPF2)', get: (b) => b.bestHspf2, fmt: fmt1, note: 'higher is cheaper to run over a winter' },
     { label: 'Best cooling rating (SEER2)', get: (b) => b.bestSeer2, fmt: fmt1, note: 'higher is cheaper to run over a summer' },
     { label: 'Cold-climate models to choose from', get: (b) => b.coldOutdoorModels, fmt: (x) => fmtInt(x, market), note: 'outdoor models that meet ENERGY STAR Cold Climate' },

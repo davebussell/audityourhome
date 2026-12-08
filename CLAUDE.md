@@ -598,7 +598,7 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   Checked live: the page (331 rows, in the sitemap, one GA tag, indexable), the links on the hub, directory, buying guide, program
   page, a zone page and a brand guide; audityourhome.com redirects the address to .ca. Built pages checked at 375 and 1280 px.
 - **Still to do:** a Canadian-source pass on the batch 3 and 4 guides (warranty certificates, Canadian product pages, published
-  prices), brand-specific capacity tables and decoders where makers publish them, then the interlinking pass (hub, province pages, buying guide, picks pages linking to guides), then the rebate landing page.
+  prices), and brand-specific capacity tables and decoders where makers publish them. The interlinking and the rebate page are done (below).
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
   list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
@@ -611,6 +611,26 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   **Waiting on Dave's review of the first guide before any batch.**
 - **The search note still stands:** "add no new page sets" (State 2026-12-04). Guides upgrade pages that already exist; names on NRCan's
   list with no brand page are a new set and would ship noindex under the publishing gate until Dave decides otherwise.
+
+## Directional blocks and US brand guides (2026-12-08, later; Dave: "be more directional in terms of telling people what to do")
+- **"What we'd do, in order"** (`src/components/WhatToDo.astro`, steps from `src/lib/next-steps.ts`): four numbered steps with one
+  link each, at the top of every Canadian city page (`cityNextSteps`) and province page (`provinceNextSteps`). Steps are built from
+  `bookingFor()` (a province with `optional: true` is told to skip the evaluation unless it wants the numbers). Never type a price
+  or a deadline into a step. Next templates in line: test pages, program pages, service-in-a-city pages (mind the gate: a sentence
+  shared across a city's pages counts as the city's shared block).
+- **"How to choose in <area>"** on the 12 Ontario `/find/<area>/` pages (`providerChoices()`): sorted by what the reader is doing
+  (claiming Home Renovation Savings, wanting a price up front, a non-profit, or not choosing). **Approved companies are not ranked:**
+  none publishes a price. The "rather not choose" card names Energy Werx as the company that gets Ontario form requests and says it
+  pays us nothing; change that sentence the day a partner pays or the routing in `partners.mjs` changes.
+- **US brand guides:** the guide layer now works on audityourhome.com (`BrandGuide.astro` and `brandRanks()` print 5°F, "the US" and
+  no NRCan link there; the cost table takes the US source's average and upper figure through `rangeOf()`). A US guide is a file
+  `src/data/heatpumps/guides/us.<slug>.json` with `market: "us"`, and must carry its own `howWeRank` and `quoteChecks` (the defaults
+  are Canadian). First: Mitsubishi Electric, from the US warranty statement on file and METUS pages. 42 to go.
+- **US eligibility lists:** there is no national list (Section 25C ended for installs after December 31, 2025). The plan is the
+  Claude Doc "US heat pump eligibility lists and brand guides: plan for audityourhome.com"
+  (claude.ai/artifact/Qps4ATe3y8YZY3SPZAY7Bf): ENERGY STAR for the federally funded state rebates, NEEP's cold-climate list in NY, VT
+  and WA, own lists in MA and ME (spreadsheets Dave is to download), a search tool in CA. Its sources were read as search results
+  only: re-read each page before a figure goes on the site.
 
 ## State (2026-12-04)
 - **LogisVert wording live (evening of 2026-12-04, `33ec2d5`, pull request #3):** audityourhome.ca `6b1381bc9e7f8935c846b098`,

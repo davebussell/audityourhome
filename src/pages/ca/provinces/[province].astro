@@ -1,4 +1,6 @@
 ---
+import WhatToDo from '../../../components/WhatToDo.astro';
+import { provinceNextSteps } from '../../../lib/next-steps';
 import Base from '../../../layouts/Base.astro';
 import Photo from '../../../components/Photo.astro';
 import { ogFor, PROV_SLUG_PHOTO } from '../../../lib/photos';
@@ -62,6 +64,8 @@ const cityProfileLabel = (slug: string) => placeClimate('ca', slug)?.profile.lab
       <Photo name={PROV_SLUG_PHOTO[p.slug] ?? 'home-hero'} eager />
     </div>
 
+    <WhatToDo heading={`What we'd do in ${p.name}, in order`} steps={provinceNextSteps(p)} note="Everything below is the detail behind these steps." />
+
     <div class="measure prose">
       <h2>The housing stock, read like an auditor</h2>
       <p>{p.housing}</p>
@@ -94,7 +98,7 @@ const cityProfileLabel = (slug: string) => placeClimate('ca', slug)?.profile.lab
       </section>
     )}
 
-    <h2 class="sec">Programs in {p.name}: what's actually live</h2>
+    <h2 class="sec" id="programs">Programs in {p.name}: what's actually live</h2>
     <div class="prog-grid">
       {p.programs.map((pr) => (
         <article class={`card card-pad pcard s-${pr.status}`}>

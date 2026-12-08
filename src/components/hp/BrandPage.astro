@@ -76,7 +76,7 @@ const jump: [string, string][] = g ? [
   ['ranks', 'Where it ranks'],
   ['which', 'Our picks'],
   ['lines', 'The range'],
-  ...(g.central ? ([['cold', 'Heat at −15°C']] as [string, string][]) : []),
+  ...(g.central ? ([['cold', isCA ? 'Heat at −15°C' : 'Heat at 5°F']] as [string, string][]) : []),
   ['models', 'Certified models'],
   ['rivals', 'Against rivals'],
   ['cost', 'Cost'],

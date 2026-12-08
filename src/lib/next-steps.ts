@@ -12,7 +12,15 @@ export interface Step { t: string; d: string; href?: string; label?: string }
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** A Canadian city page: plan first, the evaluation only where it earns its place, then quotes and the rebate. */
+/** A province page: the same four steps, pointed at the province's own pages. */
+export function provinceNextSteps(prov: { slug: string; name: string }): Step[] {
+  return cityNextSteps({ name: prov.name, slug: '', provSlug: prov.slug, provName: prov.name });
+}
+
 export function cityNextSteps(city: { name: string; slug: string; provSlug: string; provName: string }): Step[] {
+  const evalHref = city.slug ? `/services/home-energy-audit/${city.slug}/` : '/find/';
+  const evalLabel = city.slug ? `Evaluations in ${city.name}` : 'Find an energy advisor';
+  const progHref = city.slug ? `/provinces/${city.provSlug}/` : '#programs';
   const b = bookingFor(city.provSlug);
   const hp = CA_REGIONS.find((r) => r.slug === city.provSlug);
   const steps: Step[] = [
@@ -26,13 +34,13 @@ export function cityNextSteps(city: { name: string; slug: string; provSlug: stri
     steps.push({
       t: 'Skip the evaluation unless you want the numbers',
       d: `${city.provName}'s main program no longer requires an EnerGuide evaluation before the work. Book one if you want a measured heat loss and a blower door test to size the upgrades. Cost: ${lowerFirst(b.cost)}.`,
-      href: `/services/home-energy-audit/${city.slug}/`, label: `Evaluations in ${city.name}`,
+      href: evalHref, label: evalLabel,
     });
   } else if (b) {
     steps.push({
       t: 'Book the EnerGuide evaluation before any work starts',
       d: `Rebates that need an evaluation need it done first: work finished before the first visit does not count. How booking works in ${city.provName}: ${lowerFirst(b.route)}. Cost: ${lowerFirst(b.cost)}.`,
-      href: `/services/home-energy-audit/${city.slug}/`, label: `Evaluations in ${city.name}`,
+      href: evalHref, label: evalLabel,
     });
   }
   steps.push({
@@ -45,7 +53,7 @@ export function cityNextSteps(city: { name: string; slug: string; provSlug: stri
   steps.push({
     t: 'Check the rebate rules before you sign',
     d: `Some programs need pre-approval or a participating contractor, and deadlines change. Read the current rules for ${city.provName} with the quote in hand.`,
-    href: `/provinces/${city.provSlug}/`, label: `${city.provName} programs`,
+    href: progHref, label: `${city.provName} programs`,
   });
   return steps;
 }

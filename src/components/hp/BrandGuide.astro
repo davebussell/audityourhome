@@ -16,6 +16,9 @@ interface Props {
 }
 const { g, market, slug, name, part } = Astro.props;
 const t5 = at5(market);
+const isCA = market === 'ca';
+const where = isCA ? 'Canada' : 'the US';
+const T = isCA ? '−15°C' : '5°F';
 // a family of brands ("Coleman and Luxaire") takes plural verbs
 const pl = /,| and /.test(name);
 const pct = (a: number, b: number) => Math.round((a / b) * 100);
@@ -29,25 +32,27 @@ const kept = (x: number | null) => (x == null ? '—' : x >= 1.5 ? '150% or more
 const general = PICKS_COSTS[market];
 const howWeRank = g.howWeRank ?? DEFAULT_HOW_WE_RANK;
 const checks = g.quoteChecks ?? DEFAULT_QUOTE_CHECKS;
-const costIntro = g.costs?.intro ?? `We hold no published installed prices for ${name} on its own, so these are the ranges for any brand in Canada, before rebates. Use them to tell a fair quote from an outlier, then compare three written quotes for the same model numbers.`;
+const costIntro = g.costs?.intro ?? `We hold no published installed prices for ${name} on its own, so these are the ranges for any brand in ${where}, before rebates. Use them to tell a fair quote from an outlier, then compare three written quotes for the same model numbers.`;
 const ranks = part === 'top' ? brandRanks(market, slug) : [];
 const PLACE = ['First choice', 'Second choice', 'Third choice'];
 // "If it does not fit": the rival in this guide's comparison that leads on the measure that matters for that kind of system
 const rivalStats = g.rivals.map((s) => ({ s, b: brandInfo(s), st: statsFor(market, s)! })).filter((r) => r.st);
 const best = (get: (r: (typeof rivalStats)[number]) => number) => rivalStats.slice().sort((a, b) => get(b) - get(a))[0];
 const ALT = {
-  ductless: (() => { const r = best((x) => x.st.medianCop5Cold ?? 0); return r && { s: r.s, name: r.b.name, why: `the highest typical COP at −15°C of the rivals compared here (${fmtCop(r.st.medianCop5Cold)})` }; })(),
+  ductless: (() => { const r = best((x) => x.st.medianCop5Cold ?? 0); return r && { s: r.s, name: r.b.name, why: `the highest typical COP at ${T} of the rivals compared here (${fmtCop(r.st.medianCop5Cold)})` }; })(),
   ducted: (() => {
     // the rival whose best certified cold-climate ducted pairing keeps the most of its rated heat at −15°C (then the higher COP there)
     const row = (x: (typeof rivalStats)[number]) => (x.st.top.ducted ?? []).filter((r) => r.cold && r.ret != null).sort((p, q) => q.ret! - p.ret! || (q.cop5 ?? 0) - (p.cop5 ?? 0))[0];
     const r = rivalStats.filter((x) => row(x)).sort((p, q) => row(q).ret! - row(p).ret! || (row(q).cop5 ?? 0) - (row(p).cop5 ?? 0))[0];
-    return r && { s: r.s, name: r.b.name, why: `whose best certified ducted pairing keeps ${fmtPct(Math.min(row(r).ret!, 1.5))} of its rated heat at −15°C` };
+    return r && { s: r.s, name: r.b.name, why: `whose best certified ducted pairing keeps ${fmtPct(Math.min(row(r).ret!, 1.5))} of its rated heat at ${T}` };
   })(),
 };
 // rivals table: placed by typical COP at −15°C, highest first
 const placed = rivalRows.slice().sort((a, b) => (b.st.medianCop5Cold ?? 0) - (a.st.medianCop5Cold ?? 0));
 const NUM: Record<number, string> = { 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
 const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
+// the US source gives an average (ducted) and an upper figure (ductless), not a low–high range
+const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}–${money(c.high)}${c.plus ? '+' : ''}` : c.avg != null ? `about ${money(c.avg)} on average` : c.high != null ? `up to about ${money(c.high)} per indoor unit` : '');
 ---
 
 {part === 'top' && (
@@ -87,7 +92,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
         ))}
       </div>
       <div class="callout card">
-        <p><strong>How we rank.</strong> The placings above are counted from ENERGY STAR's list for Canada. Our choices below weigh, in this order:</p>
+        <p><strong>How we rank.</strong> The placings above are counted from ENERGY STAR's list for {where}. Our choices below weigh, in this order:</p>
         <ol class="bg-notes">{howWeRank.map((x) => <li>{x}</li>)}</ol>
         <p>No maker pays to be placed, and none saw this page before it was published. <a href="/heat-pumps/how-we-pick/">How we pick across all brands</a>.</p>
       </div>
@@ -124,11 +129,11 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
 {part === 'lineup' && g.lineup && (
   <section id="lines" class="sec">
-    <h2>The {name} range in Canada</h2>
+    <h2>{`The ${name} range in ${where}`}</h2>
     <p class="sec-intro">{g.lineupNote}</p>
     <div class="tablewrap card">
       <table class="stack dt lines-t">
-        <caption class="sr-only">{name} heat pump lines sold in Canada</caption>
+        <caption class="sr-only">{name} heat pump lines sold in {where}</caption>
         <thead><tr><th scope="col">Line</th><th scope="col">What it is</th><th scope="col">Sizes</th><th scope="col">Cold-climate</th><th scope="col">Heat in deep cold (maker's claim)</th><th scope="col">Maker's ratings</th></tr></thead>
         <tbody>
           {g.lineup!.map((l) => (
@@ -149,18 +154,18 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
 {part === 'cold' && g.central && (
   <section id="cold" class="sec">
-    <h2>How much heat it holds at −15°C</h2>
+    <h2>How much heat it holds at {T}</h2>
     <p class="sec-intro">{g.central.intro}</p>
     <div class="tablewrap card">
       <table class="stack dt bg-bars">
-        <caption class="sr-only">Zuba Central heating output at −15°C by size</caption>
-        <thead><tr><th scope="col">Outdoor and indoor unit</th><th scope="col" class="num">Rated heat</th><th scope="col" class="num">Most at −15°C</th><th scope="col">Share of rated heat held</th><th scope="col" class="num">HSPF2 (Region V)</th><th scope="col" class="num">SEER2</th></tr></thead>
+        <caption class="sr-only">Ducted heating output in the cold, by size</caption>
+        <thead><tr><th scope="col">Outdoor and indoor unit</th><th scope="col" class="num">Rated heat</th><th scope="col" class="num">Most at {T}</th><th scope="col">Share of rated heat held</th><th scope="col" class="num">HSPF2 (Region V)</th><th scope="col" class="num">SEER2</th></tr></thead>
         <tbody>
           {g.central.rows.map((r) => (
             <tr>
               <td class="model">{r.outdoor}<span>{r.indoor}</span></td>
               <td class="num" data-label="Rated heat">{fmtInt(r.rated, market)} BTU/h</td>
-              <td class="num" data-label="Most at −15°C">{fmtInt(r.at15, market)} BTU/h</td>
+              <td class="num" data-label={`Most at ${T}`}>{fmtInt(r.at15, market)} BTU/h</td>
               <td data-label="Share held"><span class="bar"><span class={`fill${pct(r.at15, r.rated) < 100 ? ' part' : ''}`} style={`width:${Math.min(100, pct(r.at15, r.rated))}%`}></span></span><span class="bar-v">{pct(r.at15, r.rated)}%</span></td>
               <td class="num" data-label="HSPF2 (Region V)">{fmt1(r.hspf2v)}</td>
               <td class="num" data-label="SEER2">{fmt1(r.seer2)}</td>
@@ -169,7 +174,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
         </tbody>
       </table>
     </div>
-    <p class="tnote">Source: <a href={g.central.source.url} rel="noopener" target="_blank">{g.central.source.title}&nbsp;↗</a>. HSPF2 Region V is the seasonal heating rating for a cold climate, the one NRCan uses.</p>
+    <p class="tnote">Source: <a href={g.central.source.url} rel="noopener" target="_blank">{g.central.source.title}&nbsp;↗</a>. {isCA ? 'HSPF2 Region V is the seasonal heating rating for a cold climate, the one NRCan uses.' : 'HSPF2 Region V is the seasonal heating rating for a cold climate.'}</p>
     <ul class="bg-notes">{g.central.notes.map((n) => <li>{n}</li>)}</ul>
   </section>
 )}
@@ -178,11 +183,11 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
   <>
     <section id="rivals" class="sec">
       <h2>{`${name} against ${pl ? 'their' : 'its'} closest rivals`}</h2>
-      <p class="sec-intro">{g.rivalsNote} The numbers are the same for every brand: ENERGY STAR's certified ratings for Canada, and the warranty each maker publishes for Canada.</p>
+      <p class="sec-intro">{g.rivalsNote} The numbers are the same for every brand: {`ENERGY STAR's certified ratings for ${where}, and the warranty each maker publishes for ${where}.`}</p>
       <div class="tablewrap card">
         <table class="stack dt bg-bars bg-rivals">
           <caption class="sr-only">{name} compared with rival brands on certified ratings and warranty</caption>
-          <thead><tr><th scope="col">Place</th><th scope="col">Brand</th><th scope="col">Price tier</th><th scope="col" class="num">Cold-climate models</th><th scope="col">Typical COP at −15°C</th><th scope="col" class="num">Most heat held</th><th scope="col" class="num">Best HSPF2</th><th scope="col">Registered warranty</th></tr></thead>
+          <thead><tr><th scope="col">Place</th><th scope="col">Brand</th><th scope="col">Price tier</th><th scope="col" class="num">Cold-climate models</th><th scope="col">Typical COP at {T}</th><th scope="col" class="num">Most heat held</th><th scope="col" class="num">Best HSPF2</th><th scope="col">Registered warranty</th></tr></thead>
           <tbody>
             {placed.map(({ s, b, st }, i) => (
               <tr class={s === slug ? 'me' : ''}>
@@ -190,10 +195,10 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
                 <td class="brand-cell" data-label="Brand">{s === slug ? <strong>{b.name}</strong> : <a href={brandHref(market, s)}>{b.name}</a>}</td>
                 <td data-label="Price tier">{tierLabel(b.priceTier)}</td>
                 <td class="num" data-label="Cold-climate models">{fmtInt(st.coldOutdoorModels, market)} of {fmtInt(st.outdoorModels, market)}</td>
-                <td data-label={`Typical COP at −15°C`}><span class="bar"><span class={`fill${s === slug ? '' : ' other'}`} style={`width:${Math.round(((st.medianCop5Cold ?? 0) / maxMed) * 100)}%`}></span></span><span class="bar-v">{fmtCop(st.medianCop5Cold)}</span></td>
-                <td class="num" data-label="Most heat held at −15°C">{kept(st.bestRet5)}</td>
+                <td data-label={`Typical COP at ${T}`}><span class="bar"><span class={`fill${s === slug ? '' : ' other'}`} style={`width:${Math.round(((st.medianCop5Cold ?? 0) / maxMed) * 100)}%`}></span></span><span class="bar-v">{fmtCop(st.medianCop5Cold)}</span></td>
+                <td class="num" data-label={`Most heat held at ${T}`}>{kept(st.bestRet5)}</td>
                 <td class="num" data-label="Best HSPF2">{fmt1(st.bestHspf2)}</td>
-                <td data-label="Registered warranty">{b.warranty?.[market] ? warrantyHeadline(b.warranty[market]) : 'Terms for Canada not read yet'}</td>
+                <td data-label="Registered warranty">{b.warranty?.[market] ? warrantyHeadline(b.warranty[market]) : `Terms for ${where} not read yet`}</td>
               </tr>
             ))}
           </tbody>
@@ -201,7 +206,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
       </div>
       <p class="tnote">
         "Typical COP" is the median across each brand's ENERGY STAR Cold Climate pairings: heat delivered per unit of electricity at {t5}. "Most heat held" is the best pairing's
-        maximum output at −15°C against its rated output at 8.3°C. The table is placed by typical COP, highest first. A brand name opens its own page.
+        maximum output at {T} against its rated output at {isCA ? '8.3°C' : '47°F'}. The table is placed by typical COP, highest first. A brand name opens its own page.
       </p>
     </section>
 
@@ -222,12 +227,12 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
             ))}
             <tr>
               <td>Any brand: cold-climate ducted system</td>
-              <td class="num" data-label="Published range">{money(general.ducted.low)}–{money(general.ducted.high)}{general.ducted.plus ? '+' : ''}</td>
+              <td class="num" data-label="Published range">{rangeOf(general.ducted)}</td>
               <td data-label="Whose figure"><a href={general.ducted.url} rel="noopener" target="_blank">{general.ducted.short}&nbsp;↗</a></td>
             </tr>
             <tr>
               <td>Any brand: ductless, one indoor unit</td>
-              <td class="num" data-label="Published range">{money(general.ductless.low)}–{money(general.ductless.high)}{general.ductless.plus ? '+' : ''}</td>
+              <td class="num" data-label="Published range">{rangeOf(general.ductless)}</td>
               <td data-label="Whose figure"><a href={general.ductless.url} rel="noopener" target="_blank">{general.ductless.short}&nbsp;↗</a></td>
             </tr>
           </tbody>
@@ -271,7 +276,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
       <ol class="bg-steps">
         {checks.map((c) => <li><strong>{c.t}.</strong>{' '}{c.d}</li>)}
       </ol>
-      <p class="tnote">Check the pairing in the <a href={AHRI_URL} rel="noopener" target="_blank">AHRI Directory&nbsp;↗</a> and on <a href={NRCAN_LIST_URL} rel="noopener" target="_blank">NRCan's list&nbsp;↗</a>.</p>
+      <p class="tnote">Check the pairing in the <a href={AHRI_URL} rel="noopener" target="_blank">AHRI Directory&nbsp;↗</a>{isCA ? <Fragment>{' '}and on <a href={NRCAN_LIST_URL} rel="noopener" target="_blank">NRCan's list&nbsp;↗</a></Fragment> : <Fragment>{' '}and on the list your state's rebate program uses</Fragment>}.</p>
     </section>
 
     <section id="faq" class="sec">
