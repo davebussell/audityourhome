@@ -14,6 +14,8 @@ export interface BrandGuide {
   published: string;
   checked: string;
   title: string;
+  /** page heading, when the brand record's name reads badly in one (families of brands) */
+  h1?: string;
   description: string;
   bottomLine: string;
   buyIf: string[];

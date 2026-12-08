@@ -16,6 +16,8 @@ interface Props {
 }
 const { g, market, slug, name, part } = Astro.props;
 const t5 = at5(market);
+// a family of brands ("Coleman and Luxaire") takes plural verbs
+const pl = /,| and /.test(name);
 const pct = (a: number, b: number) => Math.round((a / b) * 100);
 
 // rivals: this brand first, then the guide's list, on the same certified numbers
@@ -62,7 +64,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
       </ol>
       <div class="pros">
         <div class="card good">
-          <h3>{name} fits if</h3>
+          <h3>{`${name} ${pl ? 'fit' : 'fits'} if`}</h3>
           <ul>{g.buyIf.map((s) => <li>{s}</li>)}</ul>
         </div>
         <div class="card watch">
@@ -73,7 +75,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
     </section>
 
     <section id="ranks" class="sec">
-      <h2>Where {name} ranks among {ranks[0]?.of} brands</h2>
+      <h2>{`Where ${name} ${pl ? 'rank' : 'ranks'} among ${ranks[0]?.of} brands`}</h2>
       <p class="sec-intro">Its place on each certified measure, against every brand with a page here. One placing per measure, no blended score: a brand can lead one and sit mid-table on the next, and this one does.</p>
       <div class="bg-ranks">
         {ranks.map((r) => (
@@ -93,7 +95,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
     <section id="which" class="sec">
       <h2>Our {name} picks, by house</h2>
-      <p class="sec-intro">Start from the house, not the brochure. For each one: the line we would ask for first, the next best, what to watch for, and where to look if {name} does not fit.</p>
+      <p class="sec-intro">Start from the house, not the brochure. For each one: the line we would ask for first, the next best, what to watch for, and {`where to look if ${name} ${pl ? 'do' : 'does'} not fit.`}</p>
       <div class="bg-picks">
         {g.picks.map((p) => (
           <div class="card bg-pick">
@@ -110,7 +112,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
             </ol>
             <p class="bg-watch"><strong>Watch for:</strong>{' '}{p.watch}</p>
             {ALT[p.alt] && (
-              <p class="bg-alt"><strong>If {name} does not fit:</strong>{' '}<a href={brandHref(market, ALT[p.alt]!.s)}>{ALT[p.alt]!.name}</a>, {ALT[p.alt]!.why}.</p>
+              <p class="bg-alt"><strong>{`If ${name} ${pl ? 'do' : 'does'} not fit:`}</strong>{' '}<a href={brandHref(market, ALT[p.alt]!.s)}>{ALT[p.alt]!.name}</a>, {ALT[p.alt]!.why}.</p>
             )}
           </div>
         ))}
@@ -175,7 +177,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 {part === 'compare' && (
   <>
     <section id="rivals" class="sec">
-      <h2>{name} against its closest rivals</h2>
+      <h2>{`${name} against ${pl ? 'their' : 'its'} closest rivals`}</h2>
       <p class="sec-intro">{g.rivalsNote} The numbers are the same for every brand: ENERGY STAR's certified ratings for Canada, and the warranty each maker publishes for Canada.</p>
       <div class="tablewrap card">
         <table class="stack dt bg-bars bg-rivals">

@@ -118,7 +118,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
     <div class="page-hero">
       <div class="hero-text">
         <p class="eyebrow">{g ? "Buyer's guide" : 'Brand guide'} · {isCA ? 'Canada' : 'United States'} · checked {g ? fmtDate(g.checked, market) : HP_CHECKED}</p>
-        <h1>{name} heat pumps{g ? ` in ${isCA ? 'Canada' : 'the US'}` : ''}</h1>
+        <h1>{g?.h1 ?? `${name} heat pumps${g ? ` in ${isCA ? 'Canada' : 'the US'}` : ''}`}</h1>
         <p class="lede measure">{lede}</p>
         {g && (
           <p class="g-byline" data-no-gloss>
