@@ -1,0 +1,223 @@
+---
+/**
+ * The buyer's-guide sections of a brand page (see src/lib/brand-guides.ts). BrandPage places each part:
+ * top (verdict, which system), lineup, cold (maker's capacity table), rivals + cost, decoder + quote checks + FAQ.
+ */
+import type { BrandGuide } from '../../lib/brand-guides';
+import { type Market, brandInfo, statsFor, brandHref, fmtInt, fmtPct, fmtCop, fmt1, tierLabel, warrantyHeadline, at5, hostOf, AHRI_URL, NRCAN_LIST_URL } from '../../lib/heatpumps';
+import { PICKS_COSTS, PICKS_HREF } from '../../lib/picks';
+
+interface Props {
+  g: BrandGuide;
+  market: Market;
+  slug: string;
+  name: string;
+  part: 'top' | 'lineup' | 'cold' | 'compare' | 'buy';
+}
+const { g, market, slug, name, part } = Astro.props;
+const t5 = at5(market);
+const pct = (a: number, b: number) => Math.round((a / b) * 100);
+
+// rivals: this brand first, then the guide's list, on the same certified numbers
+const rivalRows = part === 'compare'
+  ? [slug, ...g.rivals].map((s) => ({ s, b: brandInfo(s), st: statsFor(market, s)! })).filter((r) => r.st)
+  : [];
+const maxMed = Math.max(...rivalRows.map((r) => r.st.medianCop5Cold ?? 0), 0.01);
+const kept = (x: number | null) => (x == null ? '—' : x >= 1.5 ? '150% or more' : fmtPct(x));
+const general = PICKS_COSTS[market];
+const NUM: Record<number, string> = { 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
+const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
+---
+
+{part === 'top' && (
+  <>
+    <section id="verdict" class="sec">
+      <h2>The short version</h2>
+      <div class="callout heat card bg-verdict">
+        <p>{g.bottomLine}</p>
+      </div>
+      <div class="pros">
+        <div class="card good">
+          <h3>{name} fits if</h3>
+          <ul>{g.buyIf.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="card watch">
+          <h3>Look elsewhere if</h3>
+          <ul>{g.skipIf.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="which" class="sec">
+      <h2>Which {name} system fits your house</h2>
+      <p class="sec-intro">Start from the house, not the brochure. Each card names the line to ask for and the thing to check before you accept it.</p>
+      <div class="cards bg-choose">
+        {g.chooser.map((c) => (
+          <div class="c card">
+            <span class="lbl">{c.situation}</span>
+            <h3>{c.pick}</h3>
+            <p>{c.why}</p>
+            <p class="muted"><strong>Check:</strong>{' '}{c.watch}</p>
+          </div>
+        ))}
+      </div>
+      <p class="tnote">Not sure which climate zone you're in? <a href={PICKS_HREF}>Our top picks by zone</a> name the best-rated system of any brand for your postal code.</p>
+    </section>
+  </>
+)}
+
+{part === 'lineup' && (
+  <section id="lines" class="sec">
+    <h2>The {name} range in Canada</h2>
+    <p class="sec-intro">{g.lineupNote}</p>
+    <div class="tablewrap card">
+      <table class="stack dt lines-t">
+        <caption class="sr-only">{name} heat pump lines sold in Canada</caption>
+        <thead><tr><th scope="col">Line</th><th scope="col">What it is</th><th scope="col">Sizes</th><th scope="col">Cold-climate</th><th scope="col">Heat in deep cold (maker's claim)</th><th scope="col">Maker's ratings</th></tr></thead>
+        <tbody>
+          {g.lineup.map((l) => (
+            <tr>
+              <td>{l.name}<span class="sub mono">{l.models}</span></td>
+              <td data-label="What it is">{l.type}</td>
+              <td data-label="Sizes">{l.sizes}</td>
+              <td data-label="Cold-climate">{l.coldClimate == null ? <span class="no">Depends</span> : l.coldClimate ? <span class="yes">Yes</span> : <span class="no">No</span>}</td>
+              <td data-label="Heat in deep cold">{l.holds}</td>
+              <td data-label="Maker's ratings">{l.ratings}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+{part === 'cold' && g.central && (
+  <section id="cold" class="sec">
+    <h2>How much heat it holds at −15°C</h2>
+    <p class="sec-intro">{g.central.intro}</p>
+    <div class="tablewrap card">
+      <table class="stack dt bg-bars">
+        <caption class="sr-only">Zuba Central heating output at −15°C by size</caption>
+        <thead><tr><th scope="col">Outdoor and indoor unit</th><th scope="col" class="num">Rated heat</th><th scope="col" class="num">Most at −15°C</th><th scope="col">Share of rated heat held</th><th scope="col" class="num">HSPF2 (Region V)</th><th scope="col" class="num">SEER2</th></tr></thead>
+        <tbody>
+          {g.central.rows.map((r) => (
+            <tr>
+              <td class="model">{r.outdoor}<span>{r.indoor}</span></td>
+              <td class="num" data-label="Rated heat">{fmtInt(r.rated, market)} BTU/h</td>
+              <td class="num" data-label="Most at −15°C">{fmtInt(r.at15, market)} BTU/h</td>
+              <td data-label="Share held"><span class="bar"><span class={`fill${pct(r.at15, r.rated) < 100 ? ' part' : ''}`} style={`width:${Math.min(100, pct(r.at15, r.rated))}%`}></span></span><span class="bar-v">{pct(r.at15, r.rated)}%</span></td>
+              <td class="num" data-label="HSPF2 (Region V)">{fmt1(r.hspf2v)}</td>
+              <td class="num" data-label="SEER2">{fmt1(r.seer2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Source: <a href={g.central.source.url} rel="noopener" target="_blank">{g.central.source.title}&nbsp;↗</a>. HSPF2 Region V is the seasonal heating rating for a cold climate, the one NRCan uses.</p>
+    <ul class="bg-notes">{g.central.notes.map((n) => <li>{n}</li>)}</ul>
+  </section>
+)}
+
+{part === 'compare' && (
+  <>
+    <section id="rivals" class="sec">
+      <h2>{name} against its closest rivals</h2>
+      <p class="sec-intro">{g.rivalsNote} The numbers are the same for every brand: ENERGY STAR's certified ratings for Canada, and the warranty each maker publishes for Canada.</p>
+      <div class="tablewrap card">
+        <table class="stack dt bg-bars bg-rivals">
+          <caption class="sr-only">{name} compared with rival brands on certified ratings and warranty</caption>
+          <thead><tr><th scope="col">Brand</th><th scope="col">Price tier</th><th scope="col" class="num">Cold-climate models</th><th scope="col">Typical COP at −15°C</th><th scope="col" class="num">Most heat held</th><th scope="col" class="num">Best HSPF2</th><th scope="col">Registered warranty</th></tr></thead>
+          <tbody>
+            {rivalRows.map(({ s, b, st }) => (
+              <tr class={s === slug ? 'me' : ''}>
+                <td class="brand-cell">{s === slug ? <strong>{b.name}</strong> : <a href={brandHref(market, s)}>{b.name}</a>}</td>
+                <td data-label="Price tier">{tierLabel(b.priceTier)}</td>
+                <td class="num" data-label="Cold-climate models">{fmtInt(st.coldOutdoorModels, market)} of {fmtInt(st.outdoorModels, market)}</td>
+                <td data-label={`Typical COP at −15°C`}><span class="bar"><span class={`fill${s === slug ? '' : ' other'}`} style={`width:${Math.round(((st.medianCop5Cold ?? 0) / maxMed) * 100)}%`}></span></span><span class="bar-v">{fmtCop(st.medianCop5Cold)}</span></td>
+                <td class="num" data-label="Most heat held at −15°C">{kept(st.bestRet5)}</td>
+                <td class="num" data-label="Best HSPF2">{fmt1(st.bestHspf2)}</td>
+                <td data-label="Registered warranty">{b.warranty?.[market] ? warrantyHeadline(b.warranty[market]) : 'Terms for Canada not read yet'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">
+        "Typical COP" is the median across each brand's ENERGY STAR Cold Climate pairings: heat delivered per unit of electricity at {t5}. "Most heat held" is the best pairing's
+        maximum output at −15°C against its rated output at 8.3°C. A brand name opens its own page.
+      </p>
+    </section>
+
+    <section id="cost" class="sec">
+      <h2>What a {name} system costs installed</h2>
+      <p class="sec-intro">{g.costs.intro}</p>
+      <div class="tablewrap card">
+        <table class="stack dt">
+          <caption class="sr-only">Published installed price ranges for {name} systems in Ontario</caption>
+          <thead><tr><th scope="col">System</th><th scope="col" class="num">Published range, installed</th><th scope="col">Whose figure</th></tr></thead>
+          <tbody>
+            {g.costs.rows.map((r) => (
+              <tr>
+                <td>{r.system}</td>
+                <td class="num" data-label="Published range">{r.range}</td>
+                <td data-label="Whose figure"><a href={r.url} rel="noopener" target="_blank">{r.source}&nbsp;↗</a></td>
+              </tr>
+            ))}
+            <tr>
+              <td>Any brand: cold-climate ducted system</td>
+              <td class="num" data-label="Published range">{money(general.ducted.low)}–{money(general.ducted.high)}{general.ducted.plus ? '+' : ''}</td>
+              <td data-label="Whose figure"><a href={general.ducted.url} rel="noopener" target="_blank">{general.ducted.short}&nbsp;↗</a></td>
+            </tr>
+            <tr>
+              <td>Any brand: ductless, one indoor unit</td>
+              <td class="num" data-label="Published range">{money(general.ductless.low)}–{money(general.ductless.high)}{general.ductless.plus ? '+' : ''}</td>
+              <td data-label="Whose figure"><a href={general.ductless.url} rel="noopener" target="_blank">{general.ductless.short}&nbsp;↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout card">
+        <p><strong>What moves a quote more than the equipment:</strong></p>
+        <ul class="bg-notes">{g.costs.moves.map((m) => <li>{m}</li>)}</ul>
+      </div>
+    </section>
+  </>
+)}
+
+{part === 'buy' && (
+  <>
+    <section id="decoder" class="sec">
+      <h2>How to read a {name} model number</h2>
+      <p class="sec-intro">{g.decoder.intro}</p>
+      <div class="card bg-code" data-no-gloss>
+        <span class="lbl">Example</span>
+        <p class="code">{g.decoder.example.code}</p>
+        <dl>
+          {g.decoder.example.parts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+      <div class="tablewrap card">
+        <table class="stack dt" data-no-gloss>
+          <caption class="sr-only">{name} model number prefixes and suffixes</caption>
+          <thead><tr><th scope="col">On the quote</th><th scope="col">What it means</th></tr></thead>
+          <tbody>{g.decoder.rows.map(([k, v]) => <tr><td class="mono">{k}</td><td data-label="Means">{v}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="checklist" class="sec">
+      <h2>{NUM[g.quoteChecks.length] ?? g.quoteChecks.length} things to get in writing before you sign</h2>
+      <ol class="bg-steps">
+        {g.quoteChecks.map((c) => <li><strong>{c.t}.</strong>{' '}{c.d}</li>)}
+      </ol>
+      <p class="tnote">Check the pairing in the <a href={AHRI_URL} rel="noopener" target="_blank">AHRI Directory&nbsp;↗</a> and on <a href={NRCAN_LIST_URL} rel="noopener" target="_blank">NRCan's list&nbsp;↗</a>.</p>
+    </section>
+
+    <section id="faq" class="sec">
+      <h2>{name} heat pumps: common questions</h2>
+      <div class="faq">
+        {g.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </section>
+  </>
+)}

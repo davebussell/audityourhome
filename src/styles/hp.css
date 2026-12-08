@@ -137,3 +137,34 @@
 .hp .hp-start span { font-size: 14px; color: var(--muted); line-height: 1.5; }
 .hp .hp-guide-links { font-size: 14px; margin: 10px 0 0; }
 @media (max-width: 640px) { .hp .hp-start { grid-template-columns: 1fr; } }
+
+/* brand buyer's guides (BrandGuide.astro) */
+.hp .g-byline { font-size: 14px; color: var(--muted); margin: 14px 0 0; line-height: 1.6; }
+.hp .g-byline a { font-weight: 600; }
+.hp .bg-verdict { margin-top: 14px; font-size: 16.5px; line-height: 1.6; }
+.hp .bg-verdict p { max-width: 78ch; }
+.hp .bg-choose .c { border-left: 4px solid var(--steel); }
+.hp .bg-notes { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; max-width: 90ch; }
+.hp .callout .bg-notes { margin-top: 4px; }
+.hp .bg-bars .bar { display: inline-block; vertical-align: middle; width: min(140px, 40vw); height: 10px; border-radius: 5px; background: var(--wash); overflow: hidden; margin-right: 8px; }
+.hp .bg-bars .fill { display: block; height: 100%; background: var(--pine); border-radius: 5px; }
+.hp .bg-bars .fill.part { background: var(--warn); }
+.hp .bg-bars .fill.other { background: var(--steel); }
+.hp .bg-bars .bar-v { font-variant-numeric: tabular-nums; font-weight: 700; }
+.hp .bg-bars tr.me td { background: var(--heat-tint); }
+.hp .bg-bars .brand-cell { overflow-wrap: normal; min-width: 118px; }
+.hp .bg-bars th { white-space: normal; }
+.hp .bg-rivals .bar { width: min(96px, 40vw); }
+.hp .bg-code { padding: 16px 18px; box-shadow: none; margin: 14px 0; }
+.hp .bg-code .code { font-family: var(--mono); font-weight: 600; font-size: clamp(20px, 4vw, 28px); margin: 4px 0 10px; overflow-wrap: anywhere; }
+.hp .bg-code dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 18px; margin: 0; }
+.hp .bg-code dt { font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--heat-deep); }
+.hp .bg-code dd { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+.hp .bg-steps { margin: 14px 0 0; padding-left: 24px; display: grid; gap: 10px; font-size: 15.5px; line-height: 1.55; max-width: 86ch; }
+.hp .bg-steps li::marker { font-family: var(--display); font-weight: 800; color: var(--heat-deep); }
+@media (max-width: 640px) {
+  /* guide tables with many short number cells: label and value on one line, so a row is a third as tall on a phone */
+  .hp .bg-bars td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; }
+  .hp .bg-bars td[data-label]::before { margin: 0; flex-shrink: 0; text-align: left; }
+  .hp .bg-bars .bar { width: 84px; }
+}

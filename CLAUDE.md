@@ -528,6 +528,32 @@ three audit sites clear of the same. It is the Claude Doc "Keeping the audit sit
   dates: Alberta's Rate of Last Resort ends 2026-12-31; Enbridge's next quarterly reset and Nova Scotia Power's approved step are
   2027-01-01; Manitoba Hydro gas resets 2027-02-01; SaskPower plans an increase 2027-02-01.
 
+## Brand buyer's guides (2026-12-08; Dave: "stand alone pages for each of these companies ... Start by build one exceptional guide")
+Dave pasted the Brand Name filter of NRCan's National Heat Pump Rebate list (331 names with pairing counts) and asked for a page per
+company that compares its heat pumps and guides a buying decision: one exceptional guide first, pushed live for his review, then the rest
+in batches, then interlinked across the site. He also asked (same day) for a landing page, once the guides are done, listing every
+company as eligible for the National Heat Pump Rebate, linked to NRCan's list, with the individual models matching what is eligible today.
+- **How it is built:** a guide is a layer on the existing brand page, not a second page. `src/data/heatpumps/guides/<slug>.json` (one
+  hand-researched file per brand, `market: 'ca'`) is loaded by `src/lib/brand-guides.ts` (`guideFor(market, slug)`); `BrandPage.astro`
+  renders `src/components/hp/BrandGuide.astro` in five parts (`top`: verdict and which-system cards; `lineup`, which replaces the
+  brands.json lines table; `cold`: the maker's capacity table with bars; `compare`: rivals on ENERGY STAR numbers plus published installed
+  prices; `buy`: model-number decoder, quote checklist, FAQ). A guide page also gets its own title and description, FAQPage and Article
+  JSON-LD, a byline, the guide's own strengths and watch-outs, warranty conditions, and no news list. A brand with no guide file renders
+  exactly as before, and so does every US brand page. Styles: the `bg-*` rules at the end of `src/styles/hp.css`.
+- **First guide: Mitsubishi Electric** (`/heat-pumps/brands/mitsubishi-electric/`), researched 2026-12-08 from Mitsubishi Electric Sales
+  Canada's own pages and 2026 catalogues (the Zuba family naming, the Zuba Central table by size, the January 25, 2023 warranty statement,
+  the MEQ dealer and grey-market pages) and two published Ontario price pages. Every figure is in the file's `sources`.
+- **Rules for the next guides:** Canadian sources first (the brands.json research of October 19 leans on US pages); maker claims are
+  labelled as the maker's; prices are someone else's published ranges with the source named, never ours; rivals are compared on the same
+  ENERGY STAR numbers for every brand; no brand grade or score.
+- **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
+  list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
+  `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
+  data service could not be queried from the cloud workspace (the request was refused, and it must not be routed around). The list page
+  has a "Download all (CSV)" button; a model-level page needs that file, downloaded in a browser.
+- **The search note still stands:** "add no new page sets" (State 2026-12-04). Guides upgrade pages that already exist; names on NRCan's
+  list with no brand page are a new set and would ship noindex under the publishing gate until Dave decides otherwise.
+
 ## State (2026-12-04)
 - **LogisVert wording live (evening of 2026-12-04, `33ec2d5`, pull request #3):** audityourhome.ca `6b1381bc9e7f8935c846b098`,
   audityourhome.com `6b1381bcbd2260da256c3f09`, audityourbuilding.com `6b1381bc67841fa16b7b3f49`. Checked live: the heat pump buying

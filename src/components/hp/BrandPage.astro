@@ -6,7 +6,9 @@
 import Base from '../../layouts/Base.astro';
 import ModelTable from './ModelTable.astro';
 import QuoteForm from './QuoteForm.astro';
-import { breadcrumbSchema } from '../../lib/schema';
+import BrandGuide from './BrandGuide.astro';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../lib/schema';
+import { guideFor, nhprPairings, NHPR_LIST_URL, NHPR_READ } from '../../lib/brand-guides';
 import {
   type Market, type Warranty, brandInfo, statsFor, brandHref, brandSlugs, FAMILIES, ESTAR, ESTAR_URL, AHRI_URL, NRCAN_LIST_URL,
   HP_CHECKED, fmtInt, fmtPct, fmtCop, fmt1, fmtDate, tierLabel, channelLabel, warrantyHeadline, registrationNote, at5, TYPE_LABEL,
@@ -25,6 +27,10 @@ const country = isCA ? 'Canada' : 'the US';
 // US pages: research wording ("couldn't be read", "terms not verified") becomes guidance; Canadian pages keep theirs
 const b = isCA ? brandInfo(slug) : cleanRecord(brandInfo(slug));
 const st = statsFor(market, slug)!;
+// a hand-researched buyer's guide for this brand in this country, when one exists (src/data/heatpumps/guides/)
+const g = guideFor(market, slug);
+const nhpr = isCA ? nhprPairings(st.names) : [];
+const nhprTotal = nhpr.reduce((n, x) => n + x.pairings, 0);
 const t5 = at5(market);
 const updated = fmtDate(ESTAR.datasetUpdated, market);
 const w = b.warranty?.[market] ?? null;
@@ -52,8 +58,10 @@ const lede = [
   `ENERGY STAR lists ${fmtInt(st.outdoorModels, market)} ${name} outdoor model${st.outdoorModels === 1 ? '' : 's'} certified for ${country}, ${fmtInt(st.coldOutdoorModels, market)} of them cold-climate${st.bestCop5 ? `, and its best certified pairing heats at a COP of ${fmtCop(st.bestCop5)} at ${t5}` : ''}.`,
 ].join(' ');
 
-const title = `${name} heat pumps: models, cold-climate ratings and warranty (${isCA ? 'Canada' : 'US'}) | AuditYourHome`;
-const description = `${name} heat pumps in ${country}: ${fmtInt(st.outdoorModels, market)} certified models, ${fmtInt(st.coldOutdoorModels, market)} cold-climate, best COP ${fmtCop(st.bestCop5)} at ${t5}. Owner, product lines, ${warrantyHeadline(w).toLowerCase()} warranty and the rebates they fit.`;
+const baseTitle = `${name} heat pumps: models, cold-climate ratings and warranty (${isCA ? 'Canada' : 'US'}) | AuditYourHome`;
+const baseDescription = `${name} heat pumps in ${country}: ${fmtInt(st.outdoorModels, market)} certified models, ${fmtInt(st.coldOutdoorModels, market)} cold-climate, best COP ${fmtCop(st.bestCop5)} at ${t5}. Owner, product lines, ${warrantyHeadline(w).toLowerCase()} warranty and the rebates they fit.`;
+const title = g ? `${g.title} | AuditYourHome` : baseTitle;
+const description = g ? g.description : baseDescription;
 const schema = [
   breadcrumbSchema([
     { name: 'Home', path: `/` },
@@ -61,8 +69,24 @@ const schema = [
     { name: 'Brands', path: `/heat-pumps/brands/` },
     { name, path: brandHref(market, slug) },
   ]),
+  ...(g ? [faqSchema(g.faqs), articleSchema({ headline: g.title, description: g.description, path: brandHref(market, slug), published: g.published, modified: g.checked, country: market })] : []),
 ];
-const jump: [string, string][] = [
+const jump: [string, string][] = g ? [
+  ['verdict', 'The short version'],
+  ['which', 'Which system'],
+  ['lines', 'The range'],
+  ...(g.central ? ([['cold', 'Heat at −15°C']] as [string, string][]) : []),
+  ['models', 'Certified models'],
+  ['rivals', 'Against rivals'],
+  ['cost', 'Cost'],
+  ['warranty', 'Warranty'],
+  ['proscons', 'Strengths and watch-outs'],
+  ['rebates', 'Rebates'],
+  ['decoder', 'Model numbers'],
+  ['checklist', 'Before you sign'],
+  ['faq', 'Questions'],
+  ['quote', 'Get matched'],
+] : [
   ['glance', 'At a glance'],
   ['lines', 'Product lines'],
   ['models', 'Certified models'],
@@ -78,8 +102,8 @@ const warrantyCards = b.warrantyVariants?.length
   : [wCard(`In ${country}`, w)];
 // Brand facts were researched for both countries; US pages keep only the US-relevant parts, in °F.
 const tx = (s: string | null | undefined) => (isCA ? s ?? '' : usText(s));
-const strengths = isCA ? b.strengths : usList(b.strengths);
-const watchouts = isCA ? b.watchouts : usList(b.watchouts);
+const strengths = g ? g.strengths : isCA ? b.strengths : usList(b.strengths);
+const watchouts = g ? g.watchouts : isCA ? b.watchouts : usList(b.watchouts);
 const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usText(n.text) })).filter((n) => n.text))
   .slice().sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 8);
 ---
@@ -92,9 +116,14 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
     </nav>
     <div class="page-hero">
       <div class="hero-text">
-        <p class="eyebrow">Brand guide · {isCA ? 'Canada' : 'United States'} · checked {HP_CHECKED}</p>
-        <h1>{name} heat pumps</h1>
+        <p class="eyebrow">{g ? "Buyer's guide" : 'Brand guide'} · {isCA ? 'Canada' : 'United States'} · checked {g ? fmtDate(g.checked, market) : HP_CHECKED}</p>
+        <h1>{name} heat pumps{g ? ` in ${isCA ? 'Canada' : 'the US'}` : ''}</h1>
         <p class="lede measure">{lede}</p>
+        {g && (
+          <p class="g-byline" data-no-gloss>
+            Edited by <a href={EDITOR.path}>{EDITOR.name}</a> · Updated <time datetime={g.checked}>{fmtDate(g.checked, market)}</time> · We take no payment from {name} or any maker
+          </p>
+        )}
       </div>
     </div>
 
@@ -125,6 +154,8 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
       {jump.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
     </nav>
 
+    {g && <BrandGuide g={g} market={market} slug={slug} name={name} part="top" />}
+
     <section id="glance" class="sec">
       <h2>{name} at a glance</h2>
       <dl class="glance card">
@@ -139,6 +170,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
       </dl>
     </section>
 
+    {g ? <BrandGuide g={g} market={market} slug={slug} name={name} part="lineup" /> : (
     <section id="lines" class="sec">
       <h2>Product lines</h2>
       <p class="sec-intro">The current residential heat pump lines we found on {name}'s own pages, with the low-temperature claim in the maker's words.{coldLines.length ? ` ${coldLines.length} of ${lines.length} are sold as cold-climate.` : ''}</p>
@@ -160,6 +192,9 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
         </table>
       </div>
     </section>
+    )}
+
+    {g && <BrandGuide g={g} market={market} slug={slug} name={name} part="cold" />}
 
     <section id="models" class="sec">
       <h2>Certified models with the best cold-weather numbers</h2>
@@ -167,6 +202,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
         From ENERGY STAR's list for {country} (updated {updated}): each row is one outdoor unit with its best certified pairing.
         {a2l > 0 ? ` ${fmtInt(a2l, market)} of ${fmtInt(r.models, market)} ${name} outdoor models use R-454B or R-32; the tables show those.` : ` All ${fmtInt(r.models, market)} listed ${name} outdoor models use R-410A.`}
       </p>
+      {g?.modelsNote && <p class="callout card">{g.modelsNote}</p>}
       {types.map((t) => (
         <>
           <h3 class="sub-h">{TYPE_LABEL[t] ?? t} <span class="muted small">({fmtInt(st.byType[t]?.outdoorModels, market)} models)</span></h3>
@@ -185,6 +221,8 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
         <a href={ESTAR_URL} rel="noopener" target="_blank">ENERGY STAR's product finder&nbsp;↗</a>. Ratings are for the exact indoor and outdoor pairing shown.
       </p>
     </section>
+
+    {g && <BrandGuide g={g} market={market} slug={slug} name={name} part="compare" />}
 
     <section id="warranty" class="sec">
       <h2>Warranty</h2>
@@ -206,10 +244,16 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
           </div>
         )}
       </div>
+      {g && (
+        <div class="callout card">
+          <p><strong>The conditions that matter:</strong></p>
+          <ul class="bg-notes">{g.warrantyNotes.map((n) => <li>{n}</li>)}</ul>
+        </div>
+      )}
       {!w && !b.warrantyVariants?.length && <p class="callout warn card">{name} didn't publish warranty terms for {country} on any page we could read on {HP_CHECKED}. Get the warranty in writing with your quote.</p>}
     </section>
 
-    <section id="verdict" class="sec">
+    <section id={g ? 'proscons' : 'verdict'} class="sec">
       <h2>Strengths and watch-outs</h2>
       <div class="pros">
         <div class="card good">
@@ -238,6 +282,14 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
             qualified list. Rebate rules by province:
           </p>
           <div class="pills">{CA_REGIONS.map((x) => <a href={`/heat-pumps/${x.slug}/`}>{x.name}</a>)}</div>
+          {g && nhprTotal > 0 && (
+            <p style="margin-top:12px">
+              <strong>National Heat Pump Rebate:</strong> NRCan's list of eligible models showed {fmtInt(nhprTotal)} pairing{nhprTotal === 1 ? '' : 's'} under
+              {nhpr.length === 1 ? ` the ${nhpr[0].name} name` : ` these names: ${nhpr.map((x) => `${x.name} (${fmtInt(x.pairings)})`).join(', ')}`} when we read it on {fmtDate(NHPR_READ, market)}.
+              The list changes, so <a href={NHPR_LIST_URL} rel="noopener" target="_blank">search NRCan's list&nbsp;↗</a> for the exact outdoor and indoor model numbers on your quote.
+              <a href="/programs/national-heat-pump-rebate/">How the rebate works</a>.
+            </p>
+          )}
         </div>
       ) : (
         <div class="callout card">
@@ -252,7 +304,9 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
       )}
     </section>
 
-    {news.length > 0 && (
+    {g && <BrandGuide g={g} market={market} slug={slug} name={name} part="buy" />}
+
+    {news.length > 0 && !g && (
       <section id="news" class="sec">
         <h2>Recent news</h2>
         <ul class="news">
@@ -280,8 +334,9 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
     <section class="sec" style="padding-bottom:40px">
       <div class="card srcs card-pad">
         <h2>Sources</h2>
-        <p class="small">Model counts and ratings: <a href={ESTAR.dataset} rel="noopener" target="_blank">ENERGY STAR Certified Heat Pumps</a>, updated {updated}. Brand facts checked {HP_CHECKED} on:</p>
+        <p class="small">Model counts and ratings: <a href={ESTAR.dataset} rel="noopener" target="_blank">ENERGY STAR Certified Heat Pumps</a>, updated {updated}. Brand facts checked {g ? fmtDate(g.checked, market) : HP_CHECKED} on:</p>
         <ul>
+          {g && g.sources.map((x) => <li><a href={x.url} rel="noopener" target="_blank">{x.title}</a></li>)}
           {(isCA ? b.sources : b.sources.filter((s) => !/\b(Canad(a|ian)|Qu[ée]bec|Ontario)\b|\.ca\//i.test(`${s.title ?? ''} ${s.url}`))).slice(0, 24).map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.title || hostOf(s.url)}</a></li>)}
         </ul>
       </div>
