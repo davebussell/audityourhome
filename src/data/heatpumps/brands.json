@@ -1029,12 +1029,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
-     "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
-     "labour": null,
-     "url": "https://hvacspecialty.panasonichvac.com/register-product/"
+     "parts": 5,
+     "compressor": 7,
+     "registrationRequired": false,
+     "ifNotRegistered": "The statement read sets no registration condition. Controllers carry 1 year. It covers only systems installed by a contractor licensed for HVAC installation, bought and used in the 50 states and DC.",
+     "labour": "Compressor labor for the first 30 days only; otherwise none",
+     "url": "https://cdn.shopify.com/s/files/1/0794/3104/1346/files/limited_warranty_1.pdf"
     },
     "ca": {
      "parts": null,
@@ -1103,7 +1103,7 @@
      "url": "https://data.energystar.gov/resource/83eb-xbyy.csv"
     }
    ],
-   "notes": "Panasonic's US HVAC pages are thin. Product detail comes from the US catalog posted by its import representative (file named Nov 2025, no date in the text) and from Panasonic Canada pages; the US mini-split page mentions only ClimaPure XE. No warranty statement was found for either country; the only warranty wording found is Panasonic Canada's “10/10 year warranty” for INTERIOS installed by a certified technician, which the page does not define (parts/compressor or parts/labour), so the numeric fields are null. The INTERIOS refrigerant is taken from the US catalog (ducted central R454B) and from ENERGY STAR R-454B 'CU Series' listings. The INTERIOS °F conversion error is on Panasonic's page. No 2024-2026 corporate news on Panasonic's North American HVAC business was found; the search budget ran out before trade press could be checked.",
+   "notes": "Panasonic's US HVAC pages are thin. Product detail comes from the US catalog posted by its import representative (file named Nov 2025, no date in the text) and from Panasonic Canada pages; the US mini-split page mentions only ClimaPure XE. No warranty statement was found for either country; the only warranty wording found is Panasonic Canada's “10/10 year warranty” for INTERIOS installed by a certified technician, which the page does not define (parts/compressor or parts/labour), so the numeric fields are null. The INTERIOS refrigerant is taken from the US catalog (ducted central R454B) and from ENERGY STAR R-454B 'CU Series' listings. The INTERIOS °F conversion error is on Panasonic's page. No 2024-2026 corporate news on Panasonic's North American HVAC business was found; the search budget ran out before trade press could be checked. US warranty read 2026-12-09: Panasonic Appliances Air-Conditioning of North America's 'Split Air Conditioner Products Parts Limited Warranty (USA only)', an undated statement found on a seller's file host, not on a Panasonic page. Confirm the current terms with the distributor.",
    "name": "Panasonic",
    "marketedAs": "Panasonic"
   },
@@ -1179,12 +1179,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
-     "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
-     "labour": null,
-     "url": null
+     "parts": 10,
+     "compressor": 10,
+     "registrationRequired": true,
+     "ifNotRegistered": "5-year parts and 7-year compressor. The 10-year terms are free for residential installs registered online within 60 days of installation. An extended warranty that adds labor can be bought through a distributor.",
+     "labour": "None in the standard terms; an extended warranty with labor is sold through distributors",
+     "url": "https://www.hitachiaircon.com/us/training"
     },
     "ca": null
    },
@@ -1253,7 +1253,7 @@
      "url": "https://data.energystar.gov/resource/83eb-xbyy.csv"
     }
    ],
-   "notes": "hitachiaircon.com and hitachi.bosch-hcgroup.com refused automated fetching (robots rules), so there are no maker claims, warranty terms or channel details. Lines use ENERGY STAR series names (rows updated 2026-10-19); airHome listings still name 'Johnson Controls, Inc.' as partner, so the dataset has not caught up with the Bosch ownership. Bosch's releases describe Hitachi as a licensed brand 'in Asia', and how Bosch markets Hitachi ductless in North America after the deal was not confirmed. Who owns the Hisense-Hitachi JV after the deal was not verified. Hitachi 'Hi UNI' R-410A models share series names and rated values with Hisense 'Hi UNI' units. Cold-climate flags come from ENERGY STAR (airHome 400 and airHome Multi are mixed, with most Multi combinations not cold-climate listed). Sister brands are limited to those Bosch's releases or ENERGY STAR tie to Bosch; other former JCI residential brands (Luxaire, Champion, Fraser-Johnston) were not confirmed.",
+   "notes": "hitachiaircon.com and hitachi.bosch-hcgroup.com refused automated fetching (robots rules), so there are no maker claims, warranty terms or channel details. Lines use ENERGY STAR series names (rows updated 2026-10-19); airHome listings still name 'Johnson Controls, Inc.' as partner, so the dataset has not caught up with the Bosch ownership. Bosch's releases describe Hitachi as a licensed brand 'in Asia', and how Bosch markets Hitachi ductless in North America after the deal was not confirmed. Who owns the Hisense-Hitachi JV after the deal was not verified. Hitachi 'Hi UNI' R-410A models share series names and rated values with Hisense 'Hi UNI' units. Cold-climate flags come from ENERGY STAR (airHome 400 and airHome Multi are mixed, with most Multi combinations not cold-climate listed). Sister brands are limited to those Bosch's releases or ENERGY STAR tie to Bosch; other former JCI residential brands (Luxaire, Champion, Fraser-Johnston) were not confirmed. US warranty read 2026-12-09 on Hitachi's US training and warranties page (via search; the site blocks automated fetching): mini-splits 5-year parts / 7-year compressor standard, 10/10 free for residential installs registered within 60 days.",
    "name": "Hitachi",
    "marketedAs": "Hitachi"
   },
@@ -5438,12 +5438,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
-     "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
+     "parts": 10,
+     "compressor": 10,
+     "registrationRequired": true,
+     "ifNotRegistered": "5-year parts and 7-year compressor. TCL's spec sheet gives a 10-year warranty with registration within 60 days of installation, without splitting parts and compressor; the full statement was not read.",
      "labour": null,
-     "url": null
+     "url": "https://www.afsupply.com/pub/media/catalog/product/TCL/spec/H27FMH22XPC.pdf"
     },
     "ca": {
      "parts": null,
@@ -5480,7 +5480,7 @@
      "url": "https://us.tcl.com/"
     }
    ],
-   "notes": "TCL's HVAC site tclhvac.com disallows automated fetching (robots), and no other official TCL heat pump page could be found. Search was unavailable for part of this pass. Everything about lines comes from EPA ENERGY STAR data: series names are as certified by TCL Air Conditioner (Zhong Shan) Co., Ltd. and may differ from retail names. Product type follows the ENERGY STAR category: 'Mini or Multi Split' is mapped to ductless/multi-zone and 'Split System' to ducted central. Claims are null because no maker wording could be read. ENERGY STAR also lists TCL-certified heat pumps under the iFFALCON brand (a TCL brand) and VENTAGEN (ownership not established). Channel and price tier are left null rather than guessed. The Huizhou headquarters (TCL group) was not re-checked against a TCL page in this pass.",
+   "notes": "TCL's HVAC site tclhvac.com disallows automated fetching (robots), and no other official TCL heat pump page could be found. Search was unavailable for part of this pass. Everything about lines comes from EPA ENERGY STAR data: series names are as certified by TCL Air Conditioner (Zhong Shan) Co., Ltd. and may differ from retail names. Product type follows the ENERGY STAR category: 'Mini or Multi Split' is mapped to ductless/multi-zone and 'Split System' to ducted central. Claims are null because no maker wording could be read. ENERGY STAR also lists TCL-certified heat pumps under the iFFALCON brand (a TCL brand) and VENTAGEN (ownership not established). Channel and price tier are left null rather than guessed. The Huizhou headquarters (TCL group) was not re-checked against a TCL page in this pass. US warranty read 2026-12-09 from a TCL Multi Match spec sheet posted by a distributor: '5 Years Parts, 7 Years Compressor Warranty/10 Year Warranty with Registration within 60 days of Installation'. TCL's US HVAC page links a registration site but states no terms.",
    "name": "TCL",
    "marketedAs": "TCL"
   },
@@ -5536,12 +5536,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
-     "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
-     "labour": null,
-     "url": null
+     "parts": 1,
+     "compressor": 5,
+     "registrationRequired": false,
+     "ifNotRegistered": "Registration is optional; without it the warranty runs from delivery. Terms are issued by Best Houseware Inc. (AUX USA), for the original purchaser in the continental US, with installation by an HVAC-licensed contractor.",
+     "labour": "None",
+     "url": "https://cdn.shopify.com/s/files/1/0661/7972/7512/files/BHI_Limited_Warranty.pdf"
     },
     "ca": null
    },
@@ -5563,7 +5563,7 @@
      "url": "https://data.energystar.gov/resource/w7cv-9xjt.json?outdoor_unit_brand_name=AUX"
     }
    ],
-   "notes": "Hard to verify. Search ran out partway through this pass, and the one candidate global site tried (aux-global.com) returned an HTTP 429 rate-limit error. AUX Air Conditioner Co., Ltd. is the ENERGY STAR partner for AUX, AUFIT and XTRON heat pumps. ENERGY STAR dates show US availability from 2024 (e.g., A- and C-Series on 2024-05-30) and US+Canada listings for new C- and M-Series models during 2026. Mini-split versus multi-zone cannot be told apart from the ENERGY STAR category, so types are approximate; B-Series is an ENERGY STAR 'Split System'. coldClimate reflects the majority ENERGY STAR flag for each series. Claims, warranty, channel and price tier are null because no AUX North American source could be read. The Ningbo headquarters was not re-checked against an AUX page in this pass.",
+   "notes": "Hard to verify. Search ran out partway through this pass, and the one candidate global site tried (aux-global.com) returned an HTTP 429 rate-limit error. AUX Air Conditioner Co., Ltd. is the ENERGY STAR partner for AUX, AUFIT and XTRON heat pumps. ENERGY STAR dates show US availability from 2024 (e.g., A- and C-Series on 2024-05-30) and US+Canada listings for new C- and M-Series models during 2026. Mini-split versus multi-zone cannot be told apart from the ENERGY STAR category, so types are approximate; B-Series is an ENERGY STAR 'Split System'. coldClimate reflects the majority ENERGY STAR flag for each series. Claims, warranty, channel and price tier are null because no AUX North American source could be read. The Ningbo headquarters was not re-checked against an AUX page in this pass. US warranty read 2026-12-09: the 'AUX USA Product Limited Warranty' issued by Best Houseware Inc. (BHI), found on a seller's file host: 1-year parts, 5-year compressor, no labor, continental US only.",
    "name": "AUX",
    "marketedAs": "AUX"
   },
@@ -5607,12 +5607,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
-     "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
+     "parts": 5,
+     "compressor": 7,
+     "registrationRequired": true,
+     "ifNotRegistered": "The terms are given to the original registered end user; register at cooperandhunter.us/warranty with the licensed installer's details. The statement is issued by the Cooper&Hunter distributor that sold the unit, and the period starts at installation (or 120 days after manufacture if that can't be shown).",
      "labour": null,
-     "url": null
+     "url": "https://images.thdstatic.com/catalog/pdfImages/08/085f6160-e270-4496-882d-dd0b61809f45.pdf"
     },
     "ca": null
    },
@@ -5639,7 +5639,7 @@
      "url": "https://data.energystar.gov/resource/w7cv-9xjt.json?energy_star_partner=Cooper%26Hunter%20International%20Corporation"
     }
    ],
-   "notes": "Hardest brand to verify in this pass. The WebFetch proxy rejected https://cooperandhunter.us/ with HTTP 429 (rate limited), and search had run out, so no maker pages were read. Not verified: headquarters, owner, marketed series names (e.g., any 'Hyper' or named wall-mount series), low-temperature claims, warranty, Canadian availability, channel and price tier. ENERGY STAR shows Cooper&Hunter International Corporation as partner for the Cooper&Hunter, C&H, OLMO, Armbridge and BRAVO brands. Those three are listed as sister brands on that basis only. OLMO listings include an 'Hi ULTRA HD' series name, which matches a Hisense line, so the OEM may be shared; this is unconfirmed. Line entries use ENERGY STAR series labels, not retail names. A follow-up pass should read cooperandhunter.us (products, warranty, about) before this entry is published.",
+   "notes": "Hardest brand to verify in this pass. The WebFetch proxy rejected https://cooperandhunter.us/ with HTTP 429 (rate limited), and search had run out, so no maker pages were read. Not verified: headquarters, owner, marketed series names (e.g., any 'Hyper' or named wall-mount series), low-temperature claims, warranty, Canadian availability, channel and price tier. ENERGY STAR shows Cooper&Hunter International Corporation as partner for the Cooper&Hunter, C&H, OLMO, Armbridge and BRAVO brands. Those three are listed as sister brands on that basis only. OLMO listings include an 'Hi ULTRA HD' series name, which matches a Hisense line, so the OEM may be shared; this is unconfirmed. Line entries use ENERGY STAR series labels, not retail names. A follow-up pass should read cooperandhunter.us (products, warranty, about) before this entry is published. US warranty read 2026-12-09: Cooper&Hunter 'Limited Warranty Statement, Ductless Heat Pump Split System' posted with a Home Depot listing: 5-year parts and 7-year compressor to the original registered end user, issued by the selling C&H distributor.",
    "name": "Cooper & Hunter",
    "marketedAs": "Cooper&Hunter"
   },
@@ -6300,12 +6300,12 @@
    ],
    "warranty": {
     "us": {
-     "parts": null,
+     "parts": 10,
      "compressor": null,
-     "registrationRequired": null,
-     "ifNotRegistered": null,
-     "labour": null,
-     "url": null
+     "registrationRequired": true,
+     "ifNotRegistered": "7 years on parts if not registered online within 90 days of installation; Florida, Texas and California residents get the 10-year term without registering. The statement covers DRA and DRU equipment made on or after November 1, 2024, requires a licensed HVAC installer, and lists no separate compressor term.",
+     "labour": "None",
+     "url": "https://www.powerequipmentdirect.com/manuals/57bb7201aa848779383c4b80c98cbac5.pdf"
     },
     "ca": null
    },
@@ -6334,7 +6334,7 @@
      "url": "https://corporate.ferguson.com/"
     }
    ],
-   "notes": "durastarhvac.com disallows automated fetching (robots), and the Ferguson DuraStar brand page returned an error, so no maker wording, warranty, channel or price could be verified. Line names are the ENERGY STAR series labels Ferguson certified (e.g., 'DRU Series', 'DRA Series') and may differ from marketed names; claims are left null for that reason. Product type follows the ENERGY STAR category: 'Split System' is mapped to ducted central, 'Mini or Multi Split' to ductless/multi, and 'Single Package' to packaged. coldClimate reflects the majority ENERGY STAR flag per series (DRU: 344 of 369 R-454B listings flagged Cold Climate). Ferguson is a trade distributor, so dealer installation is likely, but this wasn't confirmed and channel is left null. Manufacturer of DuraSTAR equipment is not identified in the sources read; the ENERGY STAR partner is Ferguson itself.",
+   "notes": "durastarhvac.com disallows automated fetching (robots), and the Ferguson DuraStar brand page returned an error, so no maker wording, warranty, channel or price could be verified. Line names are the ENERGY STAR series labels Ferguson certified (e.g., 'DRU Series', 'DRA Series') and may differ from marketed names; claims are left null for that reason. Product type follows the ENERGY STAR category: 'Split System' is mapped to ducted central, 'Mini or Multi Split' to ductless/multi, and 'Single Package' to packaged. coldClimate reflects the majority ENERGY STAR flag per series (DRU: 344 of 369 R-454B listings flagged Cold Climate). Ferguson is a trade distributor, so dealer installation is likely, but this wasn't confirmed and channel is left null. Manufacturer of DuraSTAR equipment is not identified in the sources read; the ENERGY STAR partner is Ferguson itself. US warranty read 2026-12-09: DuraSTAR's limited warranty (parts) for equipment made on or after November 1, 2024, posted by a retailer: 7 years base, 10 registered within 90 days, commercial 2/5, no labor. An older DuraSTAR mini-split statement gave 10 years on parts with no registration condition.",
    "name": "DuraSTAR",
    "marketedAs": "DuraSTAR"
   },
@@ -7077,7 +7077,7 @@
      "url": "https://docs.google.com/document/d/17tOIA6eTQ2jE3PSPBHV4KXNj_bxb2m1f7pLxTksv_ao/edit?tab=t.0"
     }
    ],
-   "notes": "Ephoca and Innova are the same brand and company, so this is one entry (the brief listed them separately). The 2026 warranty document is titled 'Ten-Year Limited Warranty' for single-package (AIO) systems (English V2.0), but its terms didn't load, so all warranty fields are null; confirm what the 10 years covers. coldClimate is true because the AIO pages carry the NEEP logo and publish capacity at -5°F; no minimum operating temperature is stated. Canadian availability is inferred from the Toronto and Vancouver offices and showrooms. STØNE air-to-water claims weren't checked, so it isn't listed as a line.",
+   "notes": "Ephoca and Innova are the same brand and company, so this is one entry (the brief listed them separately). The 2026 warranty document is titled 'Ten-Year Limited Warranty' for single-package (AIO) systems (English V2.0), but its terms didn't load, so all warranty fields are null; confirm what the 10 years covers. coldClimate is true because the AIO pages carry the NEEP logo and publish capacity at -5°F; no minimum operating temperature is stated. Canadian availability is inferred from the Toronto and Vancouver offices and showrooms. STØNE air-to-water claims weren't checked, so it isn't listed as a line. Searched again 2026-12-09 for the terms of the US Ten-Year Limited Warranty: still not readable, so the warranty fields stay empty.",
    "name": "Innova (formerly Ephoca)",
    "marketedAs": "INNOVA (formerly Ephoca in the US)"
   },
