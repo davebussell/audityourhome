@@ -80,6 +80,13 @@ const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}â
           <ul>{g.skipIf.map((s) => <li>{s}</li>)}</ul>
         </div>
       </div>
+      <div class="callout card bg-size">
+        <p>
+          <strong>Size before brand.</strong>{' '}{isCA
+            ? <Fragment>Before you compare brands or models, ask for a room-by-room heat loss calculation (CSA F280) at your design temperature. It sets the size, and a heat pump sized to the house matters more than the badge. <a href="/services/heat-loss-calculation/">Heat loss calculations</a>.</Fragment>
+            : <Fragment>Before you compare brands or models, ask for a room-by-room heat loss calculation (ACCA Manual J) at your design temperature. It sets the size, and a heat pump sized to the house matters more than the badge.</Fragment>}
+        </p>
+      </div>
     </section>
 
     <section id="ranks" class="sec">
@@ -218,7 +225,7 @@ const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}â
       <p class="sec-intro">{costIntro}</p>
       <div class="tablewrap card">
         <table class="stack dt">
-          <caption class="sr-only">{`Published installed price ranges for ${name} systems in ${isCA ? 'Ontario' : 'the US'}`}</caption>
+          <caption class="sr-only">{`Published installed price ranges for ${name} systems and for any brand in ${where}`}</caption>
           <thead><tr><th scope="col">System</th><th scope="col" class="num">Published range, installed</th><th scope="col">Whose figure</th></tr></thead>
           <tbody>
             {(g.costs?.rows ?? []).map((r) => (
@@ -229,12 +236,12 @@ const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}â
               </tr>
             ))}
             <tr>
-              <td>Any brand: cold-climate ducted system</td>
+              <td>{`Any brand in ${where}: cold-climate ducted system`}</td>
               <td class="num" data-label="Published range">{rangeOf(general.ducted)}</td>
               <td data-label="Whose figure"><a href={general.ducted.url} rel="noopener" target="_blank">{general.ducted.short}&nbsp;â†—</a></td>
             </tr>
             <tr>
-              <td>Any brand: ductless, one indoor unit</td>
+              <td>{`Any brand in ${where}: ductless, one indoor unit`}</td>
               <td class="num" data-label="Published range">{rangeOf(general.ductless)}</td>
               <td data-label="Whose figure"><a href={general.ductless.url} rel="noopener" target="_blank">{general.ductless.short}&nbsp;â†—</a></td>
             </tr>

@@ -194,8 +194,8 @@ const elecHint = `${rp.elec.utility.split('(')[0].trim()}; ${rp.elec.tierHigher 
           <div class="field">
             <label for="ec-rebate">Rebate to count</label>
             <select id="ec-rebate" name="rebateId">
-              <option value="auto">Smallest rebate that applies</option>
               <option value="none">Don't count a rebate</option>
+              <option value="auto">Count the smallest possible rebate</option>
             </select>
           </div>
         </fieldset>
@@ -373,7 +373,7 @@ const elecHint = `${rp.elec.utility.split('(')[0].trim()}; ${rp.elec.tierHigher 
     outs.water.innerHTML = renderWater(r);
     outs.cool.innerHTML = renderCooling(r);
     const sel = form.querySelector<HTMLSelectElement>('select[name="rebateId"]');
-    const opts = [{ value: 'auto', label: 'Smallest rebate that applies' }, { value: 'none', label: "Don't count a rebate" }];
+    const opts = [{ value: 'none', label: "Don't count a rebate" }, { value: 'auto', label: 'Count the smallest possible rebate' }];
     for (const o of r.sw?.rebates ?? []) {
       opts.push({ value: o.id, label: `${o.program}: ${o.eligible ? range(o.amountLow, o.amountHigh, money) : 'not available'}`, disabled: !o.eligible });
     }

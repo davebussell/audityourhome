@@ -15,7 +15,9 @@ const statusChip =
       ? { cls: 'chip-limited', label: 'Active · limits apply' }
       : p.status === 'announced'
         ? { cls: 'chip-info', label: 'Not open yet' }
-        : { cls: 'chip-closed', label: 'Closed' };
+        : p.status === 'paused'
+          ? { cls: 'chip-closed', label: 'Paused · no new applications' }
+          : { cls: 'chip-closed', label: 'Closed' };
 ---
 
 <article class="card card-pad prog">
@@ -25,7 +27,7 @@ const statusChip =
   </div>
   <p class="headline">{p.headline}</p>
 
-  {!compact && p.status !== 'closed' && (
+  {!compact && p.status !== 'closed' && p.status !== 'paused' && (
     <ul class="amounts">
       {p.amounts.map((a) => (
         <li>

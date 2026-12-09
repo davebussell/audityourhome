@@ -14,7 +14,7 @@ export function getStaticPaths() {
 
 const { slug } = Astro.params;
 const issue = issuesData.find((i) => i.slug === slug)!;
-const related = programs.filter((p) => (issue.programIds as string[]).includes(p.id) && p.status !== 'closed');
+const related = programs.filter((p) => (issue.programIds as string[]).includes(p.id) && p.status !== 'closed' && p.status !== 'paused');
 /** Optional fields: regional notes, who to call, related guides and sources (wildfire smoke, summer overheating). */
 const extra = issue as typeof issue & {
   regional?: { region: string; text: string }[];

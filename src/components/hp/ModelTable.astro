@@ -5,7 +5,7 @@
  * are folded into one row and named under "also listed as".
  */
 import type { Market, ModelRow } from '../../lib/heatpumps';
-import { fmtInt, fmtCop, fmt1, fmtPct, tons, brandHref, at5, statsFor } from '../../lib/heatpumps';
+import { fmtInt, fmtCop, fmt1, fmtPct, brandHref, at5, statsFor } from '../../lib/heatpumps';
 
 interface Props {
   rows: ModelRow[];
@@ -67,8 +67,8 @@ const linkable = (slug: string | null) => (slug && statsFor(market, slug) ? bran
               {r.alsoAs.length > 0 && <span class="also">Same ratings also listed as {r.alsoAs.join(', ')}</span>}
             </td>
             <td class="num" data-label="Size">
-              {fmtInt(r.cap47, market)} BTU/h
-              <span class="sub">{tons(r.capCool ?? r.cap47)}</span>
+              {fmtInt(r.cap47, market)} BTU/h heat
+              {r.capCool != null && <span class="sub">{fmtInt(r.capCool, market)} BTU/h cooling</span>}
             </td>
             {cooling ? (
               <>
@@ -81,7 +81,7 @@ const linkable = (slug: string | null) => (slug && statsFor(market, slug) ? bran
               <>
                 <td class="num" data-label={`Heat at ${t5}`}>
                   {fmtInt(r.cap5, market)} BTU/h
-                  <span class="sub">{fmtPct(r.ret)} of rated</span>
+                  <span class="sub">{fmtPct(r.cap5 != null && r.cap47 ? r.cap5 / r.cap47 : r.ret)} of rated</span>
                 </td>
                 <td class="num" data-label={`COP at ${t5}`}>{fmtCop(r.cop5)}</td>
                 <td class="num" data-label="HSPF2">{fmt1(r.hspf2)}</td>

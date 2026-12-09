@@ -275,7 +275,8 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
         <div class="callout card">
           <p>
             <strong>{fmtInt(st.nrcanLikeOutdoorModels)} {name} outdoor models</strong> meet the cold-climate numbers NRCan publishes for its Eligible
-            Products List (COP of at least 1.8 at −15°C at full output, 70% of rated capacity, a variable-speed compressor) on their ENERGY STAR ratings.
+            Products List (COP of at least 1.8 at −15°C at full output, 70% of rated capacity, a variable-speed compressor, SEER2 of at least 15.2) on their
+            ENERGY STAR ratings. The federal list also requires HSPF2 of at least 6.6 in Region V, which ENERGY STAR's data doesn't show, so this count is a pointer, not the list.
             That list decides Ontario's Home Renovation Savings rebate, Manitoba's, New Brunswick's, Yukon's and Newfoundland and Labrador's, and the
             federal National Heat Pump Rebate expected in early 2027. Check the exact pairing on <a href={NRCAN_LIST_URL} rel="noopener" target="_blank">NRCan's list&nbsp;↗</a>.
           </p>
@@ -286,9 +287,11 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
           <div class="pills">{CA_REGIONS.map((x) => <a href={`/heat-pumps/${x.slug}/`}>{x.name}</a>)}</div>
           {g && nhprTotal > 0 && (
             <p style="margin-top:12px">
-              <strong>National Heat Pump Rebate:</strong> NRCan's list of eligible models showed {fmtInt(nhprTotal)} pairing{nhprTotal === 1 ? '' : 's'} under
+              <strong>National Heat Pump Rebate:</strong> NRCan's list of eligible models showed {fmtInt(nhprTotal)} record{nhprTotal === 1 ? '' : 's'} under
               {nhpr.length === 1 ? ` the ${nhpr[0].name} name` : ` these names: ${nhpr.map((x) => `${x.name} (${fmtInt(x.pairings)})`).join(', ')}`} when we read it on {fmtDate(NHPR_READ, market)}.
-              The list changes, so <a href={NHPR_LIST_URL} rel="noopener" target="_blank">search NRCan's list&nbsp;↗</a> for the exact outdoor and indoor model numbers on your quote.
+              A count of list records is not a count of models on sale: each record carries its own model status, and the list changes. Being listed and
+              holding heat in the cold are separate checks, so <a href={NHPR_LIST_URL} rel="noopener" target="_blank">search NRCan's list&nbsp;↗</a> for the exact outdoor and indoor model numbers on your quote,
+              and read that pairing's output at −15°C.
               <a href="/programs/national-heat-pump-rebate/">How the rebate works</a>, and <a href={NHPR_PAGE}>every brand on the list</a>.
             </p>
           )}

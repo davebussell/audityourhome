@@ -2,10 +2,10 @@
   "slug": "bosch",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "title": "Bosch heat pumps in Canada: IDS lines, cold ratings, warranty and where it ranks",
   "description": "A buyer's guide to Bosch heat pumps in Canada: which IDS or Climate 5000 system fits which house, what the IDS Ultra holds at −15°C, the 10-year warranty's conditions, where Bosch ranks among brands and what to check on a quote.",
-  "bottomLine": "Bosch is a ducted brand with one standout: the IDS Ultra, whose certified pairing delivers 100% of its rated heat at −15°C. It installs on ordinary ducts with an ordinary thermostat, and the IDS parts warranty needs no registration. The ductless Climate 5000 is a standard unit, not a cold-climate one, so Bosch is not the brand for a house without ducts.",
+  "bottomLine": "Bosch is a ducted brand with two lines that claim full output in the cold: the IDS Ultra, whose certified pairings deliver 100% of rated heat at −15°C, and the IDS Edge Max, which Bosch rates at 100% capacity at 5°F (−15°C). Both install on ordinary ducts with an ordinary thermostat, and the IDS parts warranty needs no registration. For a house without ducts, most Climate 5000 pairings on ENERGY STAR's list are certified Cold Climate and the Max Performance version heats down to −30°C by Bosch's data, but check that the pairing on your quote is the cold-climate one.",
   "placing": [
     {
       "place": "First choice",
@@ -17,7 +17,7 @@
     },
     {
       "place": "Not our pick",
-      "when": "for a house without ducts in a cold region"
+      "when": "for a house without ducts in a cold region when the quote does not name an ENERGY STAR Cold Climate Climate 5000 pairing"
     }
   ],
   "buyIf": [
@@ -26,8 +26,8 @@
     "You want a compact outdoor unit from a premium-tier maker"
   ],
   "skipIf": [
-    "You have no ducts and need heat in deep cold",
-    "You want many cold-climate lines to choose from: only the IDS Ultra makes a full-output claim",
+    "You have no ducts, need heat in deep cold, and the Climate 5000 pairing on the quote is not ENERGY STAR Cold Climate",
+    "You want many cold-climate lines to choose from: only the IDS Ultra and the IDS Edge Max make a full-output claim",
     "You want labour covered beyond a short allowance"
   ],
   "picks": [
@@ -42,11 +42,11 @@
         },
         {
           "name": "IDS Edge or Edge Max",
-          "bestFor": "Best for a milder winter",
-          "why": "Sold as cold-climate capable, with no temperature figure published."
+          "bestFor": "Best as the step down from the Ultra",
+          "why": "Bosch rates the Edge Max at 100% capacity at 5°F (−15°C), heating down to −30°C (−22°F), and the regular Edge at up to 83% at 5°F."
         }
       ],
-      "watch": "IDS Ultra, Edge, Premium, Plus and Light share a look. Only the Ultra carries the full-output claim."
+      "watch": "IDS Ultra, Edge, Premium, Plus and Light share a look. Only the Ultra and the Edge Max carry a full-output claim at −15°C."
     },
     {
       "situation": "House with ducts, keeping a furnace",
@@ -71,8 +71,8 @@
       "choices": [
         {
           "name": "Climate 5000 mini-split",
-          "bestFor": "Best for cooling and mild winters",
-          "why": "A standard ductless unit with no cold-climate claim."
+          "bestFor": "Best for a room or two without ducts",
+          "why": "Most of its pairings on ENERGY STAR's list are certified Cold Climate, and Bosch's data has the Max Performance version heating down to −30°C. Check that the quoted pairing is the cold-climate one."
         }
       ],
       "watch": "Its parts cover is 7 years unless registered within 90 days."
@@ -100,15 +100,15 @@
     "R-454B across current models"
   ],
   "watchouts": [
-    "Only one line makes a full-output cold claim",
-    "The ductless line is not cold-climate",
+    "Only two ducted lines, IDS Ultra and Edge Max, make a full-output cold claim",
+    "Not every Climate 5000 ductless pairing is cold-climate: check the one on your quote",
     "Few certified models next to the big ducted brands",
     "Premium price tier"
   ],
   "faqs": [
     {
-      "q": "Which Bosch heat pump is the cold-climate one?",
-      "a": "The IDS Ultra. Bosch claims up to 100% of heating capacity at −15°C, and its certified pairing on ENERGY STAR's list delivers that. The Edge lines are described as cold-climate capable without a figure."
+      "q": "Which Bosch heat pumps are the cold-climate ones?",
+      "a": "Two ducted lines claim full output at −15°C: the IDS Ultra (Bosch claims up to 100% of heating capacity there, and its certified pairing on ENERGY STAR's list delivers that) and the IDS Edge Max (Bosch rates it at 100% capacity at 5°F, −15°C, with heating to −30°C). The regular Edge is rated at up to 83% at 5°F. Without ducts, most Climate 5000 pairings are ENERGY STAR Cold Climate, and the Max Performance version heats to −30°C."
     },
     {
       "q": "How long is the Bosch warranty in Canada?",
@@ -123,5 +123,18 @@
       "a": "Programs pay on the exact indoor and outdoor pairing, checked against NRCan's list or, in Quebec, ENERGY STAR Cold Climate. Cold-climate pairings usually qualify and standard ones often don't. Get the AHRI number on the quote and check it before you sign."
     }
   ],
-  "sources": []
+  "sources": [
+    {
+      "title": "Bosch: IDS Edge brochure (Edge Max at 100% capacity at 5°F, heating to −22°F)",
+      "url": "https://issuu.com/boschthermotechnology/docs/bosch_ids_edge"
+    },
+    {
+      "title": "Bosch: IDS Edge regular series condensing unit specifications (up to 83% at 5°F), BTC 762008312 B, August 2026",
+      "url": "https://www.budgetheating.com/content/files/downloadables/bosch_ids_edge_condenser_technical_specifications.pdf"
+    },
+    {
+      "title": "Bosch: Climate 5000 Gen 4, 24K single-zone Max Performance submittal (heating −22°F to 75°F, −30°C to 24°C), January 2026",
+      "url": "https://www.bosch-homecomfort.com/us/media/country_pool/documents/engineering-submittal-sheets/ductless-minisplits/24k_single_zone_maxperformance_wall_ess_en_01.2026.pdf"
+    }
+  ]
 }

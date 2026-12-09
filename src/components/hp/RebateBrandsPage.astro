@@ -17,14 +17,16 @@ const withGuide = rows.filter((r) => r.slug);
 const covered = withGuide.reduce((n, r) => n + r.pairings, 0);
 const share = Math.round((covered / total) * 100);
 const top = rows.slice().sort((a, b) => b.pairings - a.pairings).slice(0, 12);
+// NRCan's Brand Name filter lists one name twice with different spacing ("GENERALLUX STAR"), so entries and distinct names differ
+const names = new Set(rows.map((r) => r.name.replace(/\s+/g, ' ').trim().toUpperCase())).size;
 const read = fmtDate(NHPR_READ, 'ca');
-const title = `Heat pump brands eligible for the National Heat Pump Rebate: all ${rows.length} names on NRCan's list | AuditYourHome`;
-const description = `Every heat pump brand name on NRCan's list of models eligible for the National Heat Pump Rebate, as read on ${read}: ${fmtInt(total)} listed pairings under ${rows.length} names, how to check your exact model, and our buyer's guide for each brand we cover.`;
+const title = `Heat pump brands eligible for the National Heat Pump Rebate: all ${names} names on NRCan's list | AuditYourHome`;
+const description = `Every heat pump brand name on NRCan's list of models eligible for the National Heat Pump Rebate, as read on ${read}: ${fmtInt(total)} list records under ${names} names, how to check your exact model, and our buyer's guide for each brand we cover.`;
 const faqs = [
-  { q: 'Is a whole brand eligible for the National Heat Pump Rebate?', a: 'No. Eligibility belongs to an exact pairing: one outdoor model with one indoor model, and a furnace where one is part of the system. A brand on the list has at least one eligible pairing, and most brands also sell models that are not on it.' },
-  { q: 'How do I check that my heat pump is eligible?', a: "Take the outdoor and indoor model numbers and the AHRI number from your quote and search for them on NRCan's list. If the pairing is not there, it is not eligible, whatever the brand." },
+  { q: 'Is a whole brand eligible for the National Heat Pump Rebate?', a: "No. Eligibility belongs to the listed equipment combination: usually one outdoor model with one indoor model. Two exceptions: a multi-split's indoor units don't have to be listed one by one, and in a coil-only system the furnace is not part of the listed combination. A brand on the list has at least one listed record, and most brands also sell models that are not on it." },
+  { q: 'How do I check that my heat pump is eligible?', a: "Take the outdoor and indoor model numbers and the AHRI number from your quote and search for them on NRCan's list before you buy. If a model is taken off the list after you bought or installed it, the program says it stays eligible for the rebate, so keep your receipt and its date." },
   { q: 'How often does the list change?', a: `NRCan adds and removes models as makers and certification bodies report them. The counts on this page are what the list showed on ${read}; NRCan's own page is always the current one.` },
-  { q: 'Are ground-source heat pumps on the list?', a: `Yes. The list had ${fmtInt(NHPR_TYPES.GSHP)} ground-source pairings and ${fmtInt(NHPR_TYPES.ccASHP)} cold-climate air-source pairings when we read it.` },
+  { q: 'Are ground-source heat pumps on the list?', a: `Yes. The list had ${fmtInt(NHPR_TYPES.GSHP)} ground-source records and ${fmtInt(NHPR_TYPES.ccASHP)} cold-climate air-source records when we read it.` },
 ];
 const schema = [
   breadcrumbSchema([
@@ -45,9 +47,10 @@ const schema = [
         <p class="eyebrow">National Heat Pump Rebate · NRCan's list read {read}</p>
         <h1>Heat pump brands eligible for the National Heat Pump Rebate</h1>
         <p class="lede measure">
-          Natural Resources Canada publishes the list of heat pump models that qualify for the National Heat Pump Rebate. These are the {rows.length} brand
-          names on it, with how many eligible pairings each had when we read it. A brand being here does not make every one of its models eligible: the
-          rebate is paid on the exact pairing.
+          Natural Resources Canada publishes the list of heat pump models that qualify for the National Heat Pump Rebate. These are the {names} brand
+          names on it, with how many records each had when we read it. A record is one listed equipment combination, and each carries its own model status,
+          so a count is not the number of models on sale today. A brand being here does not make every one of its models eligible: the rebate is paid on the
+          exact equipment.
         </p>
         <p class="g-byline" data-no-gloss>
           Edited by <a href={EDITOR.path}>{EDITOR.name}</a> · Counts read <time datetime={NHPR_READ}>{read}</time> · The list of models is NRCan's and changes
@@ -57,14 +60,14 @@ const schema = [
     </div>
 
     <div class="keys">
-      <div class="key card"><span class="k">Brand names on the list</span><span class="kv-big">{rows.length}</span><span class="kv-sub">many are the same equipment under another badge</span></div>
-      <div class="key card"><span class="k">Eligible pairings</span><span class="kv-big">{fmtInt(total)}</span><span class="kv-sub">one outdoor model with one indoor model</span></div>
+      <div class="key card"><span class="k">Brand names on the list</span><span class="kv-big">{names}</span><span class="kv-sub">{rows.length > names ? `${rows.length} entries in NRCan's filter (one name appears twice, spaced differently); ` : ''}many are the same equipment under another badge</span></div>
+      <div class="key card"><span class="k">Records on the list</span><span class="kv-big">{fmtInt(total)}</span><span class="kv-sub">one listed equipment combination each</span></div>
       <div class="key card"><span class="k">Cold-climate air source</span><span class="kv-big">{fmtInt(NHPR_TYPES.ccASHP)}</span><span class="kv-sub">ground source: {fmtInt(NHPR_TYPES.GSHP)}</span></div>
-      <div class="key card"><span class="k">Covered by our guides</span><span class="kv-big">{share}% <small>of pairings</small></span><span class="kv-sub">{withGuide.length} names, on {new Set(withGuide.map((r) => r.slug)).size} brand guides</span></div>
+      <div class="key card"><span class="k">Covered by our guides</span><span class="kv-big">{share}% <small>of records</small></span><span class="kv-sub">{withGuide.length} names, on {new Set(withGuide.map((r) => r.slug)).size} brand guides</span></div>
     </div>
 
     <nav class="jump" aria-label="On this page">
-      <a href="#check">Check your model</a><a href="#top">Largest brands</a><a href="#all">All {rows.length} names</a><a href="#faq">Questions</a><a href="#quote">Get matched</a>
+      <a href="#check">Check your model</a><a href="#top">Largest brands</a><a href="#all">All {names} names</a><a href="#faq">Questions</a><a href="#quote">Get matched</a>
     </nav>
 
     <section id="check" class="sec">
@@ -72,15 +75,15 @@ const schema = [
       <ol class="bg-steps">
         <li><strong>Get three numbers from the quote.</strong>{' '}The outdoor model, the indoor model and the AHRI number for that pairing. A series name is not enough.</li>
         <li><strong>Search NRCan's list.</strong>{' '}<a href={NHPR_LIST_URL} rel="noopener" target="_blank">Open the list&nbsp;↗</a>, filter by brand name, then type the outdoor model. The AHRI number finds a pairing in one step.</li>
-        <li><strong>Match the whole row.</strong>{' '}The indoor model has to match too, and so does the furnace model where the list names one.</li>
+        <li><strong>Match the whole row.</strong>{' '}The indoor model has to match too, and so does the furnace model where the list names one. Two exceptions: a multi-split's indoor units don't have to be listed one by one, and a coil-only system's furnace is not part of the listed combination.</li>
         <li><strong>Check the program's other rules.</strong>{' '}The model is one condition among several. <a href="/programs/national-heat-pump-rebate/">How the National Heat Pump Rebate works</a>.</li>
       </ol>
       <p class="tnote">An AHRI number can also be looked up in the <a href={AHRI_URL} rel="noopener" target="_blank">AHRI Directory&nbsp;↗</a>. We do not copy NRCan's model rows here, because the list changes and its own page is the one that counts.</p>
     </section>
 
     <section id="top" class="sec">
-      <h2>The brands with the most eligible pairings</h2>
-      <p class="sec-intro">A long list of pairings mostly reflects how many indoor units a maker certifies with each outdoor unit. It says nothing about which heat pump is better: our guides do that.</p>
+      <h2>The brands with the most records on the list</h2>
+      <p class="sec-intro">A long list of records mostly reflects how many indoor units a maker certifies with each outdoor unit. It says nothing about which heat pump is better: our guides do that.</p>
       <div class="nb">
         {top.map((r) => r.slug
           ? <a href={brandHref('ca', r.slug)}>{r.name} <span class="st">{fmtInt(r.pairings)}</span></a>
@@ -89,21 +92,21 @@ const schema = [
     </section>
 
     <section id="all" class="sec">
-      <h2>All {rows.length} brand names on NRCan's list</h2>
+      <h2>All {names} brand names on NRCan's list</h2>
       <div class="filter">
         <label class="sr-only" for="nh-q">Filter brand names</label>
         <input id="nh-q" type="search" placeholder="Filter by brand name" autocomplete="off" />
-        <span class="count" id="nh-count" aria-live="polite">{rows.length} names</span>
+        <span class="count" id="nh-count" aria-live="polite">{rows.length} entries</span>
       </div>
       <div class="tablewrap card">
         <table class="stack dt" id="nh-table">
-          <caption class="sr-only">Brand names on NRCan's National Heat Pump Rebate list, with eligible pairings</caption>
-          <thead><tr><th scope="col">Brand name on NRCan's list</th><th scope="col" class="num">Eligible pairings</th><th scope="col">Our buyer's guide</th><th scope="col">Models</th></tr></thead>
+          <caption class="sr-only">Brand names on NRCan's National Heat Pump Rebate list, with the number of records under each</caption>
+          <thead><tr><th scope="col">Brand name on NRCan's list</th><th scope="col" class="num">Records on the list</th><th scope="col">Our buyer's guide</th><th scope="col">Models</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr data-q={r.name.toLowerCase()}>
                 <td class="brand-cell">{r.slug ? <a href={brandHref('ca', r.slug)}>{r.name}</a> : r.name}</td>
-                <td class="num" data-label="Eligible pairings">{fmtInt(r.pairings)}</td>
+                <td class="num" data-label="Records on the list">{fmtInt(r.pairings)}</td>
                 <td data-label="Our guide">{r.slug ? <a href={brandHref('ca', r.slug)}>{brandInfo(r.slug).name}</a> : <span class="no">Not yet</span>}</td>
                 <td data-label="Models"><a href={NHPR_LIST_URL} rel="noopener" target="_blank">On NRCan's list&nbsp;↗</a></td>
               </tr>
@@ -151,6 +154,6 @@ const schema = [
       r.hidden = !show;
       if (show) n++;
     });
-    if (count) count.textContent = `${n} name${n === 1 ? '' : 's'}`;
+    if (count) count.textContent = `${n} entr${n === 1 ? 'y' : 'ies'}`;
   });
 </script>

@@ -79,7 +79,9 @@ export function energyDefaults(p: EnergyPayload): EnergyState {
     waterHeater: fuelOf(sys) === 'gas' && hasGas ? 'gasTank' : fuelOf(sys) === 'oil' ? 'oilTank' : 'electricTank',
     acType: 'central', acAge: '2006to2022', acTons: defaultAcTons(fa), roomUnits: 2,
     switchTo: to, hpDucted: true, hpTons: defaultAcTons(fa),
-    costLow: c.low, costHigh: c.high, rebateId: 'auto',
+    // No rebate is subtracted by default: a program pays only once the equipment and its installation qualify,
+    // so the switch panel shows the smallest possible rebate beside the payback instead (see renderSwitch).
+    costLow: c.low, costHigh: c.high, rebateId: 'none',
   };
 }
 
@@ -111,8 +113,12 @@ export interface EnergyResult {
     costHigh: number | null;
     rebates: RebateOption[];
     chosen: RebateOption | null;
+    /** The smallest possible rebate when none is counted: shown beside the payback, never subtracted from it */
+    possible: RebateOption | null;
     paybackLow: ReturnType<typeof payback>;
     paybackHigh: ReturnType<typeof payback>;
+    possibleLow: ReturnType<typeof payback> | null;
+    possibleHigh: ReturnType<typeof payback> | null;
     twenty: number | null;
     tons: number;
   };
@@ -185,10 +191,13 @@ export function computeEnergy(s: EnergyState, p: EnergyPayload): EnergyResult {
     const rebates = rebateOptions(entries, q, s.costLow, s.costHigh);
     const chosen = pickRebate(rebates, s.rebateId, entries);
     const rbLo = chosen?.amountLow ?? 0, rbHi = chosen?.amountHigh ?? 0;
+    const possible = chosen ? null : pickRebate(rebates, 'auto', entries);
     sw = {
-      to, saving, costLow: s.costLow, costHigh: s.costHigh, rebates, chosen,
+      to, saving, costLow: s.costLow, costHigh: s.costHigh, rebates, chosen, possible,
       paybackLow: payback(s.costLow, rbLo, saving),
       paybackHigh: payback(s.costHigh, rbHi, saving),
+      possibleLow: possible ? payback(s.costLow, possible.amountLow ?? 0, saving) : null,
+      possibleHigh: possible ? payback(s.costHigh, possible.amountHigh ?? 0, saving) : null,
       twenty: saving !== null ? saving * 20 : null,
       tons,
     };
@@ -317,24 +326,32 @@ export function renderSwitch(r: EnergyResult): string {
   else if (save <= 0) verdict = `<p class="res-big"><span class="money more">${money(-save)}</span><span class="res-unit">more a year</span></p><p class="res-sub">At ${esc(r.p.city.name)} prices a ${esc(label.toLowerCase())} would cost more to run than your ${esc(MODEL.systems[r.state.system].short.toLowerCase())}, so it does not pay back on energy savings alone. People switch for comfort, cooling or lower emissions too.</p>`;
   else verdict = `<p class="res-big"><span class="money">${money(save)}</span><span class="res-unit">saved a year</span></p><p class="res-sub">${esc(label)} instead of your ${esc(MODEL.systems[r.state.system].short.toLowerCase())}, counted at the price of one more unit of energy.</p>`;
   const cost = sw.costLow || sw.costHigh ? range(sw.costLow, sw.costHigh, money) : 'enter your quote';
-  const rb = sw.chosen ? range(sw.chosen.amountLow, sw.chosen.amountHigh, money) : '$0';
   const pbText = (p: ReturnType<typeof payback>) => (p.kind === 'years' ? years(p.years) : p.kind === 'immediate' ? 'right away' : p.kind === 'never' ? 'does not pay back' : '—');
-  let pb: string;
-  if (sw.paybackLow.kind === 'unknown' && sw.paybackHigh.kind === 'unknown') pb = 'enter a cost';
-  else if (pbText(sw.paybackLow) === pbText(sw.paybackHigh)) pb = pbText(sw.paybackLow);
-  else pb = `${pbText(sw.paybackLow)} to ${pbText(sw.paybackHigh)}`;
+  const pbRange = (lo: ReturnType<typeof payback>, hi: ReturnType<typeof payback>) => {
+    if (lo.kind === 'unknown' && hi.kind === 'unknown') return 'enter a cost';
+    return pbText(lo) === pbText(hi) ? pbText(lo) : `${pbText(lo)} to ${pbText(hi)}`;
+  };
+  const pb = pbRange(sw.paybackLow, sw.paybackHigh);
+  const rb = sw.chosen
+    ? `${range(sw.chosen.amountLow, sw.chosen.amountHigh, money)} <span class="muted">(${esc(sw.chosen.program)}, only if your system and its installation qualify)</span>`
+    : 'None';
+  const possible = sw.possible && sw.possibleLow && sw.possibleHigh
+    ? `<dt>Possible rebate, not counted</dt><dd>${range(sw.possible.amountLow, sw.possible.amountHigh, money)} <span class="muted">(${esc(sw.possible.program)})</span>. It is paid only once the equipment and its installation qualify. If it is paid, the payback is ${pbRange(sw.possibleLow, sw.possibleHigh)}.</dd>`
+    : '';
   const reb = sw.rebates.length
-    ? `<ul class="rb-list">${sw.rebates.map((o) => `<li>${esc(o.program)}: ${o.eligible ? `<strong>${range(o.amountLow, o.amountHigh, money)}</strong>` : `<span class="muted">${esc(o.reason ?? 'not available')}</span>`}</li>`).join('')}</ul>`
+    ? `<ul class="rb-list">${sw.rebates.map((o) => `<li>${esc(o.program)}: ${o.eligible ? `<strong>${range(o.amountLow, o.amountHigh, money)}</strong>` : `<span class="muted">${esc(o.reason ?? 'not available')}</span>`}</li>`).join('')}</ul>
+      <p class="small">These are estimates for a typical system of the size above, not promises. A program pays on the certified equipment you buy and on its own rules for the installation: Hydro-Québec's LogisVert, for example, pays on the unit's heating output at −8°C. Check each one before you sign.</p>`
     : '<p class="small">No open provincial rebate for this switch in our records.</p>';
   return `<div class="res-head">${verdict}</div>
     <dl class="kv-grid">
       <dt>Installed cost</dt><dd>${cost}</dd>
-      <dt>Rebate counted</dt><dd>${rb}${sw.chosen ? ` <span class="muted">(${esc(sw.chosen.program)})</span>` : ''}</dd>
+      <dt>Rebate counted</dt><dd>${rb}</dd>
       <dt>Simple payback</dt><dd>${pb}</dd>
+      ${possible}
       <dt>Saving over 20 years</dt><dd>${save !== null && save > 0 ? money(sw.twenty) : '—'}</dd>
-      <dt>Size used for rebates</dt><dd>${sw.tons.toFixed(1)} tons</dd>
+      <dt>Size used to estimate rebates</dt><dd>${sw.tons.toFixed(1)} tons</dd>
     </dl>
-    <h4 class="mini-h">Rebates that apply in ${esc(r.p.city.provName)}</h4>${reb}
+    <h4 class="mini-h">Possible rebates in ${esc(r.p.city.provName)}</h4>${reb}
     <p class="todo"><strong>What to do with this number:</strong> ${save !== null && save > 0
       ? 'get two or three installed quotes, and check each rebate’s rules before you sign: most need an EnerGuide evaluation before the work.'
       : 'on running costs alone this switch does not pay, so weigh comfort, cooling and emissions, or compare another system.'} ${MODEL.systems[sw.to].fuel === 'electricity' && sw.to !== 'electricResistance'

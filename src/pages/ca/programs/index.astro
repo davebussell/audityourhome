@@ -35,7 +35,7 @@ const closed = programs.filter((p) => p.status === 'closed');
 const byProv = PROVINCES.map((pr) => ({
   ...pr,
   list: programs
-    .filter((p) => provOf(p) === pr.slug && (p.status === 'active' || p.status === 'active-limited'))
+    .filter((p) => provOf(p) === pr.slug && (p.status === 'active' || p.status === 'active-limited' || p.status === 'paused'))
     .sort((a, b) => order(a) - order(b)),
 }));
 

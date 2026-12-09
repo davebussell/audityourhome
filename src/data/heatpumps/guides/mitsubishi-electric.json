@@ -2,10 +2,10 @@
   "slug": "mitsubishi-electric",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "title": "Mitsubishi Electric heat pumps in Canada: Zuba lines, prices, cold ratings and warranty",
   "description": "A buyer's guide to Mitsubishi Electric heat pumps in Canada: which Zuba system fits which house, what each holds at −15°C, published installed prices, the 10-year warranty's conditions, rivals compared and what to check on a quote.",
-  "bottomLine": "Mitsubishi Electric is the safest choice in Canada when the heat pump has to be the main heat through a real winter and a trained installer is close by. Its Zuba cold-climate lines are rated by the maker to hold full output at −15°C (the FX wall unit to −23°C), and it sells only through contractors it has trained. You pay for that: it sits at the top of the price range, the maker covers parts but never labour, and the 10-year warranty depends on a registration your installer has to file within 90 days.",
+  "bottomLine": "Mitsubishi Electric is the safest choice in Canada when the heat pump has to be the main heat through a real winter and a trained installer is close by. Its Zuba cold-climate lines are rated by the maker to hold full output at −15°C (except the two largest Zuba Central pairings, nominal 48,000 BTU/h, which deliver 52,000 of 60,000 BTU/h there, about 87%). The FX wall unit holds full output to −23°C, and the maker sells only through contractors it has trained. You pay for that: it sits at the top of the price range, the maker covers parts but never labour, and the 10-year warranty depends on registering within 90 days of installation, by the original owner or by an authorized contractor for them (Quebec residents don't need to register).",
   "buyIf": [
     "The heat pump will be your main heat, not a helper, and your design temperature is −20°C or colder",
     "You have no ducts: the FX and GX wall units are the strongest part of the range",
@@ -43,13 +43,13 @@
       "type": "Ducted, replaces a furnace",
       "sizes": "12,000–48,000 BTU/h",
       "coldClimate": true,
-      "holds": "100% at −15°C (87% on the 48,000 size); pre-programmed heating lock-out as low as −30.3°C",
+      "holds": "100% at −15°C (87% on the two nominal 48,000 BTU/h pairings: 52,000 of 60,000); pre-programmed heating lock-out as low as −30.3°C",
       "ratings": "15.2–21.2 SEER2 and 6.8–7.9 HSPF2 (Region V) by size; electric backup kits of 8, 10, 15 or 17.5 kW"
     },
     {
       "name": "Zuba Multi",
       "models": "MXZ-2D20, 3D24 and 3D30…NLHZ outdoor",
-      "type": "Multi-zone, up to five indoor units",
+      "type": "Multi-zone: two indoor units on the MXZ-2D20, two or three on the 3D24 and 3D30",
       "sizes": "20,000–30,000 BTU/h",
       "coldClimate": true,
       "holds": "100% at −15°C; stops between −30°C and −10°C depending on the model",
@@ -69,8 +69,8 @@
       "models": "MSZ-GX indoor, MUZ-GX…NL outdoor (MUY-GX is cooling only)",
       "type": "Wall unit, one zone",
       "sizes": "6,000–36,000 BTU/h",
-      "coldClimate": false,
-      "holds": "No full-output claim at −15°C",
+      "coldClimate": null,
+      "holds": "No full-output claim at −15°C, though the 9,000 size (MUZ-GX09NL with MSZ-GX09NL, AHRI 216626284) is certified ENERGY STAR Cold Climate",
       "ratings": "Same indoor unit as the cold-climate GX"
     },
     {
@@ -88,7 +88,7 @@
       "type": "Paired with SUZ or MXZ outdoor units",
       "sizes": "By pairing",
       "coldClimate": null,
-      "holds": "Cold-climate only when the outdoor unit ends in NLHZ",
+      "holds": "Usually cold-climate when the outdoor unit ends in NLHZ: check the exact pairing",
       "ratings": "Concealed units from 23–24 dB(A)"
     }
   ],
@@ -216,7 +216,7 @@
   ],
   "rivalsNote": "Mitsubishi's case rests on how much heat the unit still makes in deep cold and on its installer network, more than on certified efficiency. On ENERGY STAR's list its typical cold-climate pairing is in the middle of this group for efficiency at −15°C.",
   "costs": {
-    "intro": "Mitsubishi Electric publishes no prices and sells only through contractors, so every figure here is someone else's published range for Ontario, before rebates. We have not collected quotes of our own for this brand yet. Use them to tell a fair quote from an outlier, then compare three written quotes for the same model numbers.",
+    "intro": "Mitsubishi Electric publishes no prices and sells only through contractors, so every figure here is someone else's published range, before rebates: the Mitsubishi rows are Ontario figures, and the last two rows are Canada-wide ranges for any brand. We have not collected quotes of our own for this brand yet. Use them to tell a fair quote from an outlier, then compare three written quotes for the same model numbers.",
     "rows": [
       {
         "system": "One zone, ductless (FX or GX wall unit)",
@@ -265,14 +265,14 @@
   },
   "warrantyNotes": [
     "The base warranty, with no registration, is 5 years on parts and 7 on the compressor.",
-    "The 10-year term needs a MESCA Authorized Contractor (one who has completed the Mitsubishi Electric Quality training, carries workers' compensation cover and at least $2 million in liability insurance) and registration within 90 days of installation. The installer files it; ask for the confirmation.",
+    "The 10-year term needs a MESCA Authorized Contractor (one who has completed the Mitsubishi Electric Quality training, carries workers' compensation cover and at least $2 million in liability insurance) and registration within 90 days of installation. The original owner registers it online, or a MESCA Authorized Contractor can do it on the owner's behalf; ask for the confirmation.",
     "Quebec residents get the full terms without registering.",
     "Labour is never covered, and the warranty is not transferable: it holds only while the system stays at the address where it was first installed, for the original owner.",
     "Installation by anyone other than a licensed HVAC contractor is excluded. Mitsubishi Electric Sales Canada also says it does not authorize online sales, and that grey-market units carry no manufacturer's warranty in Canada.",
     "The statement Mitsubishi Electric Sales Canada links today is dated January 25, 2023. It gives 12 years only to approved combinations of the older FS series. The registration page advertises 10 and 12-year terms and the BC dealer program advertises 12 years on Zuba cold-climate products, so ask your installer to put the term for your model in writing."
   ],
   "strengths": [
-    "Strong cold-weather claims: FX at 100% output to −23°C, Zuba Central and Zuba Multi at 100% at −15°C (maker's figures)",
+    "Strong cold-weather claims: FX at 100% output to −23°C, Zuba Central (all but the two largest pairings) and Zuba Multi at 100% at −15°C (maker's figures)",
     "One maker covers every layout: wall units, floor units, cassettes, concealed ducted, full air handlers and a coil for an existing furnace",
     "Sold only through trained (MEQ) contractors, which is where most heat pump problems are prevented",
     "The whole current residential range uses R-454B",
@@ -281,8 +281,8 @@
   "watchouts": [
     "Top of the price range, and the maker publishes no prices",
     "No labour cover from the maker; the warranty is not transferable and depends on a 90-day registration outside Quebec",
-    "The largest Zuba Central (48,000 BTU/h) is rated at 87% of its output at −15°C, not 100%",
-    "HX, JX and standard GX units carry the same badge but are not cold-climate machines",
+    "The two largest Zuba Central pairings (nominal 48,000 BTU/h, SVZ or PVA) deliver 52,000 of 60,000 BTU/h at −15°C, about 87%, not 100%",
+    "HX, JX and most standard GX units carry the same badge but are not cold-climate machines (the standard GX09 is certified cold climate)",
     "Certified efficiency at −15°C is mid-pack: on ENERGY STAR's list Fujitsu's typical cold-climate pairing rates higher",
     "Older R-410A models are still on ENERGY STAR's list for Canada: confirm the refrigerant on the quote"
   ],
@@ -360,7 +360,7 @@
       ],
       [
         "…NLHZ",
-        "In the lists we read, every cold-climate outdoor unit ends in HZ. The same unit without HZ is the standard version"
+        "HZ marks Mitsubishi's cold-climate (Hyper-Heat) outdoor units, but a cold-climate rating doesn't need it: MUZ-GX09NL, without HZ, is certified ENERGY STAR Cold Climate (AHRI 216626284). Check the pairing, not only the suffix"
       ],
       [
         "…NL / …NA",
@@ -371,7 +371,7 @@
   "quoteChecks": [
     {
       "t": "Both model numbers, in full",
-      "d": "Outdoor and indoor. Check the outdoor unit ends in NLHZ if you are paying for cold-climate, and that the series is the one you were sold."
+      "d": "Outdoor and indoor. If you are paying for cold-climate, check the exact pairing is ENERGY STAR Cold Climate (most such outdoor units end in HZ, not all), and that the series is the one you were sold."
     },
     {
       "t": "The AHRI number for that pairing",
@@ -413,7 +413,7 @@
     },
     {
       "q": "Do Mitsubishi heat pumps work at −30°C?",
-      "a": "Some do. The maker says the FX and GX cold-climate wall units keep heating to about −37°C, with the FX at full output to −23°C. Zuba Central and Zuba Multi are rated at full output at −15°C and stop heating at a pre-programmed outdoor temperature, as low as about −30°C depending on the model. Output falls as it gets colder, and no certified rating goes below −15°C, so a house with a design temperature near −30°C needs backup heat."
+      "a": "Some do. The maker says the FX and GX cold-climate wall units keep heating to about −37°C, with the FX at full output to −23°C. Zuba Central and Zuba Multi are rated at full output at −15°C (except the two largest Zuba Central pairings, nominal 48,000 BTU/h, which deliver 52,000 of 60,000 BTU/h there, about 87%) and stop heating at a pre-programmed outdoor temperature, as low as about −30°C depending on the model. Output falls as it gets colder, and no certified rating goes below −15°C, so a house with a design temperature near −30°C needs backup heat."
     },
     {
       "q": "How much does a Mitsubishi heat pump cost installed in Canada?",
@@ -421,7 +421,7 @@
     },
     {
       "q": "How long is the Mitsubishi warranty in Canada?",
-      "a": "Five years on parts and seven on the compressor as standard. It becomes 10 years on both when a MESCA Authorized Contractor installs the system and registers it within 90 days. Quebec residents don't need to register. Labour is not covered, and the warranty doesn't transfer to a new owner."
+      "a": "Five years on parts and seven on the compressor as standard. It becomes 10 years on both when a MESCA Authorized Contractor installs the system and it is registered online within 90 days of installation, by the original owner or by the contractor on the owner's behalf. Quebec residents don't need to register. Labour is not covered, and the warranty doesn't transfer to a new owner."
     },
     {
       "q": "Can I buy a Mitsubishi heat pump online or install it myself?",
@@ -492,6 +492,26 @@
     {
       "title": "Get a Better Quote: Mitsubishi vs Daikin heat pumps in Ontario (2026 installed ranges)",
       "url": "https://getabetterquote.com/guides/mitsubishi-vs-daikin-heat-pump-ontario/"
+    },
+    {
+      "title": "Mitsubishi Electric Trane: MXZ-2D20NLHZ specifications (2 indoor units), March 2025",
+      "url": "https://gotductless.com/cdn/shop/files/ME_SUBMITTAL_MXZ-2D20NLHZ.pdf"
+    },
+    {
+      "title": "Mitsubishi Electric Trane: MXZ-3D24NLHZ specifications (2 to 3 indoor units), March 2025",
+      "url": "https://gotductless.com/cdn/shop/files/ME_SUBMITTAL_MXZ-3D24NLHZ.pdf"
+    },
+    {
+      "title": "Mitsubishi Electric Trane: MXZ-3D30NLHZ specifications (2 to 3 indoor units), March 2025",
+      "url": "https://gotductless.com/cdn/shop/files/ME_SUBMITTAL_MXZ-3D30NLHZ.pdf"
+    },
+    {
+      "title": "Mitsubishi Electric Sales Canada: M and P series limited warranty, January 25, 2023 (registration by the original owner or a MESCA Authorized Contractor within 90 days; Quebec exempt)",
+      "url": "https://cdn.agilitycms.com/mesca/pdfs-hvac/2023-01-25_mp-series-warranty-en.pdf"
+    },
+    {
+      "title": "ENERGY STAR certified heat pumps (EPA dataset, as pulled October 19, 2026): MUZ-GX09NL with MSZ-GX09NL, AHRI 216626284, Cold Climate",
+      "url": "https://data.energystar.gov/d/83eb-xbyy"
     }
   ],
   "modelsNote": "How to read these tables: ENERGY STAR's rows are ranked by efficiency at −15°C, so the first mini-split rows are standard units that are efficient but hold only about half their output in the cold. The cold-climate FX units are in the cooling table further down, marked ENERGY STAR Cold Climate. The two central rows carry model numbers from the Trane and American Standard co-brand; Zuba Central's figures are in the maker's table above.",
@@ -530,7 +550,7 @@
           "why": "A standard heat pump that costs less and stops heating near −25°C. Not for a cold-climate rebate."
         }
       ],
-      "watch": "The three look the same on a quote. Check the series letters, and that the outdoor unit ends in NLHZ if you are paying for cold-climate."
+      "watch": "The three look the same on a quote. Check the series letters, and, if you are paying for cold-climate, that the exact pairing is ENERGY STAR Cold Climate: most cold-climate outdoor units end in HZ, but the GX09 without HZ (MUZ-GX09NL) is certified too."
     },
     {
       "situation": "Whole house, no ducts (baseboards or a boiler)",
@@ -544,10 +564,10 @@
         {
           "name": "Zuba Multi",
           "bestFor": "Best where there is room for only one outdoor unit",
-          "why": "One outdoor unit runs up to five indoor units and holds full output at −15°C."
+          "why": "One outdoor unit runs two or three indoor units (two on the MXZ-2D20) and holds full output at −15°C."
         }
       ],
-      "watch": "Ask for a room-by-room heat loss. A multi-zone outdoor unit sized for five heads and running one small bedroom is the usual cause of short cycling."
+      "watch": "Ask for a room-by-room heat loss. A multi-zone outdoor unit sized for three heads and running one small bedroom is the usual cause of short cycling."
     },
     {
       "situation": "House with ducts, replacing the furnace",

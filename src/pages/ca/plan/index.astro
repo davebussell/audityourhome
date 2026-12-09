@@ -52,7 +52,7 @@ const payload = {
     reviews: reviewLinks(p),
   })),
   programs: programs
-    .filter((p) => p.status !== 'closed')
+    .filter((p) => p.status !== 'closed' && p.status !== 'paused')
     .map((p) => ({ id: p.id, slug: p.slug, shortName: p.shortName, headline: p.headline, auditRequired: p.auditRequired, jurisdiction: p.jurisdiction })),
 };
 
@@ -1029,7 +1029,7 @@ const privacyLine = ACCOUNTS_ENABLED
     NB: 'New Brunswick’s <b>Total Home Energy Savings Program</b> starts with a Home Energy Evaluation ($99 + HST for both visits) and pays published amounts for insulation, air sealing, windows and heat pumps. <a href="/programs/nb-total-home-energy-savings/">NB program →</a>',
     NS: '<b>Efficiency Nova Scotia</b> runs a $199 home energy assessment (waived under its income threshold) with rebates for insulation, air sealing and heat pumps; the federal oil-to-heat-pump intake closed July 2, 2026. <a href="/programs/efficiency-nova-scotia-rebates/">Nova Scotia rebates →</a>',
     PE: 'efficiencyPEI offers <b>$99 + HST</b> home energy assessments and pays for insulation, air sealing and windows ($125 per opening). Its heat pump rebates ended April 15, 2026. <a href="/programs/efficiency-pei-rebates/">PEI rebates →</a>',
-    BC: 'BC’s <b>Home Renovation Rebate</b> pays for insulation, windows and heat pump water heaters, and heat pumps when they replace electric heat (more in the north); the income-tiered <b>CleanBC Energy Savings Program</b> pays more. <a href="/programs/cleanbc-energy-savings-program/">CleanBC rebates →</a> · <a href="/provinces/bc/">BC guide →</a>',
+    BC: 'BC’s <b>Home Renovation Rebate</b> pays for insulation, windows and heat pump water heaters, and heat pumps when they replace electric heat (more in the north); the income-tiered <b>CleanBC Energy Savings Program</b> is paused to new applications. <a href="/programs/cleanbc-energy-savings-program/">CleanBC Energy Savings status →</a> · <a href="/provinces/bc/">BC guide →</a>',
     AB: 'Alberta has no provincial home rebate. <b>Clean Energy Improvement (CEIP)</b> financing runs in some municipalities and requires an EnerGuide evaluation (Calgary closed until winter 2026/27, Edmonton waitlisting). <a href="/articles/alberta-energy-efficiency-rebates/">Alberta rebates in 2026 →</a>',
     SK: 'Saskatchewan’s Home Efficiency Retrofit Rebate ended in April 2026. The provincial <b>Home Renovation Tax Credit</b> (10.5% of eligible costs above $1,000, up to $420) still applies. <a href="/articles/saskatchewan-energy-efficiency-rebates/">Saskatchewan options in 2026 →</a>',
     NL: '<b>takeCHARGE</b> pays insulation and air sealing rebates, and the Oil to Electric program pays up to $9,000 for a central heat pump ($22,000 if income-qualified). <a href="/programs/takecharge-nl/">takeCHARGE NL →</a>',
@@ -1812,7 +1812,7 @@ const privacyLine = ACCOUNTS_ENABLED
     if (wantsHp || projects.includes('geothermal')) asks.push('the outdoor and indoor model numbers, the AHRI number and the rated output at −8 °C and −15 °C on the quote');
     if (projects.some((p) => /insulation/.test(p))) asks.push('the R-value before and after, and the area, on the invoice');
     if (!late) steps.push(`<li><b>Get quotes${contractorProgs.length ? ` from the program’s contractors` : ''}.</b>${contractorProgs.length ? ` ${esc(contractorProgs.join(' and '))} pay${contractorProgs.length === 1 ? 's' : ''} only when a contractor in their network (or holding the required licence) does the work.` : ''}${asks.length ? ` Ask for ${esc(asks.join('; '))}.` : ''}</li>`);
-    if (fed) steps.push(`<li><b>Federal heat pump rebate.</b> The federal $2,000 (up to $10,000 at or below the median income) is ${esc(fed.note.replace(/^Announced/, 'announced'))}, needs no evaluation and, per the announcement, stacks with provincial rebates. The heat pump needn’t wait for it: have an HVAC contractor supply and install a model on the federal eligible product list, keep receipts with the installer’s name and the AHRI number, and apply when the portal opens in early 2027.</li>`);
+    if (fed) steps.push(`<li><b>Federal heat pump rebate.</b> The federal $2,000 (up to $10,000 at or below the median income) is ${esc(fed.note.replace(/^Announced/, 'announced'))}, needs no evaluation, and whether it can be combined with provincial rebates is not settled yet: the announcement said it could be, but the program page says its rules are still being finalized, so don’t count on both. The heat pump needn’t wait for it: have an HVAC contractor supply and install a model on the federal eligible product list, keep receipts with the installer’s name and the AHRI number, and apply when the portal opens in early 2027.</li>`);
     if (projects.includes('solar') && envelope) steps.push(`<li><b>Solar last.</b> Do the envelope work first so the panels have less load to cover.</li>`);
 
     // the province's programs, with income-qualified ones only when asked for
@@ -2572,7 +2572,7 @@ const privacyLine = ACCOUNTS_ENABLED
       </details>`;
   }
 
-  const FED_HP_NOTE = '<strong>Coming early 2027:</strong> the federal <a href="/programs/national-heat-pump-rebate/">National Heat Pump Rebate</a> will pay $2,000, or up to $10,000 at or below the median income, toward an eligible heat pump installed by an HVAC contractor, and heat pumps installed from November 1, 2026 count once it opens. No EnerGuide evaluation is needed, and the announcement said it can be combined with provincial rebates.';
+  const FED_HP_NOTE = '<strong>Coming early 2027:</strong> the federal <a href="/programs/national-heat-pump-rebate/">National Heat Pump Rebate</a> will pay $2,000, or up to $10,000 at or below the median income, toward an eligible heat pump installed by an HVAC contractor, and heat pumps installed from November 1, 2026 count once it opens. No EnerGuide evaluation is needed. The announcement said it could be combined with provincial rebates, but the program page says its rules are still being finalized, so don’t count on collecting both yet.';
   function renderPrograms(loc: Extract<Loc, { kind: 'ca' }>, goals: string[], isON: boolean, isToronto: boolean) {
     const el = $('#rPrograms');
     const byId = (id: string) => D.programs.find((p: any) => p.id === id);

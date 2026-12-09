@@ -15,7 +15,7 @@ export function getStaticPaths() {
 const { slug } = Astro.params;
 const p = programBySlug(slug!)!;
 
-const statusLabel = p.status === 'active' ? 'Active' : p.status === 'active-limited' ? 'Active — limits apply' : p.status === 'announced' ? 'Announced — not open yet' : 'Closed';
+const statusLabel = p.status === 'active' ? 'Active' : p.status === 'active-limited' ? 'Active — limits apply' : p.status === 'announced' ? 'Announced — not open yet' : p.status === 'paused' ? 'Paused: not taking new applications' : 'Closed';
 const statusCls = p.status === 'active' ? 'chip-active' : p.status === 'active-limited' ? 'chip-limited' : p.status === 'announced' ? 'chip-info' : 'chip-closed';
 
 const province = p.provinceSlug ? provincesData.provinces.find((x) => x.slug === p.provinceSlug) : null;
