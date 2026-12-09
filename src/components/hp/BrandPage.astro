@@ -233,6 +233,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
           <div class="card">
             <span class="lbl">{label}</span>
             <span class="big">{warrantyHeadline(x)}</span>
+            {x?.excluded && <p>{tx(x.excluded)}</p>}
             {x?.ifNotRegistered && tx(x.ifNotRegistered) && <p><strong>Registration:</strong> {tx(x.ifNotRegistered)}</p>}
             {x?.labour && tx(x.labour) && <p><strong>{isCA ? 'Labour' : 'Labor'}:</strong> {tx(x.labour)}</p>}
             {x?.url && <p class="meta"><a href={x.url} rel="noopener" target="_blank">Warranty terms ({hostOf(x.url)})&nbsp;↗</a></p>}
@@ -242,6 +243,7 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
           <div class="card">
             <span class="lbl">For comparison: {isCA ? 'in the US' : 'in Canada'}</span>
             <span class="big">{warrantyHeadline(otherW)}</span>
+            {otherW.excluded && <p class="muted">{otherW.excluded}</p>}
             {otherW.ifNotRegistered && <p class="muted">{otherW.ifNotRegistered}</p>}
           </div>
         )}
