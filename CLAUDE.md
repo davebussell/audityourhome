@@ -659,11 +659,9 @@ Two portfolio-hq work orders (rebates; heat pump facts), every item read at its 
 - **BC CleanBC Energy Savings Program: paused** (betterhomesbc.ca/income-qualified: not accepting new applications; province-funded
   rebates paused; BC Hydro and FortisBC rebates continue). New program status `paused` (chips on program, city, area, service and
   province pages; left out of the planner and the issue pages); the $13,000 maximum is gone from every new-project figure; place
-  pages regenerated. The same page says all province-funded rebates are paused, which may include the northern BC $6,000 CleanBC
-  heat pump rebate still listed as open: not checked yet (its requirements page needed a permission that was not answered).
+  pages regenerated. The northern BC heat pump rebates were checked later the same day (see "Follow-ups" below): paused.
 - **NL Oil to Electric:** 180 days from pre-approval to install, remove the tank and send the documents (takechargenl.ca), not 365.
-- **Ontario assessment stream:** a review said follow-up by December 31, 2027 and booking by November 30, 2027. Not confirmed (the
-  official terms PDF could not be opened; the program's pages show no dates), so March 31, 2027 stands.
+- **Ontario assessment stream:** confirmed later the same day from the official PDFs (see "Follow-ups" below).
 - **Federal list wording** (canada.ca "How products are listed under the National Heat Pump Rebate", modified 2026-11-13): counts
   are list records (each carries a model status), not pairings; 331 entries are 330 names (GENERALLUX STAR appears twice); a model
   removed after purchase or installation stays eligible; multi-split indoor units need not be listed one by one; a coil-only
@@ -684,6 +682,25 @@ Two portfolio-hq work orders (rebates; heat pump facts), every item read at its 
   the US Bosch and Carrier guides (one h1, no sideways scroll, no script errors, one GA tag); `/ca/plan/` 301s. Before the push:
   build and gate clean, `test:calc` 18 of 18, US planner 27 of 27, `check_html_attrs` OK on the three sites, drift 0 on .ca and .com,
   78 local page checks passed. Committed as David Bussell (portfolio rule; this file names no author).
+- **Follow-ups (same evening, `82ca432`):**
+  - *Northern BC heat pump rebates* (north of 100 Mile House, leaving oil, propane or gas): Better Homes BC's rebate page names the
+    Province as the funder; BC Hydro's heating page says that since December 1, 2026 the program isn't accepting applications for
+    Province-funded rebates (BC Hydro- and FortisBC-funded rebates continue); BC Hydro's rebate table, updated November 2026, no longer
+    lists the northern offers. Marked paused in programs.json (Home Energy Improvement Bonus notes and FAQ), provinces.json,
+    articles.json, the northern BC article, heatpumps/rebates-ca.json and calc/rebates.json; feed item added.
+  - *Ontario Home Renovation Savings, assessment path:* the Terms and Conditions and the Additional Program Eligibility Requirements
+    (both "Version date Oct 2026"; downloaded with curl, they open from the cloud) say the follow-up is due within 180 days of the first
+    assessment or by December 31, 2027, whichever comes first, and must be booked in the program's tracking system by November 30, 2027.
+    Replaced March 31, 2027 wherever it meant this program (the Rénoclimat old-rules, NB advance, NWT program year, federal OHPA and NB
+    in-store dates of March 31, 2027 are other programs and stay); place pages regenerated; feed item added, the October 27 item kept as
+    history. No official date was found for the standalone attic rebate.
+  - *FurnacePrices.ca heat pump prices:* the live page reads "Updated October 9, 2026" and still gives the ranges the site cites
+    ($12,000 to $18,000+ cold-climate ducted, $5,000 to $8,000 single zone, $8,000 to $16,000+ multi-zone, $25,000 to $40,000+
+    ground-source); the "$12,000 to $20,000+" a review reported came from a stale copy. Only the source date changed (picks data,
+    overrides, model.json notes, sources.json).
+  - Live: audityourhome.ca `6b19c1faefa77275772e28a3`, audityourhome.com `6b19c1faefa77275772e28a8`, audityourbuilding.com
+    `6b19c1fa0ed75d67f6c92d8b`. Checked locally and live at 375 and 1280 on 16 pages (one h1, no sideways scroll, no script errors,
+    the new wording); build and gate clean, `test:calc` 18 of 18, US planner 27 of 27, `check_html_attrs` OK on the three sites.
 
 ## State (2026-12-04)
 - **LogisVert wording live (evening of 2026-12-04, `33ec2d5`, pull request #3):** audityourhome.ca `6b1381bc9e7f8935c846b098`,
