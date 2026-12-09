@@ -85,7 +85,7 @@ export const PROVINCE_BOOKING: ProvinceBooking[] = [
     slug: 'ontario',
     name: 'Ontario',
     route: 'Book with a licensed service organization (seven qualify for the $600 rebate)',
-    how: 'You book the EnerGuide evaluation with an NRCan-licensed service organization. For the Home Renovation Savings Program’s $600 assessment rebate, both visits must come from one of its seven approved organizations, and you need to install at least two recommended upgrades. The follow-up must be done within 180 days of the first visit and by March 31, 2027 (Enbridge Gas extended the program from November 30, 2026).',
+    how: 'You book the EnerGuide evaluation with an NRCan-licensed service organization. For the Home Renovation Savings Program’s $600 assessment rebate, both visits must come from one of its seven approved organizations, and you need to install at least two recommended upgrades. The follow-up must be done within 180 days of the first visit and by December 31, 2027 (the program’s October 2026 terms; it must also be booked in the program’s system by November 30, 2027).',
     cost: 'About $500–$700 first visit, $200–$450 follow-up',
     help: '$600 Home Renovation Savings rebate (approved organizations only) · city help in Ottawa, Kitchener and Peterborough',
     checked: 'October 8, 2026',
