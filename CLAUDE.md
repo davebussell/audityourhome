@@ -627,7 +627,17 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   `src/data/heatpumps/guides/us.<slug>.json` with `market: "us"`, and must carry its own `howWeRank` and `quoteChecks` (the defaults
   are Canadian). First: Mitsubishi Electric, from the US warranty statement on file and METUS pages. Batch 1 the same day:
   Fujitsu, Daikin, Carrier, Gree, LG, written from the US facts in `brands.json` (October 19 research) with no new reading, and checked
-  against their computed US ranks. 37 to go.
+  against their computed US ranks. **All 43 US brand pages carry a guide since 2026-12-09** (batches 2 to 4, Dave: "yes - sounds good" to
+  writing from the facts on file and reading fresh only where US terms were missing). US warranty terms were read that day and added to
+  `brands.json` for Hitachi (official page via search: 5/7, 10/10 free if registered in 60 days), Panasonic (an undated PAPANA
+  statement on a seller's file host: 5/7), AUX (Best Houseware's AUX USA warranty: 1-year parts, 5 compressor), TCL (a spec-sheet line:
+  5/7, 10 with registration in 60 days), Cooper & Hunter (the C&H distributor statement on a Home Depot listing: 5/7) and DuraSTAR
+  (units made from November 2024: 7 years on parts, 10 registered in 90 days). Innova's US terms still could not be read. `npm run
+  picks` was not re-run, so these brands stay out of the zone picks until the next run: read that diff first. A guide may set `short`
+  (and `plural`) to name a family briefly in its sections and on the brand page ("ICP", "Innovair and Stelpro", "Frigidaire, Maytag and
+  Gibson", "Innova"), so names not sold in that market (KeepRite, Dettson, Ouellet) stay off the US page. Fixed the same day: the cost
+  table's caption said "in Ontario" on US pages, and "What a Amana system" now reads "an" before a vowel or LG. Innova ranks last on
+  most measures because it has no outdoor unit; its guide uses its own `howWeRank` and says so.
 - **US eligibility lists:** there is no national list (Section 25C ended for installs after December 31, 2025). The plan is the
   Claude Doc "US heat pump eligibility lists and brand guides: plan for audityourhome.com"
   (claude.ai/artifact/Qps4ATe3y8YZY3SPZAY7Bf): ENERGY STAR for the federally funded state rebates, NEEP's cold-climate list in NY, VT

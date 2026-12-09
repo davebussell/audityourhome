@@ -43,7 +43,8 @@ const a2l = (r['R-454B'] ?? 0) + (r['R-32'] ?? 0);
 // US pages leave out product lines sold only in Canada.
 const lines = isCA ? b.lines : b.lines.filter((l) => !/\bCanada[- ]only\b|\(Canada\b/i.test(`${l.name} ${l.claim ?? ''}`));
 const coldLines = lines.filter((l) => l.coldClimate);
-const name = b.name;
+// a guide may name a family of brands briefly ("ICP"), leaving out names not sold in that market
+const name = g?.short ?? b.name;
 
 // compare-with: family first, then same tier
 const pool = brandSlugs(market).filter((s) => s !== slug);

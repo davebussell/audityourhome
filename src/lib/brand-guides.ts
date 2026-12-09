@@ -17,6 +17,10 @@ export interface BrandGuide {
   title: string;
   /** page heading, when the brand record's name reads badly in one (families of brands) */
   h1?: string;
+  /** how the guide's own sections name the brand, when the record's name lists brands not sold in that market */
+  short?: string;
+  /** verbs for `short`: a family of brands takes plural verbs */
+  plural?: boolean;
   description: string;
   bottomLine: string;
   buyIf: string[];

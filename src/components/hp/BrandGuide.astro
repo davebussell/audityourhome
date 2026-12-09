@@ -14,13 +14,16 @@ interface Props {
   name: string;
   part: 'top' | 'lineup' | 'cold' | 'compare' | 'buy';
 }
-const { g, market, slug, name, part } = Astro.props;
+const { g, market, slug, part } = Astro.props;
+const name = g.short ?? Astro.props.name;
 const t5 = at5(market);
 const isCA = market === 'ca';
 const where = isCA ? 'Canada' : 'the US';
 const T = isCA ? 'âˆ’15Â°C' : '5Â°F';
 // a family of brands ("Coleman and Luxaire") takes plural verbs
-const pl = /,| and /.test(name);
+const pl = g.plural ?? /,| and /.test(name);
+// "an ACiQ system", "an LG system", "a Daikin system"
+const an = /^([AEIOU]|LG\b)/i.test(name) ? 'an' : 'a';
 const pct = (a: number, b: number) => Math.round((a / b) * 100);
 
 // rivals: this brand first, then the guide's list, on the same certified numbers
@@ -211,11 +214,11 @@ const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}â
     </section>
 
     <section id="cost" class="sec">
-      <h2>What a {name} system costs installed</h2>
+      <h2>{`What ${an} ${name} system costs installed`}</h2>
       <p class="sec-intro">{costIntro}</p>
       <div class="tablewrap card">
         <table class="stack dt">
-          <caption class="sr-only">Published installed price ranges for {name} systems in Ontario</caption>
+          <caption class="sr-only">{`Published installed price ranges for ${name} systems in ${isCA ? 'Ontario' : 'the US'}`}</caption>
           <thead><tr><th scope="col">System</th><th scope="col" class="num">Published range, installed</th><th scope="col">Whose figure</th></tr></thead>
           <tbody>
             {(g.costs?.rows ?? []).map((r) => (
@@ -252,7 +255,7 @@ const rangeOf = (c: any) => (c.low != null && c.high != null ? `${money(c.low)}â
   <>
     {g.decoder && (
     <section id="decoder" class="sec">
-      <h2>How to read a {name} model number</h2>
+      <h2>{`How to read ${an} ${name} model number`}</h2>
       <p class="sec-intro">{g.decoder!.intro}</p>
       <div class="card bg-code" data-no-gloss>
         <span class="lbl">Example</span>
