@@ -648,6 +648,43 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   and WA, own lists in MA and ME (spreadsheets Dave is to download), a search tool in CA. Its sources were read as search results
   only: re-read each page before a figure goes on the site.
 
+## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
+Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
+- **Energy cost calculators: no rebate is subtracted by default** (`rebateId: 'none'` in `energyDefaults`). 49 of 70 city pages
+  used to count the smallest eligible rebate in the payback (Montreal's $3,600 LogisVert, sized on nominal tons, while LogisVert
+  pays on the certified unit's heating output at −8°C). The switch panel now shows "Possible rebate, not counted" with the payback
+  if it is paid; "Count the smallest possible rebate" is the visitor's choice. No decision to deduct by default was on record.
+- **Federal heat pump rebate:** no page promises it can be combined with provincial rebates. The canada.ca program page (modified
+  November 20, 2026) says nothing on combining and that its parameters are still being finalized. EN and FR.
+- **BC CleanBC Energy Savings Program: paused** (betterhomesbc.ca/income-qualified: not accepting new applications; province-funded
+  rebates paused; BC Hydro and FortisBC rebates continue). New program status `paused` (chips on program, city, area, service and
+  province pages; left out of the planner and the issue pages); the $13,000 maximum is gone from every new-project figure; place
+  pages regenerated. The same page says all province-funded rebates are paused, which may include the northern BC $6,000 CleanBC
+  heat pump rebate still listed as open: not checked yet (its requirements page needed a permission that was not answered).
+- **NL Oil to Electric:** 180 days from pre-approval to install, remove the tank and send the documents (takechargenl.ca), not 365.
+- **Ontario assessment stream:** a review said follow-up by December 31, 2027 and booking by November 30, 2027. Not confirmed (the
+  official terms PDF could not be opened; the program's pages show no dates), so March 31, 2027 stands.
+- **Federal list wording** (canada.ca "How products are listed under the National Heat Pump Rebate", modified 2026-11-13): counts
+  are list records (each carries a model status), not pairings; 331 entries are 330 names (GENERALLUX STAR appears twice); a model
+  removed after purchase or installation stays eligible; multi-split indoor units need not be listed one by one; a coil-only
+  system's furnace is not in the listed combination; the list also needs SEER2 ≥ 15.2 and HSPF2 (Region V) ≥ 6.6. The claim that
+  LG's 252 records are 147 active and 105 archived could not be read (the list page loads empty here).
+- **Brand guides corrected** (CA, and US where the same claim appeared): Daikin FIT (1-ton keeps 11,000 of 12,000 BTU/h at −15°C,
+  AHRI 218189010); Fujitsu (top ducted entries are Rheem-built single-package units); LG (best ducted pairings 83% to 100%;
+  listing and cold output are separate checks); Carrier (Performance 19 VS, AHRI 217914935, is Cold Climate; four in ten pairings
+  are not cold-climate, not "most"); Bosch (Edge Max 100% at 5°F; most Climate 5000 pairings Cold Climate, Max Performance to
+  −30°C); Mitsubishi (MXZ-2D20 two heads, 3D24 and 3D30 two or three; HZ not required, MUZ-GX09NL is Cold Climate; the two
+  nominal 48,000 Zuba Central pairings give 52,000 of 60,000; registration by the original owner or a MESCA Authorized Contractor
+  within 90 days, Quebec exempt; the any-brand price rows are Canada-wide). `ModelTable` now computes "of rated" from the two
+  capacities (the stored ratio double-rounded: Carrier showed 50%, 110%, 53% for 49%, 109%, 52%) and labels heat and cooling
+  apart (FX09 and GX09 are 9,000 BTU/h cooling). Every guide carries "Size before brand" (room-by-room heat loss) above its ranks.
+- **Live:** audityourhome.ca `6b19bd7e0ed75d67f6c5f08e`, audityourhome.com `6b19bd7e075c5d633c7faf17`, audityourbuilding.com
+  `6b19bd7e85dee5fe9c195ed2`. Checked live at 375 and 1280: the Montreal calculator, the Mitsubishi, Carrier and Bosch guides, the
+  rebate-eligible brands page, the ESP and federal program pages, the rebates article, the French federal page, the home page and
+  the US Bosch and Carrier guides (one h1, no sideways scroll, no script errors, one GA tag); `/ca/plan/` 301s. Before the push:
+  build and gate clean, `test:calc` 18 of 18, US planner 27 of 27, `check_html_attrs` OK on the three sites, drift 0 on .ca and .com,
+  78 local page checks passed. Committed as David Bussell (portfolio rule; this file names no author).
+
 ## State (2026-12-04)
 - **LogisVert wording live (evening of 2026-12-04, `33ec2d5`, pull request #3):** audityourhome.ca `6b1381bc9e7f8935c846b098`,
   audityourhome.com `6b1381bcbd2260da256c3f09`, audityourbuilding.com `6b1381bc67841fa16b7b3f49`. Checked live: the heat pump buying
