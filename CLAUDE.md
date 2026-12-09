@@ -638,6 +638,10 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   Gibson", "Innova"), so names not sold in that market (KeepRite, Dettson, Ouellet) stay off the US page. Fixed the same day: the cost
   table's caption said "in Ontario" on US pages, and "What a Amana system" now reads "an" before a vowel or LG. Innova ranks last on
   most measures because it has no outdoor unit; its guide uses its own `howWeRank` and says so.
+- **Live (2026-12-09, `011aea3`, all 43 US guides; `56349ce` before it was batch 2):** audityourhome.ca `6b19a64f0ec0d052dfc8674a`,
+  audityourhome.com `6b19a64f0ea4febf39fb5c68`, audityourbuilding.com `6b19a64f011bdc7c8c1c533f`. Checked: all 43 US guide pages on the
+  built site at 375 px (no overflow) and live (verdict present, one GA tag, no "in Ontario"), the Canadian Innova and Amana pages,
+  `/ca/plan/` redirecting. Gate clean, `test:calc` 18 of 18, US planner 27 of 27.
 - **US eligibility lists:** there is no national list (Section 25C ended for installs after December 31, 2025). The plan is the
   Claude Doc "US heat pump eligibility lists and brand guides: plan for audityourhome.com"
   (claude.ai/artifact/Qps4ATe3y8YZY3SPZAY7Bf): ENERGY STAR for the federally funded state rebates, NEEP's cold-climate list in NY, VT
