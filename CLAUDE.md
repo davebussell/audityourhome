@@ -686,6 +686,9 @@ at the maker's or a Canadian distributor's own document; `brands.json` `ca` entr
 - **Did not hold up:** ChatGPT's claim that Innova's AIO certificate covers the US. Section 1 says AIO units bought and installed
   within Canada, so the US entry stays unread. The five "Canadian terms missing on .com" rows are by design.
 - **No picks run** (AUX US now has terms on file and can compete from the next `npm run picks`).
+- **Checked:** build and publishing gate clean, `test:calc` 18 of 18, US planner 27 of 27. **Pushed as `dd3da9e`, not deployed:**
+  the deploy step was blocked in this session pending Dave's OK, so the live sites still run .ca `6b205f9bfbc43249d5742742`,
+  .com `6b205f9ba735b7b01f329b0d`, building `6b205f9ba735b7b01f329b08`. Deploy all three from `dd3da9e` (building first) once he says yes.
 
 ## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
 Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
