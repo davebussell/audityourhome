@@ -37,11 +37,11 @@ type StateRec = {
 type Util = { id: string; n: string; al: string[]; st: string[]; runs: number; gas: boolean };
 type Audit = {
   n: string; by: string | null; cost: string | null; s: string | null; chip: Chip; open: boolean; url: string | null; ul: string | null;
-  how: string | null; st: string[]; ut: string[]; f: { ol: boolean; vi: boolean; ip: boolean; iq: boolean; fr: boolean };
+  how: string | null; st: string[]; ut: string[]; gu: string[]; f: { ol: boolean; vi: boolean; ip: boolean; iq: boolean; fr: boolean };
   tests: string[]; sc: number;
 };
 type Rebate = {
-  n: string; amt: string | null; url: string | null; cat: string; keys: string[]; st: string[]; ut: string[]; chip: Chip; open: boolean; iq: boolean;
+  n: string; amt: string | null; url: string | null; cat: string; keys: string[]; st: string[]; ut: string[]; gu: string[]; chip: Chip; open: boolean; iq: boolean;
   /** limited to one heating fuel */
   fu: 'oil' | 'elec' | 'gas' | 'fossil' | null;
   /** what it needs before the work: 'audit' (an assessment first), 'contractor' (the program's own), 'reserve' (pre-approval) */
@@ -57,6 +57,8 @@ type MetroRec = {
   c: { h: number; k: number; z: string | null; r: number | null; co: string | null; stn: string | null; my: number | null; place: string | null; acs: string | null };
   meaning: string; needs: Needs | null;
   u: { list: Util[]; ask: Record<string, boolean> };
+  /** gas-only utilities; `ask` where two or more on one side run their own programs, `zip` a starting answer by ZIP3 */
+  g: { list: { id: string; n: string; st: string[]; runs: number }[]; ask: Record<string, boolean>; zip: Record<string, string> };
   a: Audit[]; rb: Rebate[]; iqp: { n: string; url: string | null; st: string[] }[];
 };
 type Guide = { u: string; b: { l: string; r: string; m: string; d: string }[] };
@@ -85,6 +87,9 @@ export function startPlanner() {
   const zipFb = document.getElementById('zipFeedback')!;
   const utilField = document.getElementById('utilField')!;
   const utilOpts = document.getElementById('utilOpts')!;
+  const gutilField = document.getElementById('gutilField')!;
+  const gutilOpts = document.getElementById('gutilOpts')!;
+  const gutilZip = document.getElementById('gutilZip')!;
   // step 2's "where we placed you" line and utility slot, used when the home page quick start skips step 1
   const zipMatch = document.getElementById('zipMatch');
   const utilSlot2 = document.getElementById('utilSlot2');
@@ -223,10 +228,38 @@ export function startPlanner() {
     utilField.hidden = false;
   }
 
+  /** "Who sends your gas bill?" where two or more gas-only utilities on this side of the metro run their own programs (Chicago). */
+  let gutilFor = '';
+  function syncGasUtil(loc: Loc | undefined) {
+    const metro = loc?.metro ? D.metros[loc.metro] : null;
+    if (!metro || !loc || !metro.g?.ask[loc.state]) {
+      gutilField.hidden = true;
+      gutilFor = '';
+      return;
+    }
+    const key = `${loc.metro}|${loc.state}|${loc.zip3}`;
+    if (gutilFor === key) { gutilField.hidden = false; return; }
+    const cur = fieldVal('gutil');
+    const list = metro.g.list.filter((g) => g.st.includes(loc.state));
+    gutilOpts.innerHTML = list.map((g) =>
+      `<label class="radio-pill"><input type="radio" name="gutil" value="${esc(g.id)}" /><span>${esc(g.n)}</span></label>`).join('')
+      + '<label class="radio-pill"><input type="radio" name="gutil" value="other" /><span>Another company or no gas</span></label>'
+      + '<label class="radio-pill"><input type="radio" name="gutil" value="unsure" /><span>Not sure</span></label>';
+    // a ZIP3 prefix one gas utility serves whole (606: the city of Chicago, Peoples Gas) starts the answer
+    const guess = metro.g.zip[loc.zip3] ?? '';
+    const start = gutilOpts.querySelector<HTMLInputElement>(`input[value="${CSS.escape(cur || guess)}"]`);
+    if (start) start.checked = true;
+    const guessed = list.find((g) => g.id === guess);
+    gutilZip.textContent = !cur && guessed ? `We started at ${guessed.n} because ZIP codes beginning ${loc.zip3} are in its area; change it if your gas bill says otherwise.` : '';
+    gutilFor = key;
+    gutilField.hidden = false;
+  }
+
   function zipFeedback(showErrors: boolean) {
     const r = locate(zipEl.value, climPick.value);
     syncClimPicker(r.loc);
     syncUtil(r.loc);
+    syncGasUtil(r.loc);
     zipFb.className = 'zip-feedback';
     if (r.error === 'empty') { zipFb.innerHTML = showErrors ? '<p class="field-error">Enter the home’s 5-digit ZIP code.</p>' : ''; return r; }
     if (r.error === 'canada') {
@@ -323,7 +356,7 @@ export function startPlanner() {
     if (id === 1) zipFeedback(false);
     if (id === 2 || id === 'p') {
       // the quick start skipped step 1: the "where we placed you" line and the utility question follow the visitor to this step
-      if (quickStart) { const slot = form.querySelector(`fieldset[data-step="${id}"] .quick-slot`); if (slot && zipMatch) slot.append(zipMatch, utilField); }
+      if (quickStart) { const slot = form.querySelector(`fieldset[data-step="${id}"] .quick-slot`); if (slot && zipMatch) slot.append(zipMatch, utilField, gutilField); }
       eraHint(); syncMatch();
     }
     if (id === 4) syncSymptoms();
@@ -507,13 +540,14 @@ export function startPlanner() {
   }
 
   interface Answers {
-    zip: string; util: string; age: Vintage; htype: string; size: string; found: string; water: string; win: string; prev: string;
+    zip: string; util: string; gutil: string; age: Vintage; htype: string; size: string; found: string; water: string; win: string; prev: string;
     heat: string; hage: string; sec: string[]; wh: string; ac: string; syms: string[]; goals: string[]; clim: string;
   }
   function readAnswers(): Answers {
     return {
       zip: fieldVal('zip'),
       util: utilField.hidden ? '' : fieldVal('util'),
+      gutil: gutilField.hidden ? '' : fieldVal('gutil'),
       age: (fieldVal('age') || '1966-1980') as Vintage,
       htype: fieldVal('htype') || 'detached',
       size: fieldVal('size') || 'medium',
@@ -762,13 +796,22 @@ export function startPlanner() {
    * program tied only to utilities that also sell gas here stays in: their gas customers qualify
    * whatever company sends the electric bill.
    */
-  function applies(x: { st: string[]; ut: string[] }, c: Ctx): boolean {
+  function applies(x: { st: string[]; ut: string[]; gu?: string[] }, c: Ctx): boolean {
     if (x.st.length && !x.st.includes(c.loc.state)) return false;
+    if (gasOut(x, c)) return false;
     if (!x.ut.length || !c.util || c.util === 'unsure') return true;
     if (x.ut.includes(c.util)) return true;
     // another company sends the electric bill ("Another utility" included): the program still reaches this home only
     // through its gas side, so every utility it's tied to must sell gas here and the home must burn gas
     return gasCustomer(c) && x.ut.every((id) => utilRec(id, c)?.gas);
+  }
+  /** A gas company's own program (no electric utility runs it with them) for another gas company's customers. */
+  const gasAsk = (c: Ctx) => !!c.metro?.g?.ask[c.loc.state];
+  const gasName = (id: string, c: Ctx) => c.metro?.g?.list.find((g) => g.id === id)?.n ?? id;
+  function gasOut(x: { ut: string[]; gu?: string[] }, c: Ctx): boolean {
+    if (!gasAsk(c) || !x.gu?.length || x.ut.length) return false;
+    if (!c.a.gutil || c.a.gutil === 'unsure') return false;
+    return !x.gu.includes(c.a.gutil);
   }
   /** The home buys gas (heats or makes hot water with it), so a gas utility's programs can reach it. */
   const gasCustomer = (c: Ctx) => ['gas', 'gasboiler'].includes(c.a.heat) || String(c.a.wh ?? '').startsWith('gas');
@@ -777,13 +820,17 @@ export function startPlanner() {
     : [...new Set(([...c.metro.rb, ...c.metro.a] as { ut: string[]; st: string[]; open: boolean }[]).filter((x) => x.open && x.ut.length && !x.ut.includes(c.util) && applies(x, c)).flatMap((x) => x.ut.map((id) => utilName(id, c))))];
   /** Open rebates tied to a utility that isn't the homeowner's: named once so a mis-tap on step 1 is easy to spot. */
   function leftOutForUtility(c: Ctx): string[] {
-    if (!c.metro || !c.util || c.util === 'unsure') return [];
+    if (!c.metro || ((!c.util || c.util === 'unsure') && !(gasAsk(c) && c.a.gutil && c.a.gutil !== 'unsure'))) return [];
     const names = c.metro.rb.filter((r) => r.open && !r.iq && r.cat !== 'financing' && r.ut.length && !applies(r, c))
       .map((r) => r.ut.map((id) => utilName(id, c)).join(' / '));
-    return [...new Set(names)];
+    const gas = c.metro.rb.filter((r) => r.open && !r.iq && r.cat !== 'financing' && gasOut(r, c))
+      .map((r) => r.gu.map((id) => gasName(id, c)).join(' / '));
+    return [...new Set([...names, ...gas])];
   }
   /** "For SRP customers" on a program tied to some of the utilities here, unless it's the homeowner's own. */
-  function forWhom(x: { ut: string[] }, c: Ctx): string {
+  function forWhom(x: { ut: string[]; gu?: string[] }, c: Ctx): string {
+    // a gas company's own program while the homeowner hasn't said who sends the gas bill
+    if (gasAsk(c) && !x.ut.length && x.gu?.length && (!c.a.gutil || c.a.gutil === 'unsure')) return `For ${x.gu.map((id) => gasName(id, c)).join(' or ')} customers`;
     if (!x.ut.length || !c.metro || (c.util && x.ut.includes(c.util))) return '';
     const side = c.metro.u.list.filter((u) => u.st.includes(c.loc.state) && u.runs > 0);
     if (side.length < 2 || x.ut.length >= side.length) return '';
@@ -2025,7 +2072,7 @@ export function startPlanner() {
 
   /* ------------------------------------------------------------------ share, edit, restart, prefill */
 
-  const KEYS = ['zip', 'util', 'age', 'htype', 'size', 'found', 'water', 'win', 'prev', 'heat', 'hage', 'wh', 'ac'] as const;
+  const KEYS = ['zip', 'util', 'gutil', 'age', 'htype', 'size', 'found', 'water', 'win', 'prev', 'heat', 'hage', 'wh', 'ac'] as const;
   let planHash = '';
   function writeHash(c: Ctx, extra: Record<string, string> = {}) {
     const a = c.a;
@@ -2107,7 +2154,7 @@ export function startPlanner() {
     };
     const zip = q.get('zip') ?? (parseZip(q.get('postal') ?? '') ? q.get('postal') : null);
     if (zip) zipEl.value = zip;
-    for (const k of KEYS) if (k !== 'zip' && k !== 'util') set(k, q.get(k));
+    for (const k of KEYS) if (k !== 'zip' && k !== 'util' && k !== 'gutil') set(k, q.get(k));
     (q.get('sec') ?? '').split(',').filter(Boolean).forEach((v) => set('sec', v));
     (q.get('sym') ?? '').split(',').filter(Boolean).forEach((v) => set('sym', LEGACY_SYMPTOM[v] ?? v));
     if (q.has('goal')) {
@@ -2121,6 +2168,7 @@ export function startPlanner() {
     if (clim && D.metros[clim]) climPick.value = clim;
     if (zipEl.value) zipFeedback(false);
     set('util', q.get('util'));
+    if (q.get('gutil')) { set('gutil', q.get('gutil')); gutilZip.textContent = ''; }
     const heat = fieldVal('heat');
     const bill = q.get('bill') ?? (heat.startsWith('gas') ? q.get('gas') : ['oil', 'propane'].includes(heat) ? q.get('other') : null);
     if (bill && Number(bill) > 0) {
@@ -2152,7 +2200,7 @@ export function startPlanner() {
     // programs (APS or SRP, Seattle City Light or PSE), asks who sends the electric bill.
     if (ok) {
       quickStart = true;
-      if (utilSlot2) utilSlot2.appendChild(utilField);
+      if (utilSlot2) utilSlot2.append(utilField, gutilField);
       maxIdx = 1;
       show(flow()[1]);
       // on a phone the hero fills the screen: bring the step into view

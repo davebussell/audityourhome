@@ -148,6 +148,11 @@ const leadSub = NETLIFY_FORMS
             <div class="radio-row wrap" role="radiogroup" aria-labelledby="utilLbl" id="utilOpts"></div>
             <p class="small hint">Utilities here run different programs and rebates, so we’ll show only the ones you can use. It’s the company named at the top of your electric bill.</p>
           </div>
+          <div class="field util-field" id="gutilField" hidden>
+            <span class="lbl" id="gutilLbl">Who sends your gas bill? <span class="hint-inline">(optional)</span></span>
+            <div class="radio-row wrap" role="radiogroup" aria-labelledby="gutilLbl" id="gutilOpts"></div>
+            <p class="small hint">Each gas company here pays its own rebates, so we’ll show only the ones you can use. <span id="gutilZip"></span></p>
+          </div>
           <div class="field clim-field" id="climField" hidden>
             <label for="climPick" id="climLabel">Climate stand-in for dollar estimates (optional)</label>
             <select id="climPick" name="clim"></select>

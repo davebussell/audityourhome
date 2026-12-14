@@ -417,6 +417,43 @@ function utilitiesFor(m: Metro, progText: string[]): { list: UtilityRec[]; ask: 
   return { list, ask };
 }
 
+/** A gas-only utility (one that sells no electricity here): its own programs reach only its gas customers. */
+interface GasUtilityRec { id: string; n: string; al: string[]; st: string[]; runs: number }
+
+/**
+ * "Who sends your gas bill?" where two or more gas-only utilities on one side of a metro run their own
+ * programs (Chicago: Peoples Gas in the city, North Shore Gas on the north shore, Nicor Gas in most
+ * suburbs), so a Nicor rebate isn't shown to a Peoples Gas customer. `zip` starts the answer from a ZIP3
+ * prefix that a gas utility serves whole (the metro's `utilities.gasByZip3`).
+ */
+function gasUtilitiesFor(m: Metro, progText: string[], elec: UtilityRec[]): { list: GasUtilityRec[]; ask: Record<string, boolean>; zip: Record<string, string> } {
+  const states: string[] = m.data.states ?? [];
+  const placeWords = `${m.data.name ?? ''} ${m.data.metroName ?? ''} ${m.data.principalCity ?? ''}`.split(/[^A-Za-z]+/).filter(Boolean);
+  const list = ((m.data.utilities?.gas ?? []) as any[])
+    .filter((g) => !/^(Other |Propane)/.test(String(g.name)))
+    .map((g) => {
+      const al = utilAliases(String(g.name), placeWords);
+      return {
+        id: `gas-${slugId(al[0])}`,
+        n: String(g.name).split(' (')[0].trim(),
+        al,
+        st: states.filter((s) => appliesTo(`${g.name} ${g.serves ?? ''}`, s, m)),
+        runs: progText.filter((t) => al.some((a) => mentions(a, t))).length,
+      };
+    })
+    // a utility that also sends electric bills here is handled by the electric question
+    .filter((g) => !elec.some((u) => u.al.some((a) => g.al.some((b) => mentions(a, b) || mentions(b, a)))));
+  const ask: Record<string, boolean> = {};
+  for (const s of states) ask[s] = list.filter((g) => g.st.includes(s) && g.runs > 0).length >= 2;
+  const zip: Record<string, string> = {};
+  for (const [z3, name] of Object.entries((m.data.utilities?.gasByZip3 ?? {}) as Record<string, string>)) {
+    const g = list.find((x) => x.al.some((a) => mentions(a, name)));
+    if (!g) throw new Error(`${m.slug}: gasByZip3 ${z3} names ${name}, which is not one of its gas utilities`);
+    zip[z3] = g.id;
+  }
+  return { list, ask, zip };
+}
+
 /** Rebates limited to one heating fuel (an oil-to-heat-pump program, a heat pump paired with a gas furnace). */
 function rebateFuel(name: string): 'oil' | 'elec' | 'gas' | 'fossil' | null {
   if (/oil[- ]to\b|\(oil\b|oil heat|heating oil|oil furnace/i.test(name)) return 'oil';
@@ -450,7 +487,7 @@ const displayName = (name: string) =>
 const IQ_NAME = /weatheriz|income-qualified|income-eligible|income qualified|low-income|limited income|\bEEA\b|EmPower\+|Casa Verde|HomeWise|\bHERO\b|CommunitySavers|Agencies in Action|Equitable Building|Empower My Home|EASE Home/i;
 const IQ_WHO = /(household )?income (must|up to|at or below|under|below|limits?|guidelines|eligib|qualif)|at or (below|under) \d+%|\d+% of (area|the federal|state|federal)|\b(AMI|SMI|MFI)\b|\d+% FPL|poverty|LIHEAP|bill assistance|low-income|income-(eligible|qualified)/i;
 
-function auditRecord(x: any, m: Metro, utils: UtilityRec[]) {
+function auditRecord(x: any, m: Metro, utils: UtilityRec[], gas: GasUtilityRec[]) {
   const chip = statusChip(x.status);
   const name = String(x.name);
   const text = `${name} ${x.whatYouGet ?? ''}`;
@@ -477,6 +514,7 @@ function auditRecord(x: any, m: Metro, utils: UtilityRec[]) {
     how: x.howToBook && x.howToBook !== 'None' ? sentences(String(x.howToBook), 200) : null,
     st: (m.data.states ?? []).filter((s: string) => appliesTo(`${name} ${x.runBy ?? ''}`, s, m)),
     ut: tiedTo(`${x.runBy ?? ''} ${name}`, utils),
+    gu: tiedTo(`${x.runBy ?? ''} ${name}`, gas as UtilityRec[]),
     f: { ol: online, vi: virtual, ip: inPerson, iq, fr: free },
     tests,
     sc: score,
@@ -513,7 +551,7 @@ function rebatePrereqs(x: any): string[] {
   return out;
 }
 
-function rebateRecord(x: any, m: Metro, utils: UtilityRec[]) {
+function rebateRecord(x: any, m: Metro, utils: UtilityRec[], gas: GasUtilityRec[]) {
   const chip = statusChip(x.status);
   return {
     n: displayName(String(x.name)),
@@ -524,6 +562,7 @@ function rebateRecord(x: any, m: Metro, utils: UtilityRec[]) {
     fu: rebateFuel(String(x.name)),
     st: (m.data.states ?? []).filter((s: string) => appliesTo(`${x.name} ${x.runBy ?? ''}`, s, m)),
     ut: tiedTo(`${x.runBy ?? ''} ${x.name}`, utils),
+    gu: tiedTo(`${x.runBy ?? ''} ${x.name}`, gas as UtilityRec[]),
     chip: { cls: chip.cls, label: chip.label, status: chip.status },
     /** open now; otherwise the program page states no status (shown as unconfirmed, never as open) */
     open: programOpen(x.status),
@@ -570,6 +609,7 @@ function metroRecord(m: Metro) {
   const rebates = (m.data.rebates ?? []) as any[];
   const progText = [...audits, ...rebates].map((x) => `${x.runBy ?? ''} ${x.name ?? ''}`);
   const u = utilitiesFor(m, progText);
+  const g = gasUtilitiesFor(m, progText, u.list);
   const h = must<number>(c?.hdd65, `${m.slug} HDD`);
   const k = must<number>(c?.cdd65, `${m.slug} CDD`);
   const states: string[] = m.data.states ?? [];
@@ -591,9 +631,10 @@ function metroRecord(m: Metro) {
     meaning: climateMeaning('us', { hdd: h, cdd: k }),
     needs: needsFor(m.slug),
     u,
-    a: audits.map((x) => auditRecord(x, m, u.list)),
+    g,
+    a: audits.map((x) => auditRecord(x, m, u.list, g.list)),
     // open rebates, plus those whose page states no status at all (closed, paused and waitlist ones stay out)
-    rb: rebates.filter((x) => programOpen(x.status) || statusChip(x.status).status === 'unknown').map((x) => rebateRecord(x, m, u.list)),
+    rb: rebates.filter((x) => programOpen(x.status) || statusChip(x.status).status === 'unknown').map((x) => rebateRecord(x, m, u.list, g.list)),
     iqp: ((m.data.incomeQualified ?? []) as any[])
       .map((x) => ({ n: displayName(String(x.name)), url: (x.url as string) ?? null, st: states.filter((s) => appliesTo(`${x.name} ${x.runBy ?? ''}`, s, m)) }))
       .slice(0, 6),
