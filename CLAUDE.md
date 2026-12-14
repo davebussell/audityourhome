@@ -649,6 +649,26 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   and WA, own lists in MA and ME (spreadsheets Dave is to download), a search tool in CA. Its sources were read as search results
   only: re-read each page before a figure goes on the site.
 
+## Canadian warranty terms, second pass (2026-12-14, `d34c0d3`)
+Portfolio-hq order `2026-12-09-audityourhome-canadian-warranties` (finishing the December 9 ChatGPT review item). Each read that day
+at the maker's or a Canadian distributor's own document; `brands.json` `ca` entries and the guides' warranty wording follow.
+- **Added:** Payne (39004PA001, 01/2020, USA or Canada: 10 years parts with compressor and coil if registered in 90 days, else 5);
+  AUX (AUX Cloud Commerce USA v2.04, US, territories and Canada: 5/7, 12/12 registered in 60 days); TCL (TCL HVAC Canada Elite
+  series spec sheet: 5/7, 10 years registered in 60 days, split not stated); York (HMH7 only: The Master Group's Canadian brochure
+  07/2021, 10/10 registered in 90 days; the guide says other models are unread); Innova (Canadian terms updated 2026-01-28: 5 parts,
+  10 compressor from certification; labour only on sites of 10+ units).
+- **Still unread for Canada:** Hitachi (Canadian brochure numbers not legible), DuraSTAR (warranty PDF not fetchable), the Nordyne
+  brands (Frigidaire's page names Quebec; no brand page says Canada is covered). AUX's US entry (Best Houseware, 1/5) disagrees with
+  the v2.04 document and was left for a separate decision.
+- **Quebec:** every Canadian brand page's warranty section notes the 6-year legal warranty of good working order for heat pumps and
+  air conditioners bought or leased new since October 5, 2026 (OPC page updated October 19, 2026). Not on .com.
+- **No picks run:** York, TCL, Innova, Payne and AUX can compete from the next `npm run picks`, whose diff needs its own review.
+- **Checked:** build and gate clean, `test:calc` 18 of 18, US planner 27 of 27, `check_html_attrs` OK on the three sites; no
+  headless browser here, so the 375/1280 pass was read from the built HTML (one h1, one GA tag, no new scripts or wide elements);
+  sitemap drift not run (the live hosts are not reachable from this session). **Live** (deploys ready 2026-12-14 21:31 UTC):
+  .ca `6b205f9bfbc43249d5742742`, .com `6b205f9ba735b7b01f329b0d`, building `6b205f9ba735b7b01f329b08`; the six changed .ca brand
+  pages (aux, payne, innova, tcl, york, nortek-brands) load with the new text; .com aux unchanged, no Quebec note.
+
 ## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
 Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
 - **Energy cost calculators: no rebate is subtracted by default** (`rebateId: 'none'` in `energyDefaults`). 49 of 70 city pages
