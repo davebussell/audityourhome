@@ -686,9 +686,7 @@ at the maker's or a Canadian distributor's own document; `brands.json` `ca` entr
 - **Did not hold up:** ChatGPT's claim that Innova's AIO certificate covers the US. Section 1 says AIO units bought and installed
   within Canada, so the US entry stays unread. The five "Canadian terms missing on .com" rows are by design.
 - **No picks run** (AUX US now has terms on file and can compete from the next `npm run picks`).
-- **Checked:** build and publishing gate clean, `test:calc` 18 of 18, US planner 27 of 27. **Pushed as `dd3da9e`, not deployed:**
-  the deploy step was blocked in this session pending Dave's OK, so the live sites still run .ca `6b205f9bfbc43249d5742742`,
-  .com `6b205f9ba735b7b01f329b0d`, building `6b205f9ba735b7b01f329b08`. Deploy all three from `dd3da9e` (building first) once he says yes.
+- **Checked:** build and publishing gate clean, `test:calc` 18 of 18, US planner 27 of 27. **Deployed 2026-12-14 from `31cca5e`** (contains `dd3da9e`) with Dave's OK in the chat ("Publish all four"), Netlify MCP uploads, building first: building `6b206ef0e8029a5ccd4d71a2` (published 22:35 UTC), .ca `6b206f463bee7335e69626d2` (22:38), .com `6b206ffc71ec4acf4235f651` (22:40); all three `ready`, no errors, redirects and functions deployed. The built `dist-ca`/`dist-us` hold the new wording (TCL "split not stated", York "HMH7 only", AUX "Best Houseware", Innova US "Terms could not be read"). The live URLs could not be fetched from that session (its network blocks the three domains), so the live check of the brand pages is still to do from a browser.
 
 ## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
 Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
