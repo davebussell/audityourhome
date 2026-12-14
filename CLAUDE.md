@@ -194,7 +194,8 @@ upgrades, then the flow between pages, then the building site.
 - **Build gate:** `tools/picks/check.mjs` runs first in `npm run build` and fails it when a performance or value pick is missing, a brand
   isn't on sale there or has no warranty terms, a pick uses an older refrigerant, a Canadian cold-zone pick no longer meets NRCan's
   thresholds, a picked pairing has left the ENERGY STAR data, or `checked` is more than 180 days old (warning at 90).
-- **Not eligible yet** (no warranty terms read for that country): Canada LG, Samsung, Panasonic, York, Nordyne brands, Midea, TCL, Innova;
+- **Not eligible yet** (no warranty terms read for that country): Canada LG, Samsung, Panasonic, Nordyne brands, Midea, Hitachi, DuraSTAR
+  (York, TCL, Innova, Payne and AUX got Canadian terms 2026-12-14; `npm run picks` not re-run since, so they compete only from the next run);
   US Panasonic, Hitachi, TCL, AUX, Cooper & Hunter, DuraSTAR, Innova. Reading their warranty pages into `brands.json` lets them compete.
   Other known gaps: no per-model installed prices (ranges by system type only), and every rating stops at 5°F (−15°C).
 - **Pages:** `/heat-pumps/picks/` (zone finder + every zone), `/heat-pumps/picks/<zone>/` (7 Canadian, 9 US: the three picks per situation,

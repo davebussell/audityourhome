@@ -254,6 +254,9 @@ const news = (isCA ? b.recentNews : b.recentNews.map((n) => ({ ...n, text: usTex
           <ul class="bg-notes">{g.warrantyNotes.map((n) => <li>{n}</li>)}</ul>
         </div>
       )}
+      {isCA && (
+        <p class="callout card"><strong>In Quebec:</strong> the law adds a warranty of good working order. A heat pump or air conditioner bought or leased new from a merchant since October 5, 2026 is covered for 6 years from delivery, including parts, labour and reasonable transport costs. It does not cover damage from misuse or normal maintenance such as filters. <a href="https://www.opc.gouv.qc.ca/en/consommateur/bien-service/habitation-renovation/chauffage-climatisation/appareils/garantie/bon-fonctionnement" rel="noopener" target="_blank">Office de la protection du consommateur (updated October 19, 2026)&nbsp;↗</a></p>
+      )}
       {!w && !b.warrantyVariants?.length && <p class="callout warn card">{name} didn't publish warranty terms for {country} on any page we could read on {HP_CHECKED}. Get the warranty in writing with your quote.</p>}
     </section>
 
