@@ -54,7 +54,7 @@ for (const [mk, market] of Object.entries(picks.markets)) {
         if (!b) { errors.push(`${where} ${slot}: unknown brand ${p.slug}`); continue; }
         if (b.soldIn?.[mk] !== true) errors.push(`${where} ${slot}: ${b.name} is not confirmed on sale in ${mk}`);
         const w = b.warranty?.[mk] ?? {};
-        if (!(w.parts || w.compressor)) errors.push(`${where} ${slot}: no ${mk} warranty terms on file for ${b.name}`);
+        if (!(w.parts || w.compressor || w.years)) errors.push(`${where} ${slot}: no ${mk} warranty terms on file for ${b.name}`);
         if (!A2L.has(p.refrig)) errors.push(`${where} ${slot}: ${p.outdoor} uses ${p.refrig}`);
         if (mk === 'ca' && coldKinds.has(z.kind) && slot !== 'diy' && !p.nrcanLike) errors.push(`${where} ${slot}: ${p.outdoor} is below NRCan's thresholds`);
         if (!certified[mk].has(`${p.outdoor}|${p.indoor ?? ''}`)) errors.push(`${where} ${slot}: ${p.outdoor} is no longer in the ENERGY STAR data`);

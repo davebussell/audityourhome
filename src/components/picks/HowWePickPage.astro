@@ -27,7 +27,7 @@ const usedKinds = kinds.filter((k) => zonesByKind[k]);
 const notYet = brandSlugs(market).filter((s) => {
   const b = brandInfo(s) as any;
   const w = b?.warranty?.[market] ?? {};
-  return b?.soldIn?.[market] === true && !(w.parts || w.compressor);
+  return b?.soldIn?.[market] === true && !(w.parts || w.compressor || w.years);
 }).map((s) => brandInfo(s).name);
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const slots: Slot[] = ['performance', 'diy', 'value'];

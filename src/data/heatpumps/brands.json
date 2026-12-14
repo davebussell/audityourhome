@@ -3744,9 +3744,10 @@
      "parts": 10,
      "compressor": 10,
      "registrationRequired": true,
-     "ifNotRegistered": "For the HMH7 heat pump, the Canadian brochure published by the distributor The Master Group (July 2021) gives 10 years on the compressor and 10 on parts when the unit is registered online at upgproductregistration.com within 90 days of installation. The HMH7 owner's manual for Canada (January 2021) says the warranty applies in the US, Canada and Puerto Rico and drops to 5 years on parts and compressor without registration. Both predate Bosch's 2025 purchase of York, and other models were not read for Canada.",
+     "ifNotRegistered": "HMH7 heat pump only. York's HMH7 owner's manual for Canada (January 2021) gives 10 years on parts and compressor when the unit is registered within 90 days of installation for a replacement, or within 90 days of closing for a new home, and 5 years on each without registration. The warranty covers the US, Canada and Puerto Rico, extends only to the original purchaser and cannot be transferred. The Canadian brochure from the distributor The Master Group (July 2021) gives the same 10 years with registration at upgproductregistration.com. Both predate Bosch's 2025 purchase of York, and other models were not read for Canada.",
      "labour": "None: labour is not covered",
-     "url": "https://www.master.ca/media/akeneo_connector/asset_files/Y/o/York_brochure_HMH7_07_2021_en_CA_5df7.pdf"
+     "url": "https://www.master.ca/media/akeneo_connector/asset_files/Y/o/York_HMH7_operation_0121_en_CA_5946.pdf",
+     "headline": "10-year parts and compressor (HMH7 only)"
     }
    },
    "priceTier": "mixed",
@@ -5454,18 +5455,21 @@
     "us": {
      "parts": 10,
      "compressor": 10,
-     "registrationRequired": true,
-     "ifNotRegistered": "5-year parts and 7-year compressor. TCL's spec sheet gives a 10-year warranty with registration within 60 days of installation, without splitting parts and compressor; the full statement was not read.",
+     "registrationRequired": null,
+     "headline": "Up to 10-year parts and compressor, by series",
+     "ifNotRegistered": "Terms vary by series. TCL's 2025 Advantage spec sheet gives 10 years on parts and 10 on the compressor for residential use, with no registration condition stated on the sheet. The Multi Match spec sheet gives 5 years on parts and 7 on the compressor, or a 10-year warranty with registration within 60 days of installation, without saying how the 10 years splits. TCL's US store page for the Advantage series shows a 1-year warranty line, so get the terms for your exact model in writing.",
      "labour": null,
-     "url": "https://www.afsupply.com/pub/media/catalog/product/TCL/spec/H27FMH22XPC.pdf"
+     "url": "https://cdn.shopify.com/s/files/1/0687/7151/2385/files/Advantage_HVAC_Spec_Sheet_2025.pdf"
     },
     "ca": {
-     "parts": 5,
-     "compressor": 7,
+     "parts": null,
+     "compressor": null,
      "registrationRequired": true,
-     "ifNotRegistered": "TCL HVAC Canada's spec sheet for the Elite series (H09 to H36 SEH19 models) gives 5 years on parts and 7 on the compressor, and a 10-year warranty with registration within 60 days of installation; it does not say how the 10 years splits between parts and compressor. Terms for other TCL lines were not read.",
+     "ifNotRegistered": "Elite series only: TCL HVAC Canada's spec sheet for the Elite series (H09 to H36 SEH19 models) gives 5 years on parts and 7 on the compressor, or a 10-year warranty with registration within 60 days of installation. It does not say how the 10 years splits between parts and compressor. Terms for other TCL lines were not read.",
      "labour": null,
-     "url": "https://tclhvac.ca/wp-content/uploads/2026/02/Elite_HVAC_SpecSheet_TCL_ELS-053025_1.pdf"
+     "url": "https://tclhvac.ca/wp-content/uploads/2026/02/Elite_HVAC_SpecSheet_TCL_ELS-053025_1.pdf",
+     "years": 10,
+     "headline": "10 years once registered (split not stated)"
     }
    },
    "priceTier": null,
@@ -5504,9 +5508,9 @@
    "headquarters": "Ningbo, China",
    "manufacturing": null,
    "soldIn": {
-    "ca": null,
+    "ca": true,
     "us": true,
-    "evidence": "US: https://data.energystar.gov/resource/w7cv-9xjt.json?outdoor_unit_brand_name=AUX (AUX mini/multi-split heat pumps listed for the US market since 2024); CA: same dataset lists 'United States, Canada' for many 2026 models, but no Canadian distributor or AUX Canada page could be confirmed"
+    "evidence": "US: https://data.energystar.gov/resource/w7cv-9xjt.json?outdoor_unit_brand_name=AUX (AUX mini/multi-split heat pumps listed for the US market since 2024) and AUX Air USA's warranty page (https://us.auxair.com/warranty). Canada: AUX Canada's warranty page (https://ca.auxair.com/warranty), and ENERGY STAR lists 'United States, Canada' for many 2026 models."
    },
    "channel": null,
    "productTypes": [
@@ -5550,30 +5554,30 @@
    ],
    "warranty": {
     "us": {
-     "parts": 1,
-     "compressor": 5,
-     "registrationRequired": false,
-     "ifNotRegistered": "Registration is optional; without it the warranty runs from delivery. Terms are issued by Best Houseware Inc. (AUX USA), for the original purchaser in the continental US, with installation by an HVAC-licensed contractor.",
-     "labour": "None",
-     "url": "https://cdn.shopify.com/s/files/1/0661/7972/7512/files/BHI_Limited_Warranty.pdf"
+     "parts": 12,
+     "compressor": 12,
+     "registrationRequired": true,
+     "ifNotRegistered": "AUX Air USA's residential limited warranty (version 2.0, revised October 27, 2026) covers the listed models in owner-occupied homes in the US and Canada: up to 5 years on parts and 7 on the compressor from installation, or 12 years on both if the unit is registered online within 60 days of installation. Registration is not required where state law prohibits that condition. Units sold through Best Houseware carry Best Houseware's own warranty, which gives 1 year on parts and 5 on the compressor, so check which company's terms come with your unit.",
+     "labour": "None: labour is not covered",
+     "url": "https://us.auxair.com/warranty"
     },
     "ca": {
      "parts": 12,
      "compressor": 12,
      "registrationRequired": true,
-     "ifNotRegistered": "AUX's residential limited warranty (version 2.04, issued by AUX Cloud Commerce USA) covers units installed in the US, its territories or Canada. Without registration it gives up to 5 years on parts and 7 on the compressor from installation; registering online within 60 days of installation raises both to 12 years. Registration is not required in Quebec.",
+     "ifNotRegistered": "AUX Canada's warranty covers the listed models only: up to 5 years on parts and 7 on the compressor from installation, or 12 years on both if the unit is registered online within 60 days of installation. Registration is not required where the law prohibits that condition, including Quebec.",
      "labour": "None: labour, diagnostic calls, removal and reinstallation are not covered",
-     "url": "https://cdn.prod.website-files.com/67548e70bd366451ac71642c/68e786c4b24a8192f586481d_Warranty_Policy_final_pdf.pdf"
+     "url": "https://ca.auxair.com/warranty"
     }
    },
    "priceTier": null,
-   "priceNote": "No price source found; no official North American AUX HVAC site could be read.",
+   "priceNote": "No price source found. AUX's North American sites publish warranty terms but not prices.",
    "strengths": [
     "Every AUX-certified heat pump on ENERGY STAR uses R-32 (A2L)",
     "Many AUX mini/multi-split models are listed as ENERGY STAR Cold Climate"
    ],
    "watchouts": [
-    "No official North American AUX HVAC website, distributor or warranty document could be verified. Confirm who stands behind the warranty before buying.",
+    "The warranty covers listed models only, and some US units are sold with a different company's shorter warranty. Confirm the model is on AUX's list and who will handle a claim before buying.",
     "Line names come from ENERGY STAR series labels (C-, M-, A-, B-Series) and may not match retail names",
     "AUX also certifies heat pumps sold under the AUFIT and XTRON brands, so the same hardware may appear under other names"
    ],
@@ -5584,7 +5588,7 @@
      "url": "https://data.energystar.gov/resource/w7cv-9xjt.json?outdoor_unit_brand_name=AUX"
     }
    ],
-   "notes": "Hard to verify. Search ran out partway through this pass, and the one candidate global site tried (aux-global.com) returned an HTTP 429 rate-limit error. AUX Air Conditioner Co., Ltd. is the ENERGY STAR partner for AUX, AUFIT and XTRON heat pumps. ENERGY STAR dates show US availability from 2024 (e.g., A- and C-Series on 2024-05-30) and US+Canada listings for new C- and M-Series models during 2026. Mini-split versus multi-zone cannot be told apart from the ENERGY STAR category, so types are approximate; B-Series is an ENERGY STAR 'Split System'. coldClimate reflects the majority ENERGY STAR flag for each series. Claims, warranty, channel and price tier are null because no AUX North American source could be read. The Ningbo headquarters was not re-checked against an AUX page in this pass. US warranty read 2026-12-09: the 'AUX USA Product Limited Warranty' issued by Best Houseware Inc. (BHI), found on a seller's file host: 1-year parts, 5-year compressor, no labor, continental US only.",
+   "notes": "Hard to verify. Search ran out partway through this pass, and the one candidate global site tried (aux-global.com) returned an HTTP 429 rate-limit error. AUX Air Conditioner Co., Ltd. is the ENERGY STAR partner for AUX, AUFIT and XTRON heat pumps. ENERGY STAR dates show US availability from 2024 (e.g., A- and C-Series on 2024-05-30) and US+Canada listings for new C- and M-Series models during 2026. Mini-split versus multi-zone cannot be told apart from the ENERGY STAR category, so types are approximate; B-Series is an ENERGY STAR 'Split System'. coldClimate reflects the majority ENERGY STAR flag for each series. Claims, warranty, channel and price tier are null because no AUX North American source could be read. The Ningbo headquarters was not re-checked against an AUX page in this pass. US warranty read 2026-12-09: the 'AUX USA Product Limited Warranty' issued by Best Houseware Inc. (BHI), found on a seller's file host: 1-year parts, 5-year compressor, no labor, continental US only. Re-checked 2026-12-14: AUX runs warranty pages for the US (us.auxair.com/warranty) and Canada (ca.auxair.com/warranty); AUX Air USA's residential limited warranty v2.0 (revised 2026-10-27) gives listed models 5 years parts and 7 compressor, or 12/12 registered within 60 days. The Best Houseware 1/5 terms apply only to units Best Houseware sells.",
    "name": "AUX",
    "marketedAs": "AUX"
   },
@@ -7059,7 +7063,8 @@
      "registrationRequired": null,
      "ifNotRegistered": null,
      "labour": null,
-     "url": "https://docs.google.com/document/d/17tOIA6eTQ2jE3PSPBHV4KXNj_bxb2m1f7pLxTksv_ao/edit?tab=t.0"
+     "url": "https://docs.google.com/document/d/17tOIA6eTQ2jE3PSPBHV4KXNj_bxb2m1f7pLxTksv_ao/edit?tab=t.0",
+     "headline": "Terms could not be read"
     },
     "ca": {
      "parts": 5,

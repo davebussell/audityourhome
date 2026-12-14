@@ -272,7 +272,9 @@ export function warrantyText(p: Pick, m: Market, lang: Lang = 'en'): string {
   const w = p.warranty;
   const fr = lang === 'fr';
   const both = w.parts && w.compressor && w.parts === w.compressor;
-  const core = both
+  const core = !w.parts && !w.compressor && w.years
+    ? fr ? `garantie de ${w.years} ans` : `${w.years}-year warranty`
+    : both
     ? fr ? `${w.parts} ans pièces et compresseur` : `${w.parts}-year parts and compressor warranty`
     : fr ? `${w.parts ?? '—'} ans pièces, ${w.compressor ?? '—'} ans compresseur` : `${w.parts ?? '—'}-year parts, ${w.compressor ?? '—'}-year compressor warranty`;
   if (w.registrationRequired) return fr ? `${core} (avec enregistrement)` : `${core} once registered`;

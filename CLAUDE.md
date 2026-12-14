@@ -669,6 +669,24 @@ at the maker's or a Canadian distributor's own document; `brands.json` `ca` entr
   .ca `6b205f9bfbc43249d5742742`, .com `6b205f9ba735b7b01f329b0d`, building `6b205f9ba735b7b01f329b08`; the six changed .ca brand
   pages (aux, payne, innova, tcl, york, nortek-brands) load with the new text; .com aux unchanged, no Quebec note.
 
+## Heat pump warranty fixes from ChatGPT's release re-check (2026-12-14)
+- **Checked at the maker's source before changing:** AUX (ca.auxair.com/warranty, us.auxair.com/warranty and AUX Air USA's v2.0
+  policy revised 2026-10-27: listed models only, 5/7, 12/12 registered in 60 days, not required where law prohibits; dealer locator
+  at ca.auxair.com/dealer-locator), TCL (Canada Elite sheet: 5/7 or 10 years registered, split not stated; US Advantage 2025 sheet on
+  TCL's Shopify CDN: 10/10 residential, no registration stated; US Multi Match sheet: 5/7 or 10 registered, split not stated; TCL's US
+  store page for Advantage shows a "1-Year Warranty" line, noted on the page), York (HMH7 Canada manual: 90 days from installation for
+  a replacement or from closing for a new home, original purchaser, not transferable).
+- **Changed:** AUX US is now AUX Air USA's terms (12/12 registered), with Best Houseware's 1/5 named as the terms for units it sells;
+  the "no official North American AUX site/distributor" wording is gone; AUX `soldIn.ca` is true (AUX Canada's warranty page). TCL
+  Canada shows "10 years once registered (split not stated)"; TCL US "Up to 10-year parts and compressor, by series". York Canada
+  shows "(HMH7 only)" with the closing-date and original-purchaser rules. Innova US now reads "Terms could not be read".
+- **New fields on a warranty:** `headline` overrides `warrantyHeadline()`, and `years` holds a registered length the maker gives
+  without a parts/compressor split (counted by the picks gate, `build_heatpumps.py` and the "not eligible yet" list).
+  `headline` is in `KEEP` in `src/lib/us/clean.ts`, because `cleanNote` dropped "could not be read".
+- **Did not hold up:** ChatGPT's claim that Innova's AIO certificate covers the US. Section 1 says AIO units bought and installed
+  within Canada, so the US entry stays unread. The five "Canadian terms missing on .com" rows are by design.
+- **No picks run** (AUX US now has terms on file and can compete from the next `npm run picks`).
+
 ## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
 Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
 - **Energy cost calculators: no rebate is subtracted by default** (`rebateId: 'none'` in `energyDefaults`). 49 of 70 city pages

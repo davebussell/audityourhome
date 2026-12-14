@@ -79,7 +79,7 @@ SITUATIONS = {
 
 def warranty(slug, mk):
     w = ((BRANDS.get(slug) or {}).get('warranty') or {}).get(mk) or {}
-    years = max(w.get('parts') or 0, w.get('compressor') or 0)
+    years = max(w.get('parts') or 0, w.get('compressor') or 0, w.get('years') or 0)
     return w, years
 
 

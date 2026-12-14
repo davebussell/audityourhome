@@ -147,6 +147,10 @@ export interface Warranty {
   url: string | null;
   /** Set when the maker's warranty does not cover installations in this country: the reason, in the maker's terms. */
   excluded?: string | null;
+  /** Registered warranty length when the maker gives one figure without splitting parts and compressor. */
+  years?: number | null;
+  /** Overrides the computed headline when the terms need a qualifier (a series, or a split that isn't stated). */
+  headline?: string | null;
 }
 
 export interface BrandLine {
@@ -276,6 +280,7 @@ export const TYPE_LABEL: Record<string, string> = {
 export function warrantyHeadline(w: Warranty | null | undefined): string {
   if (!w) return 'Not published';
   if (w.excluded) return 'Not covered';
+  if (w.headline) return w.headline;
   const bits = [w.parts ? `${w.parts}-year parts` : null, w.compressor ? `${w.compressor}-year compressor` : null].filter(Boolean);
   return bits.length ? bits.join(', ') : 'Terms not published';
 }
