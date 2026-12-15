@@ -7,7 +7,7 @@
 import { Picture } from 'astro:assets';
 import type { Metro } from '../../lib/us/data';
 import { REGION_PHOTOS } from '../../lib/us/photos';
-import { mainAudit, cheapestAudit, auditTags, mainUtilities, herStatus } from '../../lib/us/metro-view';
+import { mainAudit, cheapestAudit, auditTags, mainUtilities, herStatus, isFreeVisitForAll, hasFreeVisitForAll } from '../../lib/us/metro-view';
 import { signatureFor, cropStyle } from '../../lib/us/visual';
 import DegreeBars from './DegreeBars.astro';
 
@@ -21,6 +21,9 @@ const tags = audit ? auditTags(audit) : [];
 const states = (m.data.states ?? []) as string[];
 const her = variant === 'cheapest' ? herStatus(m) : null;
 const utils = variant === 'cheapest' ? mainUtilities(m, 3) : [];
+// The home page counts metros with a free in-person assessment open to all incomes; when the main program
+// shown here isn't that one, say the metro has one, so the card agrees with the count.
+const freeAlso = variant === 'main' && hasFreeVisitForAll(m) && !(audit && isFreeVisitForAll(audit));
 const sig = signatureFor(m);
 const crop = cropStyle(m.slug);
 ---
@@ -54,6 +57,7 @@ const crop = cropStyle(m.slug);
       <span class="k">{variant === 'main' ? 'Main audit program' : 'Lowest published audit cost'}</span>
       <span class:list={['mc-cost', { free: audit.cost.kind === 'free' }]}>{audit.cost.label}</span>
       <span class="mc-prog">{audit.name}{tags.length > 0 && <span class="mc-tags"> · {tags.join(' · ')}</span>}</span>
+      {freeAlso && <span class="mc-also">Also here: a free in-person assessment open to all incomes</span>}
     </span>
   ) : (
     <span class="mc-audit"><span class="k">Audit program</span> <span class="mc-prog">None open right now</span></span>
@@ -96,5 +100,6 @@ const crop = cropStyle(m.slug);
   .mc-cost.free { color: var(--pine); }
   .mc-prog { font-size: 13.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
   .mc-tags { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--faint); }
+  .mc-also { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; font-weight: 600; color: var(--pine); }
   .mc-her { display: grid; gap: 3px; justify-items: start; padding-top: 6px; border-top: 1px solid var(--line); margin-top: 2px; }
 </style>

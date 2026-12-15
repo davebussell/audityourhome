@@ -32,6 +32,9 @@ const TAKING = STATES.filter((st) => st.taking);
 const OPEN_STATES = TAKING.filter((st) => st.code !== 'DC').map((st) => st.name);
 const openCount = String(OPEN_STATES.length);
 const dcTaking = TAKING.some((st) => st.code === 'DC');
+// the map colours a state green only when a program is fully open; the rest that take applications are amber (open with limits)
+const takingGreen = TAKING.filter((st) => st.group === 'open').length;
+const takingAmber = TAKING.length - takingGreen;
 const bpaCount = herSummary.match(/counts (\w+) states plus DC as launched/)?.[1] ?? null;
 const azNote = false;
 const pn262 = (her.sources as any[]).find((s) => /program-notice-26-2/.test(s.href));
@@ -199,7 +202,8 @@ const tests = [
           <h3>Most states aren’t paying yet</h3>
           <p>
             On {US_VERIFIED}, at least one federal rebate pathway was taking applications in {openCount} states{dcTaking ? ' plus DC' : ''}:
-            {andList(OPEN_STATES)}, often with income limits or only some measures. Elsewhere they’re paused, closed or not launched.
+            {andList(OPEN_STATES)}, often with income limits or only some measures. On the map, {takingGreen} of them are green (fully
+            open) and {takingAmber} amber (open with limits). Elsewhere they’re paused, closed or not launched.
           </p>
           <p class="links">
             <a href="/programs/states/">Your state’s status</a>
@@ -211,8 +215,8 @@ const tests = [
         <div class="map-copy">
           <h3>Is your state paying out?</h3>
           <p>
-            Each square is a state; tap yours. Green means at least one federal rebate pathway was taking applications on
-            {US_VERIFIED}, amber means it’s open with limits or paused, red means it closed after the money was reserved, and grey means
+            Each square is a state; tap yours. Green means at least one federal rebate pathway was fully open on
+            {US_VERIFIED}, amber means it’s open with limits, paused or waitlisted, red means it closed after the money was reserved, and grey means
             it hasn’t launched or the state posts no status.
           </p>
           <p class="map-cta"><a class="btn btn-light" href="/programs/states/">All 50 states and DC →</a></p>

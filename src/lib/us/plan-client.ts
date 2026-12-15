@@ -1638,7 +1638,7 @@ export function startPlanner() {
           ${list.map((x) => `
             <div class="prog-row">
               <span class="pname">${x.ul ? esc(x.n) : ext(x.url, x.n)}</span>
-              <span class="chip ${x.chip.cls}">${esc(x.chip.label)}</span>
+              <span class="chip ${x.chip.cls}">${esc(x.chip.label)}</span>${x.f.iq ? ' <span class="chip chip-limited">income-qualified</span>' : ''}
               ${forWhom(x, c) ? `<span class="hl"><b>${esc(forWhom(x, c))}</b></span>` : x.by ? `<span class="hl">${esc(x.by)}</span>` : ''}
               ${x.cost ? `<span class="hl"><b>Cost:</b> ${esc(x.cost)}</span>` : ''}
               ${x.open && x.how ? `<span class="hl"><b>How to book:</b> ${esc(x.how)}</span>` : ''}
