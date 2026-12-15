@@ -280,6 +280,11 @@ export const ARTICLE_TILE: Record<string, { types: string[]; caption: string; al
     caption: 'Commercial · industrial · institutional',
     alt: 'Line drawings of an office tower, a factory and a school-type building on a blueprint grid',
   },
+  'building-recommissioning-canada': {
+    types: ['office', 'institutional', 'apartment'],
+    caption: 'Existing buildings · recommissioning',
+    alt: 'Line drawings of an office tower, a school-type building and an apartment block on a blueprint grid',
+  },
 };
 export const articleBySlug = (slug: string) => articles.find((a) => a.slug === slug);
 
