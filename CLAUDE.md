@@ -688,6 +688,16 @@ at the maker's or a Canadian distributor's own document; `brands.json` `ca` entr
 - **No picks run** (AUX US now has terms on file and can compete from the next `npm run picks`).
 - **Checked:** build and publishing gate clean, `test:calc` 18 of 18, US planner 27 of 27. **Deployed 2026-12-14 from `31cca5e`** (contains `dd3da9e`) with Dave's OK in the chat ("Publish all four"), Netlify MCP uploads, building first: building `6b206ef0e8029a5ccd4d71a2` (published 22:35 UTC), .ca `6b206f463bee7335e69626d2` (22:38), .com `6b206ffc71ec4acf4235f651` (22:40); all three `ready`, no errors, redirects and functions deployed. The built `dist-ca`/`dist-us` hold the new wording (TCL "split not stated", York "HMH7 only", AUX "Best Houseware", Innova US "Terms could not be read"). The live URLs could not be fetched from that session (its network blocks the three domains), so the live check of the brand pages is still to do from a browser.
 
+## Planner results: one main button at the top (2026-12-15, `2a9ae98`; Dave: "Start the fixes", then "Just push stuff live through Claude")
+
+- US and Canadian plan results now open with one main button beside Edit answers: `#headBookBtn`. It copies the sticky bar's
+  label and link (`syncHeadBook()` in `src/lib/us/plan-client.ts` and in `src/pages/ca/plan/index.astro`), so the two never disagree.
+- On phones (760px and under) the head button is hidden because the sticky bar carries the same action.
+- The "Your next 3 steps" card's own button is now a ghost button, so the page has one filled main button.
+- Deploys (Git-linked build of `2a9ae98`): .com `6b208ac77f4bfbb50a8dbf30`, .ca `6b208ac7c7fddf59fbdaf5c4`,
+  building `6b208ac7a1956c4d9faa5061`. Checked live at 1280 and 500 px: Chicago 60614 on .com shows "Find a certified auditor" at the top,
+  Ottawa K1S on .ca shows "Get matched with a registered energy advisor"; on phone only the sticky bar shows it.
+
 ## US planner: which gas company (2026-12-15, `e424da5`; Dave: "Start the fixes", then "Yes" to installing packages to test it)
 - **The problem (core sites review, 2026-12-14):** a Chicago home at ZIP 60614 was shown Nicor Gas rebates, but the city is served by
   Peoples Gas. The planner only asked for the electric utility, so gas-only programs were never filtered.
