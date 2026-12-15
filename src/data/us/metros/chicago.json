@@ -40,7 +40,7 @@
     "gasByZip3": {
       "606": "Peoples Gas"
     },
-    "gasByZip3Note": "The planner starts 'Who sends your gas bill?' at Peoples Gas for ZIP codes beginning 606, which USPS assigns to Chicago post offices (Domestic Mail Manual L006, https://pe.usps.com/archive/html/DMMArchive20090511/L006.htm), and Peoples Gas serves the city of Chicago. A few edge ZIP codes may reach past the city line, so it is only a starting answer the homeowner can change. Other prefixes (600-605, 607, 608) mix Nicor Gas and North Shore Gas towns and start unanswered.",
+    "gasByZip3Note": "The planner starts 'Who sends your gas bill?' at Peoples Gas for ZIP codes beginning 606, which are Chicago addresses (USPS mail label lists group them under Chicago: https://pe.usps.com/archive/html/DMMArchive20090511/L006.htm), and Peoples Gas serves the city of Chicago. A few edge ZIP codes may reach past the city line, so it is only a starting answer the homeowner can change. Other prefixes start unanswered: 600 mixes Nicor Gas and North Shore Gas towns, and 607 and 608 include parts of Chicago served by Peoples Gas.",
     "notes": "Chicago homes pair ComEd (electric) with Peoples Gas (gas). Most Illinois suburbs pair ComEd with Nicor Gas, and the north-shore suburbs pair ComEd with North Shore Gas. Some suburbs buy power from municipal or cooperative utilities, which ComEd and Nicor programs don't cover. Illinois EPA's Residential Electrification Catalyst Grant is aimed at those 'municipal and cooperative utility service areas', but only through weatherization agencies. The Indiana counties are served by NIPSCO."
   },
   "auditPrograms": [
@@ -161,7 +161,7 @@
       "checked": "2026-10-12"
     },
     {
-      "name": "Peoples Gas / North Shore Gas Home Energy Rebates (weatherization and HVAC)",
+      "name": "Peoples Gas / North Shore Gas Home Energy Rebates (insulation, air sealing and HVAC)",
       "runBy": "Peoples Gas and North Shore Gas energy efficiency program (applications are processed by Franklin Energy)",
       "category": "insulation-air-sealing",
       "amount": "Weatherization, as an instant discount through an approved contractor, capped at $1,200 per project: air sealing 40 cents per CFM reduction (up to $400); wall insulation 50 cents per sq ft (up to $400, only with air sealing); attic insulation 30 cents per sq ft (up to $500, existing R0-R14 raised to R49 or more, only with air sealing); duct sealing $2 per CFM25 reduction (up to $400). Equipment: furnace $200 at 95% AFUE or more, $225 at 97% or more; hot-water boilers up to $350; boiler plus integrated domestic hot water up to $500; steam boiler at 82.5% AFUE or more $150; tankless or indirect water heater $150; gas heat pump $575 (space heating) or $700 (space plus water), listed on the rebate page but not on the 2026 HVAC and Water Heating application, so these could not be confirmed; smart thermostat $25; programmable thermostat $20; pipe insulation $1 per linear foot.",

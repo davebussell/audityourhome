@@ -230,6 +230,8 @@ export function startPlanner() {
 
   /** "Who sends your gas bill?" where two or more gas-only utilities on this side of the metro run their own programs (Chicago). */
   let gutilFor = '';
+  /** the answer the ZIP code picked, so a new ZIP code can replace it (an answer the homeowner picked stays) */
+  let gutilAuto = '';
   function syncGasUtil(loc: Loc | undefined) {
     const metro = loc?.metro ? D.metros[loc.metro] : null;
     if (!metro || !loc || !metro.g?.ask[loc.state]) {
@@ -239,7 +241,7 @@ export function startPlanner() {
     }
     const key = `${loc.metro}|${loc.state}|${loc.zip3}`;
     if (gutilFor === key) { gutilField.hidden = false; return; }
-    const cur = fieldVal('gutil');
+    const cur = fieldVal('gutil') === gutilAuto ? '' : fieldVal('gutil');
     const list = metro.g.list.filter((g) => g.st.includes(loc.state));
     gutilOpts.innerHTML = list.map((g) =>
       `<label class="radio-pill"><input type="radio" name="gutil" value="${esc(g.id)}" /><span>${esc(g.n)}</span></label>`).join('')
@@ -249,6 +251,7 @@ export function startPlanner() {
     const guess = metro.g.zip[loc.zip3] ?? '';
     const start = gutilOpts.querySelector<HTMLInputElement>(`input[value="${CSS.escape(cur || guess)}"]`);
     if (start) start.checked = true;
+    gutilAuto = !cur && start ? start.value : '';
     const guessed = list.find((g) => g.id === guess);
     gutilZip.textContent = !cur && guessed ? `We started at ${guessed.n} because ZIP codes beginning ${loc.zip3} are in its area; change it if your gas bill says otherwise.` : '';
     gutilFor = key;
@@ -2168,7 +2171,7 @@ export function startPlanner() {
     if (clim && D.metros[clim]) climPick.value = clim;
     if (zipEl.value) zipFeedback(false);
     set('util', q.get('util'));
-    if (q.get('gutil')) { set('gutil', q.get('gutil')); gutilZip.textContent = ''; }
+    if (q.get('gutil')) { set('gutil', q.get('gutil')); gutilAuto = ''; gutilZip.textContent = ''; }
     const heat = fieldVal('heat');
     const bill = q.get('bill') ?? (heat.startsWith('gas') ? q.get('gas') : ['oil', 'propane'].includes(heat) ? q.get('other') : null);
     if (bill && Number(bill) > 0) {
