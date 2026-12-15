@@ -36,6 +36,7 @@ const metaLine =
     : country === 'ca'
       ? 'Canada-wide, province by province'
       : 'Canada and the United States';
+import { PROGRAMS_CHECKED_EN } from '../lib/program-dates';
 ---
 
 <footer class="band-dark site-footer">
@@ -44,7 +45,7 @@ const metaLine =
       <div class="brand-col">
         <Logo onDark />
         <p class="small">{blurb}</p>
-        {country === 'ca' && <p class="meta">Program data last reviewed {SITE.dataReviewDate}</p>}
+        {country === 'ca' && <p class="meta">Program facts checked between {PROGRAMS_CHECKED_EN}; each program shows its own date.</p>}
         <h4 class="where-h">Where we work</h4>
         <p class="small where">{whereWeWork}</p>
       </div>

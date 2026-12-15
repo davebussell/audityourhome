@@ -11,6 +11,7 @@ const year = new Date().getFullYear();
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const d = new Date(SITE.dataReviewDateISO + 'T12:00:00');
 const dateFr = `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+import { PROGRAMS_CHECKED_FR } from '../../lib/program-dates';
 ---
 
 <footer class="band-dark site-footer">
@@ -19,7 +20,7 @@ const dateFr = `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}
       <div class="brand-col">
         <Logo onDark href="/fr/" />
         <p class="small">La façon fiable de planifier les rénovations écoénergétiques de votre maison au Québec : des conseillers reconnus, les vrais prix, et des données sur les subventions que nous tenons à jour.</p>
-        <p class="meta">Programmes vérifiés le {dateFr}</p>
+        <p class="meta">Programmes vérifiés {PROGRAMS_CHECKED_FR}; chaque programme affiche sa date.</p>
         <h4 class="where-h">Où nous sommes</h4>
         <p class="small where">À Wakefield (Québec), dans les collines de la Gatineau au nord d’Ottawa. Conçu au Canada; le site anglais couvre 70 villes et chaque province et territoire.</p>
       </div>

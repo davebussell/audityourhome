@@ -45,6 +45,7 @@ const schema = [
     { name: 'Rebates & programs', path: '/programs/' },
   ]),
 ];
+import { PROGRAMS_CHECKED_EN } from '../../../lib/program-dates';
 ---
 
 <Base title={title} description={description} schema={schema} ogImage={ogFor('attic-insulation-inspection')} altPath="/fr/programmes/">
@@ -56,7 +57,7 @@ const schema = [
       <p class="lede measure">
         Rebate programs open, shrink, and close with little warning — the Greener Homes Loan died
         with two weeks' notice. Every entry below is verified against its official page and stamped
-        with the date. Last full review: <strong>{SITE.dataReviewDate}</strong>.
+        with the date it was last checked, between <strong>{PROGRAMS_CHECKED_EN}</strong>.
       </p>
       </div>
       <Photo name={'attic-insulation-inspection'} eager />

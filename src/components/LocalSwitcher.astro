@@ -78,6 +78,7 @@ const LOCAL = [
     findLink: { label: 'Check your options — planner', url: '/plan/' },
   },
 ] as const;
+import { PROGRAMS_CHECKED_EN } from '../lib/program-dates';
 ---
 
 <div class="localswitch card" data-localswitch>
@@ -102,7 +103,7 @@ const LOCAL = [
       <p class="ls-find"><a href={r.findLink.url}><strong>{r.findLink.label} →</strong></a></p>
     </div>
   ))}
-  <p class="meta">Program facts re-verified against official pages Oct 2, 2026 — <a href="/programs/">tracker</a>.</p>
+  <p class="meta">Program facts checked against official pages between {PROGRAMS_CHECKED_EN}; each date is on the <a href="/programs/">tracker</a>.</p>
 </div>
 
 <style>
