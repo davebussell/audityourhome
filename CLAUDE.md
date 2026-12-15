@@ -688,6 +688,23 @@ at the maker's or a Canadian distributor's own document; `brands.json` `ca` entr
 - **No picks run** (AUX US now has terms on file and can compete from the next `npm run picks`).
 - **Checked:** build and publishing gate clean, `test:calc` 18 of 18, US planner 27 of 27. **Deployed 2026-12-14 from `31cca5e`** (contains `dd3da9e`) with Dave's OK in the chat ("Publish all four"), Netlify MCP uploads, building first: building `6b206ef0e8029a5ccd4d71a2` (published 22:35 UTC), .ca `6b206f463bee7335e69626d2` (22:38), .com `6b206ffc71ec4acf4235f651` (22:40); all three `ready`, no errors, redirects and functions deployed. The built `dist-ca`/`dist-us` hold the new wording (TCL "split not stated", York "HMH7 only", AUX "Best Houseware", Innova US "Terms could not be read"). The live URLs could not be fetched from that session (its network blocks the three domains), so the live check of the brand pages is still to do from a browser.
 
+## US planner: which gas company (2026-12-15, `e424da5`; Dave: "Start the fixes", then "Yes" to installing packages to test it)
+- **The problem (core sites review, 2026-12-14):** a Chicago home at ZIP 60614 was shown Nicor Gas rebates, but the city is served by
+  Peoples Gas. The planner only asked for the electric utility, so gas-only programs were never filtered.
+- **Changed:** `gasUtilitiesFor()` in `src/lib/us/plan-payload.ts` lists each metro's gas-only utilities; a state asks
+  "Who sends your gas bill? (optional)" when two or more of them run programs there (today Illinois for Chicago, and Florida for
+  Miami: Peoples Gas vs Florida City Gas). Audit and rebate records carry `gu`; `plan-client.ts` hides a gas program when the visitor
+  names another gas company, says "For Nicor Gas customers" when the answer is unknown, and names what was left out.
+  `utilities.gasByZip3` in a metro file preselects a company by ZIP prefix (Chicago: `606` = Peoples Gas only; 600, 607 and 608 mix
+  companies, so they start unanswered, per USPS L006). A new ZIP replaces a ZIP-made preselection but never the visitor's own pick.
+  The Peoples Gas / North Shore Gas rebate is now named "(insulation, air sealing and HVAC)": "weatherization" in its name made the
+  planner treat it as income-qualified. ComEd programs and the joint assessment are tied to ComEd only, so the gas answer never hides them.
+- **Checked:** `npm ci`, US planner 27 of 27, `test:calc` 18 of 18, build and publishing gate clean; a separate checker agent's three
+  findings fixed before the push. **Live** (Git-linked builds of `e424da5`, published 2026-12-15 about 00:27 UTC): .com
+  `6b2088d048317a055dbfc798`, .ca `6b2088d0ad6482cb6b48ee21`, building `6b2088d05c6f466395189fa0`, all `ready`. In a browser at
+  1280 and 500 px: 60614 starts at Peoples Gas and leaves out the Nicor rebates; 60540 starts unanswered and labels Nicor and
+  Peoples rebates by customer; one h1, no sideways scroll.
+
 ## Fact fixes from the December 9 review (2026-12-09, `5a7c4f7`)
 Two portfolio-hq work orders (rebates; heat pump facts), every item read at its source that day before anything changed.
 - **Energy cost calculators: no rebate is subtracted by default** (`rebateId: 'none'` in `energyDefaults`). 49 of 70 city pages
