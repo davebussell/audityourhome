@@ -6,8 +6,9 @@
 //
 // Each site gets the shared assets (everything in dist/ outside ca/, us/ and bu/; the building site gets only the
 // ones its own pages use), its pages at the root, its own sitemap.xml (+ sitemap-index.xml), robots.txt, 404.html,
-// favicon.ico and apple-touch-icon.png (since 2026-12-15, from tools/icons/), and the Netlify _redirects file; the
-// Canadian site also gets /llms.txt, written from the program data and its built pages. The two home sites also get cross-domain hreflang links between twin pages. The US site's rules also send visitors from Canada to the
+// favicon.ico and apple-touch-icon.png (since 2026-12-15, from tools/icons/), /llms.txt (since 2026-12-15: the Canadian one
+// from the program data and its built pages, the US and building ones from their built pages), and the Netlify _redirects
+// file. The two home sites also get cross-domain hreflang links between twin pages. The US site's rules also send visitors from Canada to the
 // Canadian twin of a page (unless they chose the US site: ayh_site cookie, set by /switch/), send the
 // old Canadian addresses on audityourhome.com to audityourhome.ca, and redirect audityourhouse.com.
 // The Canadian site never redirects by country: Googlebot crawls from the US and would never see it.
@@ -238,7 +239,11 @@ function llmsTxtCa() {
     link('/fr/programmes/'),
     '',
   ];
-  // drop the lines for pages that weren't built, and any section left with no lines
+  return finishLlms(lines);
+}
+
+/** Drop the lines for pages that weren't built (null), and any section left with no lines; LF endings, one final newline. */
+function finishLlms(lines) {
   const kept = lines.filter((l) => l !== null);
   const out = [];
   for (let i = 0; i < kept.length; i++) {
@@ -250,6 +255,180 @@ function llmsTxtCa() {
     out.push(kept[i]);
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+}
+
+// ---------------------------------------------------------------- llms.txt (audityourhome.com, audityourbuilding.com)
+/**
+ * /llms.txt for the US site and the building site (added 2026-12-15, same idea as the Canadian one above): each line is a
+ * page's own title (link text) and meta description (what it answers), read from the built page, so nothing is typed by
+ * hand but the section names (the sites' own menu labels) and the sibling-site line. A page that isn't built or is noindex
+ * is left out. The house rules for these files: no em dashes (a title's " — " becomes ": " or ", "), and a description
+ * that uses a stock phrase is left off its line rather than repeated.
+ */
+const decodeHtml = (s) =>
+  s.replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const STOCK_PHRASES = /\b(seamless|unlock|empower|elevate|leverage|robust|cutting-edge|one-stop|comprehensive|in today['’]s)\b/i;
+/** " — " in a title reads as a colon the first time (a comma before "and"/"or", or once a colon is there), a comma after that. */
+const noEmDash = (s) => {
+  let out = s.replace(/\s*—\s*(?=(?:and|or|but|plus|with)\b)/g, ', ');
+  while (out.includes('—')) out = out.replace(/\s*—\s*/, out.includes(':') ? ', ' : ': ');
+  return out;
+};
+/** A built page's title (without the brand), meta description and robots flag, or null when it isn't built. */
+function pageMeta(c, p) {
+  const f = join(DIST, c, p, 'index.html');
+  if (!existsSync(f)) return null;
+  const html = readFileSync(f, 'utf8');
+  const pick = (re) => { const m = html.match(re); return m ? decodeHtml(m[1]).replace(/\s+/g, ' ').trim() : ''; };
+  return {
+    title: pick(/<title>([^<]*)<\/title>/).replace(/\s*\|\s*Audit(?:YourHome|YourBuilding)\s*$/, ''),
+    description: pick(/<meta name="description" content="([^"]*)"/),
+    html,
+  };
+}
+/** One llms.txt line for a page of site `c`: "- [title](url): description", or null when the page isn't built or is noindex. */
+function llmsLine(c, p, { extra = '', describe = true } = {}) {
+  if (!indexable[c].has(p)) return null;
+  const meta = pageMeta(c, p);
+  if (!meta) return null;
+  const desc = describe && meta.description && !STOCK_PHRASES.test(meta.description) ? noEmDash(meta.description) : '';
+  const tail = [extra, desc].filter(Boolean).join('. ');
+  return `- [${noEmDash(meta.title || p)}](${SITES[c].url}${p})${tail ? `: ${tail}` : ''}`;
+}
+const lcFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+function llmsTxtUs() {
+  const c = 'us';
+  const site = SITES[c];
+  const line = (p, o) => llmsLine(c, p, o);
+  const home = pageMeta(c, '/');
+  const tests = [...indexable.us].filter((p) => /^\/tests\/[^/]+\/$/.test(p) && p !== '/tests/screener/').sort();
+  const guides = [...indexable.us].filter((p) => /^\/buying-guides\/[^/]+\/$/.test(p)).sort();
+  const email = (home?.html.match(/href="mailto:([^"?]+@audityourhome\.com)"/) || [])[1];
+
+  const lines = [
+    '# AuditYourHome (United States)',
+    '',
+    home?.description ? `> AuditYourHome for the United States: ${lcFirst(noEmDash(home.description))}` : null,
+    '',
+    ['Canadian homes: https://audityourhome.ca/.', email ? `Contact: ${email}.` : null].filter(Boolean).join(' '),
+    '',
+    '## Rebates & programs',
+    '',
+    line('/programs/'),
+    line('/programs/states/'),
+    line('/programs/home-energy-rebates/'),
+    line('/programs/federal-tax-credits/'),
+    line('/programs/weatherization-assistance-program/'),
+    line('/programs/home-energy-score/'),
+    '',
+    '## Cities',
+    '',
+    line('/cities/'),
+    line('/cost/'),
+    '',
+    '## Find an auditor',
+    '',
+    line('/find/'),
+    line('/how-it-works/'),
+    line('/plan/'),
+    '',
+    '## Test your home',
+    '',
+    line('/tests/'),
+    line('/tests/screener/'),
+    ...tests.map((p) => line(p, { describe: false })),
+    '',
+    '## Heat pumps',
+    '',
+    line('/heat-pumps/'),
+    line('/heat-pumps/buying-guide/'),
+    line('/heat-pumps/picks/'),
+    line('/heat-pumps/vs-gas-furnace/'),
+    line('/heat-pumps/brands/'),
+    line('/heat-pumps/geothermal/'),
+    line('/heat-pumps/how-we-pick/'),
+    '',
+    '## Guides',
+    '',
+    line('/buying-guides/'),
+    ...guides.map((p) => line(p, { describe: false })),
+    '',
+    '## Optional',
+    '',
+    line('/issues/'),
+    line('/glossary/'),
+    line('/products/'),
+    line('/about/'),
+    `- [Sitemap](${site.url}/sitemap.xml): every public page`,
+    '',
+  ];
+  return finishLlms(lines);
+}
+
+function llmsTxtBu() {
+  const c = 'bu';
+  const site = SITES[c];
+  const line = (p, o) => llmsLine(c, p, o);
+  const home = pageMeta(c, '/');
+  // the site describes itself in its WebSite markup (BUILDING.description in src/config/building.ts)
+  let about = '';
+  for (const m of home?.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) ?? []) {
+    try {
+      const data = JSON.parse(m[1]);
+      const items = Array.isArray(data) ? data : data['@graph'] ?? [data];
+      about ||= items.find((it) => it['@type'] === 'WebSite')?.description ?? '';
+    } catch { /* not ours to judge here */ }
+  }
+  // the city pages the home page features, in its order
+  const featured = [...new Set([...(home?.html ?? '').matchAll(/href="(\/commercial-energy-audit\/[a-z0-9-]+\/)"/g)].map((m) => m[1]))];
+  const articles = [...indexable.bu].filter((p) => /^\/articles\/[^/]+\/$/.test(p)).sort();
+  const checked = (pageMeta(c, '/reporting-rules/')?.description.match(/Checked ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1];
+
+  const lines = [
+    '# AuditYourBuilding',
+    '',
+    about ? `> ${noEmDash(about)}` : home?.description ? `> ${noEmDash(home.description)}` : null,
+    '',
+    [
+      checked ? `The reporting rules and incentives were checked on ${checked}, each with its official page.` : null,
+      'A house or a single condo unit: https://audityourhome.ca/ (Canada) or https://audityourhome.com/ (United States).',
+      indexable.bu.has('/request/') ? `To ask for an introduction to one engineering firm or energy consultant: ${site.url}/request/.` : null,
+    ].filter(Boolean).join(' '),
+    '',
+    '## Commercial audits',
+    '',
+    line('/commercial-energy-audit/'),
+    ...featured.map((p) => line(p)),
+    '',
+    '## Audit levels',
+    '',
+    line('/audit-levels/'),
+    line('/apartments-condos/'),
+    line('/commercial-hvac/'),
+    '',
+    '## Reporting rules and incentives',
+    '',
+    line('/reporting-rules/'),
+    line('/incentives/'),
+    '',
+    '## Articles',
+    '',
+    line('/articles/'),
+    ...articles.map((p) => line(p)),
+    '',
+    '## Getting an audit',
+    '',
+    line('/how-it-works/'),
+    line('/request/'),
+    '',
+    '## Optional',
+    '',
+    line('/about/'),
+    `- [Sitemap](${site.url}/sitemap.xml): every public page`,
+    '',
+  ];
+  return finishLlms(lines);
 }
 
 // ---------------------------------------------------------------- build each site
@@ -360,8 +539,8 @@ for (const c of SITE_KEYS) {
     ].join('\n'),
   );
 
-  // llms.txt (Canadian site): a plain map of the pages AI assistants are most likely to need, every line from data
-  if (c === 'ca') writeFileSync(join(out, 'llms.txt'), llmsTxtCa());
+  // llms.txt: a plain map of the pages AI assistants are most likely to need, every line from data or the built pages
+  writeFileSync(join(out, 'llms.txt'), c === 'ca' ? llmsTxtCa() : c === 'us' ? llmsTxtUs() : llmsTxtBu());
 
   // 404.html at the publish root (Netlify's custom 404), from the site's 404 page
   const nf = join(out, '404', 'index.html');
