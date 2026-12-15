@@ -1062,3 +1062,19 @@ site: `building-audit-request`), then record every deploy ID here.
 - Deploy (Git-linked build of `cad6b93`): .com `6b2097f35646494d6cfe745b`. US-only, so .ca had nothing new. Checked on the .com
   permalink: home page sentence, map key and New York card at 1280 px; the Chicago 60614 plan at 500 px shows the
   "income-qualified" chip on the ComEd in-home assessment and on the Chicago Bungalow Association intake.
+
+## US metro rebates re-checked against a ChatGPT audit (2026-12-15, `d9661b1`; ChatGPT cross-review, Dave: "continue all the ChatGPT work")
+
+- Source: ChatGPT's `US_metro_rebate_audit_2026-12-14.md` (54 edits, 31 missing listings), saved as unverified claims in the
+  task notes (`us-rebates-queue.md`). Only claims confirmed on the utility's or state program's own page were applied.
+- Applied: Nicor insulation ended for new work Dec 12 (Chicago); BGE and Pepco Quick Home Energy Check-ups paused (Baltimore, DC);
+  Ameren CommunitySavers closed for 2026 (St. Louis); Con Ed HPWH back to $1,300 (the $1,500 promo ended Nov 30); NYSERDA Weather
+  Ready closed, with Comfort Ready Metro New York added; Dominion evaluation and HPWH ($250/$400) end Dec 31; BGE HPWH ends Dec 31;
+  MEA geothermal grant ended (the BGE loan line is unverified); LADWP/IID GO ZERO Phase 2 amounts and open status (LA, Riverside);
+  GA HEAR partly open; state status for WA (DOE approved Dec 2), OR (approved Nov 13), PA ("Coming Soon- Spring 2027"),
+  WV (launched Oct 5) and NH (Energy Saver NH open); PGE winter heat pump offer added (Portland). Nothing was removed.
+- Didn't hold up: Peoples Gas gas heat pumps were already listed. Not checked yet: Comfort Home closure, Colorado (state page
+  stale), Mass Save HPWH amounts, NH amounts, and most other edits and missing listings in the queue file.
+- Deploys (Git-linked build of `d9661b1`): .com `6b20b1e48212a5028c26bc81` (commit confirmed), .ca `6b20b1e47bb0738bd4e16aea`,
+  building `6b20b1e4b734a05b182967d4`. Checked live on .com via /switch/: Chicago, New York, Baltimore, Washington DC, Portland,
+  Atlanta show the new wording.
