@@ -1099,3 +1099,29 @@ site: `building-audit-request`), then record every deploy ID here.
 - Deploys (Git-linked build of `d241e93`, commit confirmed on all three): .ca `6b20caadd176dc448ff6c10c`, .com
   `6b20caad1e08b5ddc26d7a1d`, building `6b20caad7244ecaf0b3f832e`. Checked live: the article (one h1, no noindex, five sources)
   and the Fujitsu, Bosch, Daikin, Napoleon and Gree guide pages show the new range tables and model-number sections.
+
+## Weekly growth run, 2026-12-15 (portfolio-hq `runs/growth/2026-12-15/`)
+Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-linked deploys, all ready 2026-12-15 about 20:07 UTC:
+.ca `6b219d78d1f99f0b1dda96c4`, .com `6b219d78dc27bb3236f8b05e`, building `6b219d78f436bc570a1f1552` (21 redirect and 2 header rules on .ca).
+- `336fc22` program records: 12 of the 16 open Canadian records re-read at their official pages and dated 2026-12-15 (BC, Alberta, both
+  Home Renovation Savings records, Toronto HELP, CMHC, Manitoba, Rénoclimat, LogisVert, NB, NS, NL); National Heat Pump Rebate, CGHAP,
+  PEI and the territories kept their old dates (canada.ca and the others would not load from the workspace). BC Home Energy Improvement
+  Bonus kept open (the requirements for invoices from 2026-12-01 and BC Hydro still offer it, while Province-funded rebates are paused);
+  Edmonton CEIP open (first come, first served, intake paused after 150 pre-qualifications); NL TakeCharge Greener Homes paused; LogisVert
+  guide v1.11 allows other governments' grants. The .ca home (EN and FR) now says "Program facts checked against official pages between
+  September 28 and December 15, 2026" from the records, not `SITE.dataReviewDate`. Sources in the run folder (`audityourhome-build-A/sources.md`).
+- `72fbaeb` /favicon.ico and /apple-touch-icon.png on all three sites (per site, from postbuild), and a new /llms.txt on .ca written by postbuild
+  from data. The .ico had answered the 404 page 1,986 times in the 7 days before (mostly Edge's new-tab page).
+- `ce477f6` US: 11 year-end records carry `ends: 2026-12-31` (each confirmed on its own page; the card's 34 could not be reproduced, its own
+  pattern finds 28) and US page stamps come from the records' own dates. **"Ended" appears only in a build on or after 2027-01-01: push or
+  trigger a build in the first days of January.** Before that build, drop the BGE end date if Maryland's PSC extends it; Nicor applications
+  run to 2027-01-31.
+- `56c4933`, `df1bb61` /articles/heat-pump-rebates-canada/: one "as of December 15, 2026" answer first, province table "Status as of December 15,
+  2026", "Edited by David Bussell · Updated ..." and a Person author in the schema (opt-in per article record).
+- `0d43b97` /programs/national-heat-pump-rebate/ (and the French twin) opens with "Can I apply now? Not yet", then "Check that your heat pump is
+  on the list"; every program page (22 EN, 3 FR) prints "Checked by David Bussell on <date>" with Article schema and dateModified =
+  lastVerified. The federal record keeps 2026-11-07 because canada.ca did not load; the page says so.
+- Left for follow-up orders (portfolio-hq queue): Nova Scotia oil-to-heat-pump record still says "closed July 2" while its page shows extra
+  spots through partner contractors; LogisVert "$54,000" geothermal cap and "November 26, 2025" ENERGY STAR date still on several data files and
+  three brand guides though not on today's LogisVert page; the Toronto/Ontario article's old income limits and Ottawa "waitlisted"; "eight-year"
+  on the federal page; the four records not re-read; the Mass Save record URL 404s; SCE ESA takes no new projects; the DOEE record quotes Dominion.
