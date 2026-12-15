@@ -5,8 +5,9 @@
 //   dist/bu/**  →  dist-bu/   audityourbuilding.com (commercial and multi-unit buildings, Canada; since 2026-11-04)
 //
 // Each site gets the shared assets (everything in dist/ outside ca/, us/ and bu/; the building site gets only the
-// ones its own pages use), its pages at the root, its own sitemap.xml (+ sitemap-index.xml), robots.txt, 404.html and
-// the Netlify _redirects file. The two home sites also get cross-domain hreflang links between twin pages. The US site's rules also send visitors from Canada to the
+// ones its own pages use), its pages at the root, its own sitemap.xml (+ sitemap-index.xml), robots.txt, 404.html,
+// favicon.ico and apple-touch-icon.png (since 2026-12-15, from tools/icons/), and the Netlify _redirects file; the
+// Canadian site also gets /llms.txt, written from the program data and its built pages. The two home sites also get cross-domain hreflang links between twin pages. The US site's rules also send visitors from Canada to the
 // Canadian twin of a page (unless they chose the US site: ayh_site cookie, set by /switch/), send the
 // old Canadian addresses on audityourhome.com to audityourhome.ca, and redirect audityourhouse.com.
 // The Canadian site never redirects by country: Googlebot crawls from the US and would never see it.
@@ -62,6 +63,13 @@ const movedToBuildingRules = () =>
 const SPARE_DOMAINS = ['audityourhouse.com', 'www.audityourhouse.com'];
 const CHOICE_COOKIE = 'ayh_site';
 const other = (c) => (c === 'ca' ? 'us' : 'ca');
+/** Each site's icons, rendered from its SVG by tools/icons/make-icons.py (Netlify's build has no SVG renderer). */
+const ICON_SET = { ca: 'home', us: 'home', bu: 'building' };
+const ICON_FILES = [
+  ['favicon.ico', 'favicon.ico'],
+  ['apple-touch-icon.png', 'apple-touch-icon.png'],
+  ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png'],
+];
 
 // A Netlify build knows which site it is building (SITE_NAME); netlify.toml / netlify.ca.toml say which
 // one they are for (AYH_SITE). Refuse to build the wrong site's config into a site.
@@ -142,6 +150,108 @@ const homeUsed = new Set([...assetsUsedBy(join(DIST, 'ca')), ...assetsUsedBy(joi
 const buildingOnly = new Set([...assetsUsedBy(join(DIST, 'bu'))].filter((rel) => !homeUsed.has(rel)));
 const toRel = (abs) => abs.slice(DIST.length).split(sep).join('/');
 
+// ---------------------------------------------------------------- llms.txt (audityourhome.ca)
+/**
+ * /llms.txt for the Canadian site (https://llmstxt.org/): one line per page that answers the questions people ask
+ * assistants about audits and rebates in Canada. Nothing is typed by hand: program names, statuses and check dates come
+ * from src/data/programs.json, page titles from the built pages, and counts from the pages the build produced. A page
+ * that isn't built or is noindex is left out.
+ */
+function llmsTxtCa() {
+  const site = SITES.ca;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+  const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'");
+  const has = (p) => indexable.ca.has(p);
+  const titleOf = (p) => {
+    const f = join(DIST, 'ca', p, 'index.html');
+    if (!existsSync(f)) return null;
+    const m = readFileSync(f, 'utf8').match(/<title>([^<]*)<\/title>/);
+    return m ? decode(m[1]).replace(/\s*\|\s*AuditYourHome\s*$/, '').trim() : null;
+  };
+  const link = (p, extra = '') => (has(p) ? `- [${titleOf(p) ?? p}](${site.url}${p})${extra}` : null);
+  const under = (prefix) => [...indexable.ca].filter((p) => p.startsWith(prefix) && p !== prefix).sort();
+
+  const programs = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'programs.json'), 'utf8'));
+  const STATUS = { active: 'Open', 'active-limited': 'Open, limits apply', announced: 'Announced, not open yet', paused: 'Paused', closed: 'Closed' };
+  const ORDER = ['active', 'active-limited', 'announced', 'paused', 'closed'];
+  const shown = programs.filter((p) => has(`/programs/${p.slug}/`)).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+  const open = shown.filter((p) => ['active', 'active-limited'].includes(p.status)).length;
+  const dates = programs.map((p) => p.lastVerified).filter(Boolean).sort();
+  const [first, last] = [dates[0], dates[dates.length - 1]];
+  const range = first === last ? `on ${longDate(first)}`
+    : first.slice(0, 4) === last.slice(0, 4) ? `between ${longDate(first).replace(/, \d{4}$/, '')} and ${longDate(last)}`
+    : `between ${longDate(first)} and ${longDate(last)}`;
+
+  const brandGuides = under('/heat-pumps/brands/').filter((p) => /^\/heat-pumps\/brands\/[^/]+\/$/.test(p));
+  const calcHubs = under('/calculators/').filter((p) => /^\/calculators\/[^/]+\/$/.test(p));
+  const cityCount = (hub) => under(hub).filter((p) => p.split('/').length === 5).length;
+  const provinces = under('/provinces/').filter((p) => /^\/provinces\/[^/]+\/$/.test(p));
+  const cities = under('/cities/').filter((p) => /^\/cities\/[^/]+\/$/.test(p));
+
+  const lines = [
+    '# AuditYourHome (Canada)',
+    '',
+    '> The plain-language guide to home energy audits and rebates in Canada: what an EnerGuide evaluation is and costs, how to find an NRCan-registered energy advisor, and which rebate programs are open in each province, each checked against its official page.',
+    '',
+    `Program facts were checked against official pages ${range}; each program page shows its own date, status and sources. US homes: https://audityourhome.com/. Commercial and multi-unit buildings: https://audityourbuilding.com/.`,
+    '',
+    '## Rebates and programs',
+    '',
+    link('/programs/', `: ${shown.length} programs, ${open} open now`),
+    ...shown.map((p) => link(`/programs/${p.slug}/`, `: ${STATUS[p.status] ?? p.status}, checked ${longDate(p.lastVerified)}`)),
+    link('/updates/'),
+    '',
+    '## Heat pumps',
+    '',
+    link('/articles/heat-pump-rebates-canada/'),
+    link('/heat-pumps/rebate-eligible-brands/'),
+    link('/heat-pumps/buying-guide/'),
+    link('/heat-pumps/picks/'),
+    link('/heat-pumps/vs-gas-furnace/'),
+    brandGuides.length ? link('/heat-pumps/brands/', `: ${brandGuides.length} brand buyer's guides`) : null,
+    '',
+    '## Buying guides',
+    '',
+    link('/buying-guides/'),
+    ...under('/buying-guides/').filter((p) => p.split('/').length === 4).map((p) => link(p)),
+    '',
+    '## Calculators',
+    '',
+    link('/calculators/'),
+    ...calcHubs.map((p) => link(p, cityCount(p) ? `: ${cityCount(p)} city pages` : '')),
+    '',
+    '## Places',
+    '',
+    link('/provinces/', provinces.length ? `: ${provinces.length} province and territory pages` : ''),
+    link('/cities/', cities.length ? `: ${cities.length} cities` : ''),
+    '',
+    '## Getting an audit',
+    '',
+    link('/plan/'),
+    link('/find/'),
+    link('/how-it-works/'),
+    '',
+    '## En français',
+    '',
+    link('/fr/'),
+    link('/fr/programmes/'),
+    '',
+  ];
+  // drop the lines for pages that weren't built, and any section left with no lines
+  const kept = lines.filter((l) => l !== null);
+  const out = [];
+  for (let i = 0; i < kept.length; i++) {
+    if (kept[i].startsWith('## ')) {
+      let j = i + 1;
+      while (j < kept.length && kept[j] === '') j++;
+      if (j >= kept.length || kept[j].startsWith('## ')) { i = j - 1; continue; }
+    }
+    out.push(kept[i]);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+}
+
 // ---------------------------------------------------------------- build each site
 const summary = [];
 for (const c of SITE_KEYS) {
@@ -170,6 +280,13 @@ for (const c of SITE_KEYS) {
     }
   }
   cpSync(join(DIST, c), out, { recursive: true });
+
+  // favicon.ico and the apple-touch icons at the root: browsers and Edge's new-tab page ask for them whether or not a page links them
+  for (const [from, to] of ICON_FILES) {
+    const src = join(ROOT, 'tools', 'icons', ICON_SET[c], from);
+    if (!existsSync(src)) { console.error(`postbuild: missing ${src.slice(ROOT.length + 1)} (run python3 tools/icons/make-icons.py)`); process.exitCode = 1; continue; }
+    cpSync(src, join(out, to));
+  }
 
   // hreflang between the home sites' twins (both carry both links), stripping the English links the build left.
   // The layout's own fr-CA/en-CA pair (a French page under /fr/ and its English twin, Canadian site only) is kept:
@@ -242,6 +359,9 @@ for (const c of SITE_KEYS) {
       '',
     ].join('\n'),
   );
+
+  // llms.txt (Canadian site): a plain map of the pages AI assistants are most likely to need, every line from data
+  if (c === 'ca') writeFileSync(join(out, 'llms.txt'), llmsTxtCa());
 
   // 404.html at the publish root (Netlify's custom 404), from the site's 404 page
   const nf = join(out, '404', 'index.html');
