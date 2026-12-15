@@ -10,9 +10,12 @@ import { organizationSchema, faqSchema } from '../../lib/schema';
 import { providers, regions } from '../../lib/data';
 import { PROVINCE_BOOKING, openPrograms, STATUS_CHIP } from '../../lib/find';
 import { JOURNEY_LABELS } from '../../lib/journey';
+import { PROGRAMS_CHECKED_EN } from '../../lib/program-dates';
 
 const title = 'AuditYourHome — find a certified home energy auditor in Canada';
-const description = SITE.description;
+/** The home page's own description, short enough to show in full in search results; SITE.description still feeds the Organization schema. */
+const description =
+  'Find NRCan-registered energy advisors in Canada, see what an energy audit costs, and check which home energy rebates are open now in your province.';
 
 const featuredProviders = providers.filter((p) => ['windfall-ecology-centre', 'the-energuy', 'reep-green-solutions'].includes(p.slug));
 /** One compact card per province or territory: its first two open programs. */
@@ -33,7 +36,7 @@ const faqs = [
   },
   {
     q: 'Is the Canada Greener Homes Grant still available?',
-    a: 'No — it closed to new applicants in February 2024, and the interest-free Greener Homes Loan closed October 1, 2025. Plenty of websites still advertise both. A new federal National Heat Pump Rebate ($2,000, or up to $10,000 below the median income, for cold-climate heat pumps) was announced October 8, 2026 and is expected to open early in 2027. Today the live money is provincial: see the rebates by province on this page and our program tracker for what’s verified as of ' + SITE.dataReviewDate + '.',
+    a: 'No. It closed to new applicants in February 2024, and the interest-free Greener Homes Loan closed October 1, 2025. Plenty of websites still advertise both. A new federal National Heat Pump Rebate ($2,000, or up to $10,000 below the median income, for cold-climate heat pumps) was announced October 8, 2026 and is expected to open early in 2027. Today the live money is provincial: see the rebates by province on this page and our program tracker, where each program shows the date we last checked it against its official page (between ' + PROGRAMS_CHECKED_EN + ').',
   },
 ];
 
@@ -77,7 +80,7 @@ const quickPrivacy = ACCOUNTS_ENABLED
         </p>
         <ul class="trust-list">
           <li>Every provider is a licensed service organization — no sales-pitch "free audits"</li>
-          <li>Program data verified against official pages · last review {SITE.dataReviewDate}</li>
+          <li>Program facts checked against official pages between {PROGRAMS_CHECKED_EN}</li>
           <li>Free planner: what your home needs, what it saves, before anyone visits</li>
         </ul>
       </div>

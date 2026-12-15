@@ -252,15 +252,15 @@
       "status": "open",
       "kind": "flat",
       "rate": 100,
-      "cap": 125,
+      "cap": 100,
       "fuels": null,
       "fuelText": null,
-      "amount": "Get a $125 smart thermostat rebate (instant code, or upload your receipt).",
-      "basis": "$100 used because the program FAQ and Save on Energy's landing page still say $100; the dedicated thermostat page says $125.",
+      "amount": "Get a $100 smart thermostat rebate (instant code, or upload your receipt).",
+      "basis": "$100, as the program's smart thermostat page says (read December 15, 2026; it showed $125 in October).",
       "conditions": "One per household — not if you've already had a smart thermostat rebate, discount or device from Enbridge Gas, Save on Energy or Home Renovation Savings. Enbridge gas-heated home, or a home on the Ontario grid that heats or cools electrically (Cornwall Electric excluded). Single/semi-detached, row/townhome or mobile home on a permanent foundation. Instant code at The Home Depot (in-store) or online at Best Buy, Copeland Sensi, ecobee or Mysa; or buy anywhere and upload the…",
-      "deadline": "Upload receipt within 60 days of purchase. No end date shown; our earlier 'buy, install and activate by Dec 31, 2026' was not found on today's pages.",
+      "deadline": "Upload receipt within 60 days of purchase. No end date shown on the program's page (read December 15, 2026).",
       "source": "https://www.homerenovationsavings.ca/without-assessment/smart-thermostat",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "assessment": [
@@ -320,7 +320,7 @@
      "name": "Toronto Home Energy Loan Program (HELP)",
      "city": "toronto",
      "amount": "Up to $125,000, or 10% of the property's current value assessment if less (including interest and fees)",
-     "interestRate": "Fixed rates \"valid until September 30, 2026\": 3.34% (5 yr), 4.01% (10 yr), 4.46% (15 yr), 4.75% (20 yr); 2% administrative charge. No newer table was posted on Oct 8, 2026.",
+     "interestRate": "Fixed rates valid until December 31, 2026: 3.83% (5 yr), 4.43% (10 yr), 4.85% (15 yr), 5.12% (20 yr); 2% administrative charge (City page modified December 7, 2026, read December 15, 2026).",
      "status": "open",
      "source": "https://www.toronto.ca/services-payments/water-environment/environmental-grants-incentives/home-energy-loan-program-help/"
     },
@@ -392,7 +392,7 @@
   },
   "QC": {
    "name": "Quebec",
-   "summary": "Rénoclimat changed on October 1, 2026: the evaluation is now optional, insulation is paid per square foot with house caps, windows must be ENERGY STAR Most Efficient ($300 each), and doors, air sealing and HRVs dropped out. Heat pumps are Hydro-Québec LogisVert's territory (no audit). Hydro-Québec's roof insulation + caulking grant ($1,500) is still listed for electrically heated houses.",
+   "summary": "Rénoclimat changed on October 1, 2026: the evaluation is now optional, insulation is paid per square foot with house caps, windows must be ENERGY STAR Most Efficient ($300 each), and doors, air sealing and HRVs dropped out. Heat pumps are Hydro-Québec LogisVert's territory (no audit). Hydro-Québec's roof insulation + caulking grant ($1,500, electrically heated houses) is being withdrawn: the work must be done by March 1, 2027.",
    "measures": {
     "attic": [
      {
@@ -427,12 +427,12 @@
        "electricity"
       ],
       "fuelText": "electricity (main heating source)",
-      "amount": "Hydro‑Québec provides grants in the amount of $1,500 for roof insulation and caulking work when all Program requirements are met.",
+      "amount": "Hydro‑Québec provides grants in the amount of $1,500 for roof insulation and caulking work when all Program requirements are met. The measure is being withdrawn: the work must be done by March 1, 2027.",
       "basis": null,
       "conditions": "Houses (single-family, semi-detached, row, mobile, four-season cottage) that use electricity as the main heating source. Roof insulation must reach RSI 8.8 (R-50) over 100% of the roof, and caulking must cover windows, exterior doors, patio doors, attic hatches, range hoods, bathroom fans, electrical outlets and fireplaces. Both parts are required. RBQ-licensed contractors (subclass 7.0). Grant can't exceed 100% of pre-tax cost. Apply through the LogisVert portal within nine…",
-      "deadline": "Apply within 9 months of the work.",
+      "deadline": "Work done by March 1, 2027 at the latest; apply within 9 months of the work.",
       "source": "https://www.hydroquebec.com/data/logisvert/logisvert-guide-participation-residentiel-en.pdf?v=20260910",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "walls": [
@@ -636,7 +636,7 @@
     ]
    },
    "measureNotes": {
-    "airSealing": "\"Amélioration de l'étanchéité\" is \"Non admissible\" under Rénoclimat from October 1, 2026 (it paid $400/$600/$800 before). Air sealing now earns money only inside Hydro-Québec's roof insulation + caulking bundle ($1,500, electrically heated houses) or for Rénoclimat transition participants.",
+    "airSealing": "\"Amélioration de l'étanchéité\" is \"Non admissible\" under Rénoclimat from October 1, 2026 (it paid $400/$600/$800 before). Air sealing now earns money only inside Hydro-Québec's roof insulation + caulking bundle ($1,500, electrically heated houses, work done by March 1, 2027) or for Rénoclimat transition participants.",
     "doors": "\"Remplacement de portes: Non admissible\" from October 1, 2026 (was $150 per door). Glass patio doors count as windows ($300).",
     "hpwh": "No HPWH grant found in LogisVert's current measure list (roof insulation and caulking, induction range, heat-pump dryer, heat pump, geothermal replacement, pool pump, solar) or in Rénoclimat.",
     "thermostat": "Hydro-Québec offers no thermostat purchase grant we could find; its modest-income stream gave free smart thermostats but registration for 2026–2027 has ended."
@@ -654,7 +654,7 @@
   },
   "BC": {
    "name": "British Columbia",
-   "summary": "Market-rate rebates come from the Home Renovation Rebate Program. Insulation, windows and doors are open to most heating fuels. In our 13 BC cities, heat pump rebates are mainly for electrically heated homes; FortisBC gas customers can get $4,000 for a dual-fuel system (a heat pump paired with a gas furnace, replacing a furnace at least 15 years old), and the Province-funded rebates for full switches from gas, propane or oil (northern BC, and the income-qualified program) have not been accepting applications since December 1, 2026. The requirements changed for invoices dated on or after October 15, 2026, so confirm amounts before you buy.",
+   "summary": "Market-rate rebates come from the Home Renovation Rebate Program. Insulation, windows and doors are open to most heating fuels. In our 13 BC cities, heat pump rebates are mainly for electrically heated homes; FortisBC gas customers can get $4,000 for a dual-fuel system (a heat pump paired with a gas furnace, replacing a furnace at least 15 years old), and the Province-funded rebates for full switches from gas, propane or oil (northern BC, and the income-qualified program) have not been accepting applications since December 1, 2026. The requirements for invoices dated on or after December 1, 2026 keep the same insulation, window, heat pump and water heater amounts (checked December 15, 2026).",
    "measures": {
     "attic": [
      {
@@ -669,10 +669,10 @@
       "fuelText": null,
       "amount": "Attic—flat and cathedral ceiling: $0.02 x R-value added x sq ft; minimum R12 added; rebate maximum $900.",
       "basis": "e.g., 1,000 sq ft topped up from R-12 to R-50 (R-38 added) = $760.",
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "minRAdded": 12
      }
     ],
@@ -689,10 +689,10 @@
       "fuelText": null,
       "amount": "Exterior wall cavities: $0.09 x R-value added x sq ft (minimum R12 added), maximum $1,200. Exterior wall sheathing: $0.09 x R-value added x sq ft (minimum R3.8 added), maximum $1,200.",
       "basis": "e.g., 1,000 sq ft of wall cavity filled with R-12 = $1,080.",
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "minRAddedByOption": {
        "dense": 12,
        "exterior": 3.8
@@ -712,10 +712,10 @@
       "fuelText": null,
       "amount": "Basement/crawlspace walls: $0.09 x R-value added x sq ft (minimum R10 added), maximum $1,200. Other (exposed floor, floor over crawlspace, basement header): $0.07 x R-value added x sq ft (minimum R20), maximum $1,000. One rebate for basement/crawlspace walls or floor over crawlspace.",
       "basis": "e.g., 800 sq ft of basement wall with R-12 added = $864.",
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "minRAdded": 10
      }
     ],
@@ -733,10 +733,10 @@
       "fuelText": null,
       "amount": "Tier 2 window/door: $100 each; U-Factor 1.22 W/m²-K or less; rebate maximum $2,000.",
       "basis": null,
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "windowReq": "energyStar"
      }
     ],
@@ -755,10 +755,10 @@
       "fuelText": "electricity",
       "amount": "Air source heat pump, convert from electric — Whole home heating: $4,000 (FortisBC and BC Hydro).",
       "basis": null,
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "scope": "whole"
      },
      {
@@ -775,10 +775,10 @@
       "fuelText": "electricity",
       "amount": "Air source heat pump, convert from electric — Partial home heating: $1,500 (FortisBC and BC Hydro).",
       "basis": null,
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "scope": "partial"
      },
      {
@@ -796,10 +796,10 @@
       "fuelText": "natural gas (FortisBC), or FortisBC piped propane in Revelstoke",
       "amount": "Heat pump paired with a gas furnace (dual fuel): $4,000.",
       "basis": null,
-      "conditions": "FortisBC natural gas or Revelstoke piped-propane customers replacing a furnace at least 15 years old, under the requirements for invoices dated on or after October 15, 2026. The heat pump must be on the Qualified Heat Pump Product List with an AHRI reference covering the outdoor unit, indoor unit and furnace, sized with a program-approved heat-load calculation, and installed by a licensed gas contractor in the Home Performance Contractor Network. Better Homes BC's own dual-fuel page still shows an older, higher offer, so confirm before you buy.",
+      "conditions": "FortisBC natural gas or piped-propane customers replacing a gas or piped-propane furnace at least 15 years old, for installations completed on or after October 15, 2026 (also in the requirements for invoices from December 1, 2026). The heat pump must be on the Qualified Heat Pump Product List with an AHRI reference covering the outdoor unit, indoor unit and furnace, sized with a program-approved heat-load calculation, and installed by a licensed gas contractor in the Home Performance Contractor Network. FortisBC says this rebate can't be combined with other FortisBC, provincial or federal rebates.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://fortisbc.com/rebates/home/dual-fuel-heating-system-rebate--electric-heat-pump-combined-with-gas-furnace",
-      "checked": "2026-10-19",
+      "checked": "2026-12-15",
       "scope": "whole"
      },
      {
@@ -858,10 +858,10 @@
       "fuelText": "electric water heating",
       "amount": "Electric heat pump water heater, convert from electric: $1,000.",
       "basis": null,
-      "conditions": "Rules for invoices dated May 15 to October 14, 2026 (new requirements apply from October 15, 2026; confirm the current amount). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home primarily heated by BC Hydro, FortisBC or eligible municipal electricity, FortisBC/Pacific Northern Gas natural gas or pipe-propane, tank propane or oil (wood-heated homes only qualify for a heat pump water heater). Licensed…",
+      "conditions": "Rules for invoices dated on or after December 1, 2026, with the same amounts as before (rebates funded by the Province are paused; BC Hydro and FortisBC rebates continue). Year-round primary residence at least 12 months old (detached, secondary suite, mobile on foundation, individually metered duplex/triplex/row/townhome or small multiplex); condos and apartments excluded. Home on a BC Hydro, FortisBC or eligible municipal electricity account, or a FortisBC natural gas or piped-propane account, and heated mainly by one of them (wood-heated homes only qualify for a heat pump water heater). Licensed contractor; heat pumps and insulation need a Home Performance Contractor Network member. No self-installs.",
       "deadline": "Apply within 6 months of invoice.",
       "source": "https://betterhomesbc.ca/learn-about-programs/home-renovation-rebate-program/home-renovation-rebate-program-requirements/",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "thermostat": [
@@ -888,7 +888,7 @@
     "assessment": []
    },
    "measureNotes": {
-    "airSealing": "No air sealing rebate in the Home Renovation Rebate requirements for invoices dated May 15 to October 14, 2026; check the October 15 update.",
+    "airSealing": "No air sealing rebate in the Home Renovation Rebate requirements for invoices dated on or after December 1, 2026.",
     "ashp": "Homes in our 13 BC cities heated by gas, propane or oil get no market-rate rebate for a full switch to a heat pump; FortisBC gas customers can get $4,000 for a dual-fuel system, and the income-qualified Energy Savings Program is paused to new applications (Better Homes BC, checked December 9, 2026).",
     "gshp": "No ground-source rebate appears in the current Home Renovation Rebate or Energy Savings Program requirements.",
     "hpwh": "Gas water heaters in southern BC: no market-rate HPWH rebate; the income-qualified Energy Savings Program is paused to new applications (checked December 9, 2026).",
@@ -958,7 +958,7 @@
     "assessment": []
    },
    "measureNotes": {
-    "all": "No provincial rebate program for these measures. The alberta.ca 'energy-efficiency-programs' page our data cited now returns 404. Edmonton's environmental incentives page lists only CEIP financing for homes (no cash rebates). The federal OHPA, which NRCan delivered directly in Alberta, closed July 31, 2026.",
+    "all": "No provincial rebate program for these measures. The Utilities Consumer Advocate's list of programs (read December 15, 2026) names only SHARP, low-interest home equity loans of up to $40,000 for seniors. Edmonton's CEIP page says the City has no residential rebates. The federal OHPA, which NRCan delivered directly in Alberta, closed July 31, 2026.",
     "attic": "See measureNotes.all.",
     "walls": "See measureNotes.all.",
     "basement": "See measureNotes.all.",
@@ -987,9 +987,9 @@
     {
      "name": "Clean Energy Improvement Program — Edmonton",
      "city": "edmonton",
-     "amount": "Up to 100% of eligible costs",
+     "amount": "Minimum $3,000, up to $50,000 (up to 100% of eligible costs)",
      "interestRate": "6.00% fixed",
-     "status": "waitlist",
+     "status": "open",
      "source": "https://www.edmonton.ca/city_government/environmental_stewardship/clean-energy-improvement-program"
     },
     {
@@ -1255,9 +1255,9 @@
      "name": "Manitoba Hydro Home Energy Efficiency Loan",
      "city": null,
      "amount": "Minimum $500; maximum $12,500 for all loans per residence",
-     "interestRate": "6.20% (O.A.C.) for the first 5 years",
+     "interestRate": "6.70% (O.A.C.) for the first 5 years",
      "status": "open",
-     "source": "https://www.hydro.mb.ca/account/loans/home-energy-efficiency-loan/"
+     "source": "https://www.hydro.mb.ca/your_home/residential_loan/"
     },
     {
      "name": "Efficiency Manitoba ground source heat pump payment plan",
@@ -2164,7 +2164,7 @@
   },
   "NT": {
    "name": "Northwest Territories",
-   "summary": "The Arctic Energy Alliance (AEA) pays insulation rebates and 50% of programmable thermostat costs, and subsidizes EnerGuide evaluations. No current residential heat pump, window or HPWH rebate is listed, and AEA no longer rebates fossil-fuel systems.",
+   "summary": "The Arctic Energy Alliance (AEA) pays insulation rebates and 50% of programmable thermostat costs, and subsidizes EnerGuide evaluations. No current residential heat pump, window or HPWH rebate is listed. For 2026/27 it also rebates wood and pellet stoves (100% up to $5,000) and high-efficiency oil and propane furnaces and boilers (50% up to $9,000).",
    "measures": {
     "attic": [
      {
@@ -2182,7 +2182,7 @@
       "conditions": "NWT residents; rules in AEA's Residential Insulation Rebate Application Form (not retrieved). Rebates are first-come, first-served within the April 1, 2026 – March 31, 2027 year.",
       "deadline": "2026/27 program year ends March 31, 2027.",
       "source": "https://aea.nt.ca/program/energy-efficient-products/",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "walls": [
@@ -2201,7 +2201,7 @@
       "conditions": "As above.",
       "deadline": "2026/27 program year.",
       "source": "https://aea.nt.ca/program/energy-efficient-products/",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "basement": [
@@ -2220,7 +2220,7 @@
       "conditions": "As above.",
       "deadline": "2026/27 program year.",
       "source": "https://aea.nt.ca/program/energy-efficient-products/",
-      "checked": "2026-10-08"
+      "checked": "2026-12-15"
      }
     ],
     "airSealing": [],
@@ -2244,7 +2244,7 @@
       "conditions": "Up to 5 per year for individuals; apply within 3 months of purchase; installed in the NWT. Smart thermostats aren't named separately.",
       "deadline": "Apply within 3 months of purchase.",
       "source": "https://aea.nt.ca/program/energy-efficient-products/",
-      "checked": "2026-10-08",
+      "checked": "2026-12-15",
       "pct": 0.5,
       "perCount": true
      }
@@ -2266,7 +2266,7 @@
     "amount": 200,
     "note": "$200 + GST for a single family house.",
     "source": "https://aea.nt.ca/program/home-energy-evaluations/",
-    "checked": "2026-10-08"
+    "checked": "2026-12-15"
    },
    "cityCaveats": {},
    "financing": []

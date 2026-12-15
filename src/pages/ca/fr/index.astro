@@ -8,21 +8,26 @@ import Photo from '../../../components/Photo.astro';
 import ThermalCompare from '../../../components/ThermalCompare.astro';
 import EraBar from '../../../components/EraBar.astro';
 import FrLeadForm from '../../../components/fr/FrLeadForm.astro';
-import { SITE } from '../../../config/site';
 import { organizationSchema, faqSchema } from '../../../lib/schema';
-import { VILLES, VILLES_CHECKED, n, dateFr } from '../../../lib/fr/villes';
+import { VILLES, VILLES_CHECKED, n } from '../../../lib/fr/villes';
 import programmes from '../../../data/fr/programmes.json';
+import { PROGRAMS_CHECKED_FR } from '../../../lib/program-dates';
 
 const title = 'AuditYourHome en français — évaluation énergétique, subventions et conseillers au Québec';
 const description =
   'Trouvez un conseiller en efficacité énergétique reconnu par RNCan, sachez ce que votre maison a besoin avant de dépenser, et obtenez les subventions vraiment en vigueur au Québec : Rénoclimat, LogisVert et la remise fédérale pour les thermopompes.';
-const revue = dateFr(SITE.dataReviewDateISO);
+/** Rénoclimat and LogisVert each carry their own check date (fr/programmes.json, kept in step with programs.json). */
+const verifie = (slug: string) => programmes.programmes.find((p) => p.slug === slug)?.verifie ?? '';
+const [renoVerifie, logisVerifie] = [verifie('renoclimat'), verifie('logisvert')];
+const quebecVerifie = renoVerifie === logisVerifie
+  ? `Rénoclimat et LogisVert, vérifiés le ${renoVerifie}`
+  : `Rénoclimat (vérifié le ${renoVerifie}) et LogisVert (vérifié le ${logisVerifie})`;
 
 const faqs = [
   { q: 'Combien coûte une évaluation énergétique au Québec?', a: 'Le prix est fixé par l’organisme de services depuis que Rénoclimat a cessé de fixer un tarif de 150 $ le 1er octobre 2026; demandez deux ou trois prix et vérifiez que le test d’infiltrométrie est compris. Rénoclimat rembourse jusqu’à 500 $ si vous réclamez ensuite une mesure admissible, et LogisVert n’exige aucune évaluation.' },
   { q: 'L’évaluation est-elle obligatoire pour les subventions?', a: 'Plus au Québec : Rénoclimat l’a rendue facultative le 1er octobre 2026, LogisVert n’en a jamais exigé, et la remise fédérale pour les thermopompes n’en demande pas. Elle reste la meilleure façon de savoir quoi faire en premier et de dimensionner une thermopompe pour la maison isolée; dans d’autres provinces, plusieurs programmes l’exigent encore.' },
   { q: 'Qui fait vraiment l’évaluation?', a: 'Un conseiller en efficacité énergétique enregistré qui travaille pour un organisme de services autorisé par Ressources naturelles Canada (RNCan). Chaque organisme que nous nommons est autorisé par RNCan; nous ne présentons pas les vendeurs de panneaux solaires ou de chauffage comme des « évaluateurs ».' },
-  { q: 'La Subvention canadienne pour des maisons plus vertes existe-t-elle encore?', a: `Non : elle a fermé aux nouvelles demandes en février 2024, et le prêt sans intérêt a cessé de prendre des demandes le 1er octobre 2025. Bien des sites l’annoncent encore. Un nouveau Programme national de remise pour les thermopompes (2 000 $, ou jusqu’à 10 000 $ au revenu médian ou moins) ouvre au début de 2027, et les thermopompes installées depuis le 1er novembre 2026 comptent. Aujourd’hui, l’argent en vigueur est québécois : Rénoclimat et LogisVert, vérifiés le ${revue}.` },
+  { q: 'La Subvention canadienne pour des maisons plus vertes existe-t-elle encore?', a: `Non : elle a fermé aux nouvelles demandes en février 2024, et le prêt sans intérêt a cessé de prendre des demandes le 1er octobre 2025. Bien des sites l’annoncent encore. Un nouveau Programme national de remise pour les thermopompes (2 000 $, ou jusqu’à 10 000 $ au revenu médian ou moins) ouvre au début de 2027, et les thermopompes installées depuis le 1er novembre 2026 comptent. Aujourd’hui, l’argent en vigueur est québécois : ${quebecVerifie}.` },
 ];
 const schema = [organizationSchema(), faqSchema(faqs)];
 const tests = [
@@ -50,7 +55,7 @@ const tests = [
         </p>
         <ul class="trust-list">
           <li>Chaque organisme nommé est autorisé par RNCan : pas d’« évaluation gratuite » qui cache une vente</li>
-          <li>Données sur les programmes vérifiées sur les pages officielles · dernière revue le {revue}</li>
+          <li>Données sur les programmes vérifiées sur les pages officielles {PROGRAMS_CHECKED_FR}</li>
           <li>Planificateur gratuit : ce que la maison a besoin et ce qu’elle économise, avant toute visite</li>
         </ul>
       </div>
