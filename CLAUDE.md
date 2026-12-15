@@ -1035,3 +1035,18 @@ site: `building-audit-request`), then record every deploy ID here.
 ## Standards
 - Check every change at 375px and at 1280px+ before saying done.
 - Keep the SEO basics (title, description, canonical, Open Graph, sitemap, `robots.txt`) intact.
+
+## Program review dates and the older-refrigerant COP (2026-12-15, `6a5a289`; core sites review, Dave: "Yes, put it live")
+
+- The footer (EN and FR), the programs tracker intro and the local switcher said program facts were reviewed on one date (Oct 2),
+  while each program in `programs.json` carries its own later `lastVerified`. They now give the range, built by
+  `src/lib/program-dates.ts` from that file, so it moves when programs are re-checked. `SITE.dataReviewDate` still dates the
+  test guides, which were verified then.
+- Brand pages and the hub's brands table quoted a best COP at 5°F from an R-410A model (Mitsubishi Electric 3.28) while the model
+  tables show only R-454B and R-32 (best 2.70 in Canada). `BrandPage.astro` now says when the headline is an R-410A model and gives
+  the newer-refrigerant best (from `st.top` where `st.topA2L`); the hub's brands-table intro says the figures include R-410A.
+  A cleaner fix is a `bestCop5A2L` field in `tools/heatpumps/build_estar.py` at the next ENERGY STAR refresh.
+- The Ontario heat pump figures in the review ($1,250 a ton up to $7,500, and a $5,000 cap) were both right: the cap is HRSP's
+  per-home maximum for Enbridge gas-heated homes. No change.
+- Deploys (Git-linked build of `6a5a289`): .ca `6b20967086f6f98ab42ce5a3`, .com `6b2096705d3c553d69880669`. Checked on the .ca
+  permalink at 1280 and 500 px: Mitsubishi Electric brand page, /programs/ intro and footer.
