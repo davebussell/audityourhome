@@ -1009,6 +1009,7 @@ export function startPlanner() {
     ['rNext', 'rConcerns', 'rBenchmark', 'rSequence', 'rWatch', 'rTests', 'rCompare', 'rSystems', 'rNumbers', 'rResources'].forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
     const sticky = document.getElementById('stickyBookBtn') as HTMLAnchorElement | null;
     if (sticky) { sticky.href = '#rFind'; sticky.removeAttribute('target'); sticky.textContent = needAudit.length && !late ? 'Book my assessment' : 'Find an auditor'; }
+    syncHeadBook();
 
     plannerEl.hidden = true;
     if (journeyWizard) journeyWizard.hidden = true;
@@ -1209,7 +1210,7 @@ export function startPlanner() {
       <div class="card next-card">
         <h3>Your next 3 steps</h3>
         <ol class="next-steps">
-          <li><h4>${auditTitle}</h4>${book}${cta ? `<p class="next-cta">${cta}</p>` : ''}</li>
+          <li><h4>${auditTitle}</h4>${book}${cta ? `<p class="next-cta">${cta.replace('btn btn-primary', 'btn btn-ghost')}</p>` : ''}</li>
           <li><h4>Ask for these tests</h4>${tests}</li>
           <li><h4>${needAudit.length ? 'Line up the rebates for after the audit' : 'Line up the rebates before you sign'}</h4>${rebates}</li>
         </ol>
@@ -1223,6 +1224,17 @@ export function startPlanner() {
       if (/^https?:/.test(bookHref)) { sticky.target = '_blank'; sticky.rel = 'noopener'; sticky.innerHTML = 'Book my audit&nbsp;↗'; }
       else { sticky.removeAttribute('target'); sticky.textContent = /^tel:/.test(bookHref) ? 'Call to book my audit' : bookLabel || 'Book my audit'; }
     }
+    syncHeadBook();
+  }
+
+  /** The one main button at the top of the results mirrors the phone sticky bar's button (same place, same words). */
+  function syncHeadBook() {
+    const sticky = document.getElementById('stickyBookBtn') as HTMLAnchorElement | null;
+    const head = document.getElementById('headBookBtn') as HTMLAnchorElement | null;
+    if (!sticky || !head) return;
+    head.href = sticky.getAttribute('href') ?? '/find/';
+    head.innerHTML = sticky.innerHTML;
+    if (sticky.target) { head.target = sticky.target; head.rel = sticky.rel; } else { head.removeAttribute('target'); head.removeAttribute('rel'); }
   }
 
   /** "Ask CenterPoint Energy" / "Ask your electric and gas utilities": who to call before hiring an auditor. */

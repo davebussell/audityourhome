@@ -569,7 +569,7 @@ const privacyLine = ACCOUNTS_ENABLED
         <h2 id="rTitle">Your home’s energy plan</h2>
         <p class="small" id="rSub"></p>
         <p class="small era-note" id="rEra"></p>
-        <p class="small top-edit"><button type="button" class="linkbtn" id="editTopBtn">Edit answers</button></p>
+        <p class="top-edit"><a class="btn btn-primary" id="headBookBtn" href="#lead-form">Get matched with a registered energy advisor</a> <button type="button" class="linkbtn small" id="editTopBtn">Edit answers</button></p>
       </div>
       <JourneyBar country="ca" current={2} hereLabel="Your next step" />
 
@@ -698,7 +698,9 @@ const privacyLine = ACCOUNTS_ENABLED
 <style>
   .page-hero h1 em { font-style: normal; color: var(--heat-deep); }
   .plan-hero { padding-bottom: 24px; }
-  .top-edit { margin: 4px 0 0; }
+  .top-edit { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  /* on phones the sticky bar carries the one main button, so the copy in the heading steps aside */
+  @media (max-width: 760px) { #headBookBtn { display: none; } }
   .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--steel); text-decoration: underline; cursor: pointer; }
   .linkbtn:hover { color: var(--ink); }
   .planner { padding: 26px 34px 30px; margin-bottom: 24px; }
@@ -989,6 +991,16 @@ const privacyLine = ACCOUNTS_ENABLED
   const plannerEl = document.getElementById('planner')!;
   const introEl = document.getElementById('planIntro');
   /** One journey bar at a time: the intro's (stage 1) while answering, the results' (stage 2) after. */
+  /** The one main button at the top of the results: the phone sticky bar's action, in full words on wider screens. */
+  function syncHeadBook(label: string) {
+    const sticky = document.getElementById('stickyBtn') as HTMLAnchorElement | null;
+    const head = document.getElementById('headBookBtn') as HTMLAnchorElement | null;
+    if (!sticky || !head) return;
+    head.href = sticky.getAttribute('href') ?? '#lead-form';
+    head.textContent = label || sticky.textContent || '';
+    if (sticky.target) { head.target = sticky.target; head.rel = sticky.rel; } else { head.removeAttribute('target'); head.removeAttribute('rel'); }
+  }
+
   function setMode(view: 'wizard' | 'results') {
     plannerEl.hidden = view === 'results';
     resultsEl.hidden = view !== 'results';
@@ -1860,6 +1872,7 @@ const privacyLine = ACCOUNTS_ENABLED
       stickyBtn.removeAttribute('target');
       stickyBtn.removeAttribute('rel');
     }
+    syncHeadBook('Get matched with a registered energy advisor');
 
     renderClimate(ctx);
     renderPrograms(loc, [], isON, isToronto);
@@ -2056,11 +2069,12 @@ const privacyLine = ACCOUNTS_ENABLED
         stickyBtn.removeAttribute('rel');
       }
     }
+    syncHeadBook(b?.bookWith ? '' : 'Get matched with a registered energy advisor');
     if (b?.bookWith) {
-      primary = `<a class="btn btn-primary" href="${esc(b.bookWith.href)}" rel="noopener" target="_blank">Book with ${esc(shortLabel(b.bookWith.label))} ↗</a>`;
+      primary = `<a class="btn btn-ghost" href="${esc(b.bookWith.href)}" rel="noopener" target="_blank">Book with ${esc(shortLabel(b.bookWith.label))} ↗</a>`;
       secondary = `<a href="#lead-form">Or ask us to match you with a registered energy advisor</a>`;
     } else {
-      primary = `<a class="btn btn-primary" href="#lead-form">Get matched with a registered energy advisor</a>`;
+      primary = `<a class="btn btn-ghost" href="#lead-form">Get matched with a registered energy advisor</a>`;
       secondary = onDirectory
         ? `<a href="#rProviders">Or compare the advisors serving ${esc(ctx.loc.region.name)} below</a>`
         : count
