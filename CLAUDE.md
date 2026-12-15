@@ -46,7 +46,7 @@ condo units; the building site is for owners and managers of commercial, institu
 (Canada only, for now). **Do not put commercial or apartment-building content back on the residential sites**; add it to the building site.
 - **Pages:** `src/pages/bu/`, published at the root of audityourbuilding.com (`/audit-levels/`, `/commercial-energy-audit/toronto/`).
   Home, 70 city pages plus a hub (`/commercial-energy-audit/`), audit levels (the three ASHRAE levels), apartments and condos, reporting
-  rules, incentives, three articles, how it works, the request form, about, privacy, credits, thanks, 404. As on the other sites, every
+  rules, incentives, four articles (the recommissioning article added 2026-12-15), how it works, the request form, about, privacy, credits, thanks, 404. As on the other sites, every
   link in the source is root form; links to a residential site are full URLs (`BUILDING.homeCa.url`).
 - **It is not a "country".** `Country = 'ca' | 'us'` in `src/lib/country.ts` is unchanged. The building site has its own config
   (`src/config/building.ts`: `BUILDING`, `buildingUrl(path)` for links from the residential sites, `buildingPath()`, `isBuildingPage()`),
@@ -1082,3 +1082,20 @@ site: `building-audit-request`), then record every deploy ID here.
 - Deploys (Git-linked build of `d9661b1`): .com `6b20b1e48212a5028c26bc81` (commit confirmed), .ca `6b20b1e47bb0738bd4e16aea`,
   building `6b20b1e4b734a05b182967d4`. Checked live on .com via /switch/: Chicago, New York, Baltimore, Washington DC, Portland,
   Atlanta show the new wording.
+
+## Brand guide lineups and a building recommissioning article (2026-12-15, `d241e93`; advisor recommendations, Dave: "just do all the sites")
+
+- audityourhome.ca: `lineup` tables for Fujitsu, Bosch, Daikin, Napoleon and Gree, with `decoder` sections for Fujitsu, Bosch and
+  Daikin (see the brand guide section). Every row comes from the maker's Canadian page, catalogue or spec sheet in the guide's
+  sources. No new pages; all 42 guides and the rebate-eligible brands page already existed.
+- audityourbuilding.com: `/articles/building-recommissioning-canada/` (in `src/data/building/articles.json`, drawn tile in
+  `ARTICLE_TILE`). Chosen on Semrush Canadian volume ("recommissioning" 110 a month, KD 14; "building recommissioning" 40), since
+  Semrush has no organic data for the domain and its Search Console queries aren't recorded here. Facts from NRCan's EBCx page
+  (5% to 20%, payback 3 years or less), Save on Energy EBCx, Énergir recommissioning, BC Hydro Continuous Optimization and
+  Efficiency Nova Scotia Building Optimization, all read 2026-12-15. NRCan's newer EBCx page says 5% to 20%; `commercial-hvac.astro`
+  still cites the older recommissioning page (5 to 15%), left as is.
+- audityourhome.com: nothing changed. Git history from Nov 18 to Nov 24 touches forms, contact addresses and partners only; no robots,
+  sitemap, canonical, noindex or postbuild change, so nothing in the repo explains the Nov 22 drop.
+- Deploys (Git-linked build of `d241e93`, commit confirmed on all three): .ca `6b20caadd176dc448ff6c10c`, .com
+  `6b20caad1e08b5ddc26d7a1d`, building `6b20caad7244ecaf0b3f832e`. Checked live: the article (one h1, no noindex, five sources)
+  and the Fujitsu, Bosch, Daikin, Napoleon and Gree guide pages show the new range tables and model-number sections.
