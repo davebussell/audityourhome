@@ -1,5 +1,6 @@
 ---
 import type { Program } from '../lib/data';
+import { longDate } from '../lib/calc/format';
 
 interface Props {
   program: Program;
@@ -44,7 +45,7 @@ const statusChip =
     ) : (
       <span class="chip chip-neutral">No audit required</span>
     )}
-    <span class="meta">Verified {p.lastVerified}</span>
+    <span class="meta">Verified {longDate(p.lastVerified)}</span>
   </p>
 </article>
 

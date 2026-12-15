@@ -4,7 +4,8 @@ import Photo from '../../../components/Photo.astro';
 import { ogFor, PROV_SLUG_PHOTO } from '../../../lib/photos';
 import LeadForm from '../../../components/LeadForm.astro';
 import { SITE } from '../../../config/site';
-import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../lib/schema';
+import { longDate } from '../../../lib/calc/format';
 import { programs, programBySlug } from '../../../lib/data';
 import provincesData from '../../../data/provinces.json';
 
@@ -21,6 +22,8 @@ const statusCls = p.status === 'active' ? 'chip-active' : p.status === 'active-l
 const province = p.provinceSlug ? provincesData.provinces.find((x) => x.slug === p.provinceSlug) : null;
 const relatedProgs = (p.related ?? []).map((s) => programBySlug(s)).filter(Boolean);
 const isHeatPump = /heat pump/i.test(`${p.name} ${p.headline}`);
+/** The record's own check date, written out ("November 7, 2026"); the ISO date goes in the schema and the <time> tag. */
+const checked = longDate(p.lastVerified);
 
 // Optional search-facing title/description per program (programs.json: seoTitle, seoDescription).
 const seo = p as typeof p & { seoTitle?: string; seoDescription?: string };
@@ -28,12 +31,12 @@ const title = seo.seoTitle
   ? `${seo.seoTitle} | AuditYourHome`
   : `${p.name} (2026): amounts, eligibility & how to apply — ${statusLabel.toLowerCase()} | AuditYourHome`;
 const description = seo.seoDescription
-  ?? `${p.headline}. Status, amounts, who qualifies, step-by-step application, and the gotchas — verified against the official page ${p.lastVerified}.`;
+  ?? `${p.headline}. Status, amounts, who qualifies, step-by-step application and the gotchas, checked against the official page on ${checked}.`;
 
 const faqs = p.faq && p.faq.length > 0
   ? p.faq
   : [
-      { q: `Is ${p.shortName} still available?`, a: `${statusLabel}. ${p.headline}. Verified against the official page on ${p.lastVerified}.` },
+      { q: `Is ${p.shortName} still available?`, a: `${statusLabel}. ${p.headline}. Checked against the official page on ${checked}.` },
       { q: `Does ${p.shortName} require a home energy audit?`, a: p.auditRequirementNote },
       { q: `Who runs ${p.shortName}?`, a: p.runBy },
     ];
@@ -45,6 +48,8 @@ const schema = [
     { name: p.shortName, path: `/programs/${p.slug}/` },
   ]),
   faqSchema(faqs),
+  // Every program page names who checked it and when: dateModified is the record's lastVerified, never the build date.
+  articleSchema({ headline: p.name, description, path: `/programs/${p.slug}/`, modified: p.lastVerified, country: 'ca' }),
 ];
 const PROGRAM_PHOTO: Record<string, string> = {
   'home-renovation-savings-assessment': 'attic-insulation-inspection',
@@ -77,10 +82,19 @@ const FR_PATH: Record<string, string> = { renoclimat: '/fr/programmes/renoclimat
         <span class={`chip ${statusCls}`}>{statusLabel}</span>
       </div>
       <p class="lede measure">{p.headline}</p>
-      <p class="meta">Run by {p.runBy} · verified against the official page {p.lastVerified}</p>
+      <p class="meta">Run by {p.runBy}</p>
+      <p class="meta checked">Checked by <a href={EDITOR.path}>{EDITOR.name}</a> on <time datetime={p.lastVerified}>{checked}</time> against the official page</p>
+      {p.checkNote && <p class="meta check-note">{p.checkNote}</p>}
       </div>
       <Photo name={heroPhoto} eager />
     </div>
+
+    {p.answer && (
+      <section class="card card-pad answer" id="answer" aria-labelledby="answer-h">
+        <h2 id="answer-h">{p.answer.q}</h2>
+        <p class="mb-0">{p.answer.a}</p>
+      </section>
+    )}
 
     <div class="grid-2">
       <div class="card card-pad">
@@ -105,6 +119,18 @@ const FR_PATH: Record<string, string> = { renoclimat: '/fr/programmes/renoclimat
         <p class="mb-0">{p.whoQualifies}</p>
       </div>
     </div>
+
+    {p.listCheck && (
+      <section class="card card-pad list-check" id="check-the-list" aria-labelledby="list-h">
+        <h2 id="list-h">{p.listCheck.h2}</h2>
+        {p.listCheck.paras.map((t) => <p>{t}</p>)}
+        <ul class="list-links">
+          {p.listCheck.links.map((l) => (
+            <li><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     {p.auditRequired && (
       <section class="card card-pad eval-first" id="energuide-first" aria-labelledby="eval-h">
@@ -169,7 +195,7 @@ const FR_PATH: Record<string, string> = { renoclimat: '/fr/programmes/renoclimat
         <h3>Sources</h3>
         <ul>
           {p.sources.map((s) => (
-            <li><a href={s.href} rel="noopener">{s.label} (verified {p.lastVerified})</a></li>
+            <li><a href={s.href} rel="noopener">{s.label} (checked {s.checked ? longDate(s.checked) : checked})</a></li>
           ))}
         </ul>
       </div>
@@ -202,6 +228,17 @@ const FR_PATH: Record<string, string> = { renoclimat: '/fr/programmes/renoclimat
 <style>
   .crumbs { padding-top: 24px; font-size: 13.5px; color: var(--muted); }
   .crumbs a { color: var(--muted); }
+  .meta.checked { margin-top: 4px; }
+  .meta.checked a { font-weight: 600; }
+  .meta.check-note { margin-top: 6px; font-family: var(--body); font-size: 14px; line-height: 1.55; max-width: 70ch; }
+  .answer { margin: 0 0 18px; border-left: 4px solid var(--heat); }
+  .answer h2 { font-size: 21px; margin: 0 0 8px; }
+  .answer p { max-width: 78ch; font-size: 16px; }
+  .list-check { margin-top: 18px; border-left: 4px solid var(--steel); }
+  .list-check h2 { font-size: 21px; margin: 0 0 8px; }
+  .list-check p { max-width: 78ch; font-size: 15px; }
+  .list-links { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+  .list-links a { overflow-wrap: anywhere; }
   .eval-first { margin-top: 18px; border-left: 4px solid var(--pine); }
   .eval-first h2 { font-size: 21px; margin: 0 0 8px; }
   .eval-first p { max-width: 78ch; font-size: 15px; }

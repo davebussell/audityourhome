@@ -7,7 +7,7 @@ import Base from '../../../../layouts/Base.astro';
 import Photo from '../../../../components/Photo.astro';
 import FrLeadForm from '../../../../components/fr/FrLeadForm.astro';
 import { ogFor } from '../../../../lib/photos';
-import { breadcrumbSchema, faqSchema } from '../../../../lib/schema';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../../lib/schema';
 import data from '../../../../data/fr/programmes.json';
 
 export function getStaticPaths() {
@@ -24,6 +24,19 @@ const STATUT: Record<string, [string, string]> = {
   closed: ['chip-closed', 'Terminé'],
 };
 const [statutCls, statutLabel] = STATUT[p.statut] ?? ['chip-neutral', p.statut];
+
+/** "7 novembre 2026" (or "1er décembre 2026") → "2026-11-07", for the schema and the <time> tag. Fails the build on anything else. */
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function isoDeFr(txt: string): string {
+  const m = /^(\d{1,2})(?:er)? (\S+) (\d{4})$/.exec(txt.trim());
+  const mois = m ? MOIS.indexOf(m[2]) : -1;
+  if (!m || mois < 0) throw new Error(`fr/programmes.json: date de vérification illisible pour ${p.slug}: « ${txt} »`);
+  return `${m[3]}-${String(mois + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+const verifieISO = isoDeFr(p.verifie);
+// Champs facultatifs (pour l'instant seulement sur la remise fédérale) : la réponse d'abord, une note sur la vérification, et la vérification de la liste.
+type Extra = { reponse?: { q: string; a: string }; noteVerification?: string; verifierListe?: { h2: string; paragraphes: string[]; liens: { href: string; etiquette: string }[] } };
+const x = p as Programme & Extra;
 const title = `${p.titre} | AuditYourHome`;
 const schema = [
   breadcrumbSchema([
@@ -32,6 +45,7 @@ const schema = [
     { name: p.nomCourt, path: `/fr/programmes/${p.slug}/` },
   ]),
   faqSchema(p.faq),
+  articleSchema({ headline: p.nom, description: p.description, path: `/fr/programmes/${p.slug}/`, modified: verifieISO, country: 'ca', inLanguage: 'fr-CA' }),
 ];
 const PHOTO: Record<string, string> = { renoclimat: 'attic-insulation-inspection', logisvert: 'heat-loss-calculation', 'remise-federale-thermopompe': 'region-quebec' };
 const photo = PHOTO[p.slug] ?? 'region-quebec';
@@ -54,10 +68,19 @@ const thermopompe = /thermopompe/i.test(`${p.nom} ${p.manchette}`);
           <span class={`chip ${statutCls}`}>{statutLabel}</span>
         </div>
         <p class="lede measure">{p.manchette}</p>
-        <p class="meta">Géré par {p.gereePar} · vérifié sur la page officielle le {p.verifie}</p>
+        <p class="meta">Géré par {p.gereePar}</p>
+        <p class="meta verifie">Vérifié par <a href={EDITOR.path}>{EDITOR.name}</a> le <time datetime={verifieISO}>{p.verifie}</time> sur la page officielle</p>
+        {x.noteVerification && <p class="meta note-verif">{x.noteVerification}</p>}
       </div>
       <Photo name={photo} eager hud={HUD[photo] ?? false} />
     </div>
+
+    {x.reponse && (
+      <section class="card card-pad reponse" id="reponse" aria-labelledby="reponse-h">
+        <h2 id="reponse-h">{x.reponse.q}</h2>
+        <p class="mb-0">{x.reponse.a}</p>
+      </section>
+    )}
 
     <div class="grid-2">
       <div class="card card-pad">
@@ -78,6 +101,18 @@ const thermopompe = /thermopompe/i.test(`${p.nom} ${p.manchette}`);
         <p class="mb-0">{p.admissibilite}</p>
       </div>
     </div>
+
+    {x.verifierListe && (
+      <section class="card card-pad liste" id="verifier-la-liste" aria-labelledby="liste-h">
+        <h2 id="liste-h">{x.verifierListe.h2}</h2>
+        {x.verifierListe.paragraphes.map((t) => <p>{t}</p>)}
+        <ul class="liste-liens">
+          {x.verifierListe.liens.map((l) => (
+            <li><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.etiquette}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <h2 class="sec">{p.statut === 'announced' ? 'Comment ça fonctionnera' : 'Comment faire la demande, étape par étape'}</h2>
     <ol class="steps measure">
@@ -111,7 +146,7 @@ const thermopompe = /thermopompe/i.test(`${p.nom} ${p.manchette}`);
     <div class="card card-pad srcs">
       <h3>Sources</h3>
       <ul>
-        {p.sources.map((s) => <li><a href={s.href} rel="noopener">{s.etiquette} (vérifié le {p.verifie})</a></li>)}
+        {p.sources.map((s) => <li><a href={s.href} rel="noopener">{s.etiquette} (vérifié le {(s as { verifie?: string }).verifie ?? p.verifie})</a></li>)}
       </ul>
     </div>
 
@@ -135,6 +170,17 @@ const thermopompe = /thermopompe/i.test(`${p.nom} ${p.manchette}`);
 <style>
   .crumbs { padding-top: 24px; font-size: 13.5px; color: var(--muted); }
   .crumbs a { color: var(--muted); }
+  .meta.verifie { margin-top: 4px; }
+  .meta.verifie a { font-weight: 600; }
+  .meta.note-verif { margin-top: 6px; font-family: var(--body); font-size: 14px; line-height: 1.55; max-width: 70ch; }
+  .reponse { margin: 0 0 18px; border-left: 4px solid var(--heat); }
+  .reponse h2 { font-size: 21px; margin: 0 0 8px; }
+  .reponse p { max-width: 78ch; font-size: 16px; }
+  .liste { margin-top: 18px; border-left: 4px solid var(--steel); }
+  .liste h2 { font-size: 21px; margin: 0 0 8px; }
+  .liste p { max-width: 78ch; font-size: 15px; }
+  .liste-liens { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+  .liste-liens a { overflow-wrap: anywhere; }
   .headrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .headrow h1 { margin-bottom: 0; }
   .amounts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

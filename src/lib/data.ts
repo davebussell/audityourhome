@@ -29,7 +29,14 @@ export interface Program {
   gotchas?: string[];
   faq?: { q: string; a: string }[];
   related?: string[];
-  sources?: { href: string; label: string }[];
+  /** `checked`: a source read on another day than the record's lastVerified (printed instead of it). */
+  sources?: { href: string; label: string; checked?: string }[];
+  /** Optional: the one question a visitor comes with, answered first under the heading (e.g. "Can I apply now?"). */
+  answer?: { q: string; a: string };
+  /** Optional: a line under the "Checked by" line that says what could and couldn't be re-read, and when. */
+  checkNote?: string;
+  /** Optional: a section that tells the reader how to check their equipment is eligible, with links. */
+  listCheck?: { h2: string; paras: string[]; links: { href: string; label: string }[] };
 }
 
 export interface ProviderPricing {
