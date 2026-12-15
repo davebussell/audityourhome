@@ -2,7 +2,7 @@
   "slug": "fujitsu",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-09",
+  "checked": "2026-12-15",
   "title": "Fujitsu heat pumps in Canada: AIRSTAGE XLTH lines, cold ratings, warranty and where it ranks",
   "description": "A buyer's guide to Fujitsu AIRSTAGE heat pumps in Canada: which line fits which house, what the XLTH and XLTH+ units hold in deep cold, the 10 and 12-year warranty conditions, where Fujitsu ranks among brands and what to check on a quote.",
   "bottomLine": "Fujitsu is the strongest ductless brand on certified numbers: on ENERGY STAR's list for Canada its typical cold-climate pairing is the second most efficient at −15°C of the brands we cover, and the most efficient of the six compared here. The Orion XLTH+ wall unit is rated by the maker at full output down to −26°C. The weak side is ducts: the cold-climate ducted options are newer and fewer, and the 12-year warranty needs a Fujitsu Elite contractor.",
@@ -88,6 +88,81 @@
       "watch": "The best-rated ducted entries under the Fujitsu name on ENERGY STAR's list for Canada are single-package units (one outdoor cabinet, no separate indoor unit; Rheem sells the same packaged line), not the split systems above, and they hold about 40% of their output at −15°C. Confirm the split pairing on your quote is ENERGY STAR Cold Climate."
     }
   ],
+  "lineup": [
+    {
+      "name": "Orion XLTH+",
+      "models": "ASUH09, 12 and 15KTAS indoor (white or black), AOUH…KTAP1 outdoor",
+      "type": "Wall unit, one zone",
+      "sizes": "9,000–15,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Heats down to −30°C with no lockout. The 9,000 size makes up to 147% of its nominal capacity at −26°C and 113% at −30°C; the 12,000 and 15,000 sizes make less",
+      "ratings": "Up to 33.5 SEER2; HSPF2 (Region V) 10.7 to 11.5 by size"
+    },
+    {
+      "name": "Orion XLTH",
+      "models": "ASUH09 to 24KZAS indoor, AOUH…KZAH1 outdoor",
+      "type": "Wall unit, one zone",
+      "sizes": "9,000–24,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Heats down to −26°C with no lockout. At −26°C the 9,000 to 18,000 sizes make 102% to 127% of nominal capacity; the 24,000 makes 80%",
+      "ratings": "Up to 33.1 SEER2; HSPF2 (Region V) 9.4 to 10.7 by size"
+    },
+    {
+      "name": "Aquila XLTH multi-zone",
+      "models": "AOUH18KWAH2, AOUH24KWAH3, AOUH36KWAH4 outdoor",
+      "type": "Multi-zone: two zones on the 18, up to three on the 24, up to four on the 36",
+      "sizes": "18,000–36,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Heats down to −26°C. The catalogue gives no capacity table",
+      "ratings": "Depends on the indoor units; check the certified pairing"
+    },
+    {
+      "name": "XLTH outdoor units for ducted systems",
+      "models": "AOUH30KUAH1 to AOUH48KUAH1",
+      "type": "Outdoor unit for a ducted indoor unit (slim duct, mid-static duct or multi-position air handler)",
+      "sizes": "30,000–48,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Heats down to −26°C. The catalogue gives no capacity table",
+      "ratings": "Depends on the indoor unit; check the certified pairing"
+    },
+    {
+      "name": "Altair 700",
+      "models": "ASUH09 and 12KMAS indoor, AOUH…KMAS1 outdoor",
+      "type": "Wall unit, one zone (mid tier)",
+      "sizes": "9,000–12,000 BTU/h",
+      "coldClimate": false,
+      "holds": "Heats down to −15°C with no lockout",
+      "ratings": "Up to 30 SEER2; HSPF2 (Region V) 8.5 to 9.9"
+    },
+    {
+      "name": "Altair 500",
+      "models": "ASUH09 to 36KPAS indoor, AOUH…KPAS1 outdoor",
+      "type": "Wall unit, one zone (standard tier)",
+      "sizes": "9,000–36,000 BTU/h",
+      "coldClimate": false,
+      "holds": "Heats down to −15°C with no lockout",
+      "ratings": "Up to 26 SEER2; HSPF2 (Region V) 7.7 to 8.3"
+    },
+    {
+      "name": "Altair 300",
+      "models": "ASUH…KNAS with AOUH…KNAS1 (230 V); ASLH…KNAS with AOLH…KNAS1 (115 V)",
+      "type": "Wall unit, one zone (entry tier)",
+      "sizes": "9,000–24,000 BTU/h on 230 V; 9,000–12,000 on 115 V",
+      "coldClimate": false,
+      "holds": "Heats down to −15°C with no lockout",
+      "ratings": "Up to 20 SEER2 (17 on 115 V); HSPF2 (Region V) 6.7 to 7.3"
+    },
+    {
+      "name": "Aquila standard multi-zone",
+      "models": "Aquila outdoor units without XLTH",
+      "type": "Multi-zone, two to five zones",
+      "sizes": "By number of zones",
+      "coldClimate": false,
+      "holds": "Not sold as cold-climate",
+      "ratings": "Depends on the indoor units; check the certified pairing"
+    }
+  ],
+  "lineupNote": "Figures are the maker's own, from Fujitsu's AIRSTAGE H-Series residential catalogue of February 2026, which covers North America. Every unit in it uses R-32. Fujitsu gives heat in the cold as a share of nominal capacity, so a figure over 100% means the unit can run above its nameplate size.",
   "rivals": [
     "mitsubishi-electric",
     "daikin",
@@ -115,6 +190,68 @@
     "Few cold-climate ducted split pairings; the top-rated ducted entries are single-package units, not cold-climate",
     "No labour cover from the maker"
   ],
+  "decoder": {
+    "intro": "Fujitsu's catalogue gives no key to its model numbers, but the series code inside every model number tells you which line a quote is for. These are the codes as the February 2026 catalogue lists them.",
+    "example": {
+      "code": "AOUH12KZAH1",
+      "parts": [
+        [
+          "AOUH",
+          "outdoor unit (ASUH is the matching wall unit)"
+        ],
+        [
+          "12",
+          "size class: 12,000 BTU/h"
+        ],
+        [
+          "KZAH1",
+          "series code: Orion XLTH"
+        ]
+      ]
+    },
+    "rows": [
+      [
+        "AOUH / ASUH",
+        "Outdoor unit / wall-mounted indoor unit"
+      ],
+      [
+        "AOLH / ASLH",
+        "The 115 V versions (Altair 300)"
+      ],
+      [
+        "KTAP",
+        "Orion XLTH+: heats to −30°C"
+      ],
+      [
+        "KZAH",
+        "Orion XLTH: heats to −26°C"
+      ],
+      [
+        "KMAS, KPAS, KNAS",
+        "Altair 700, 500 and 300: heat to −15°C"
+      ],
+      [
+        "KWAH",
+        "Aquila XLTH multi-zone outdoor unit; the last digit is the most zones it takes"
+      ],
+      [
+        "KUAH",
+        "XLTH outdoor unit for ducted indoor units"
+      ],
+      [
+        "ADU, ARU, AMU",
+        "Slim duct, mid-static duct and multi-position air handler (indoor)"
+      ],
+      [
+        "ACU, AUU, AGU, ABU",
+        "Compact cassette, large cassette, floor unit, ceiling-suspended unit (indoor)"
+      ],
+      [
+        "09 to 48",
+        "Size class in thousands of BTU/h"
+      ]
+    ]
+  },
   "faqs": [
     {
       "q": "Do Fujitsu heat pumps work at −30°C?",
@@ -153,6 +290,14 @@
     {
       "title": "Rheem: RHPXYC residential packaged heat pump (the packaged line listed under the Fujitsu name on ENERGY STAR)",
       "url": "https://www.rheem.com/product/rheem-rhpxyc-endeavor-line-classic-plus-series-ir-residential-packaged-heat-pump-rhpxyc024ajt000na/"
+    },
+    {
+      "title": "Fujitsu: AIRSTAGE H-Series residential catalogue, February 2026 (FG2028)",
+      "url": "https://www.fujitsugeneral.com/us/resources/pdf/support/downloads/pdf-fcus-support-ctlg-626fg2028-2026-02.pdf"
+    },
+    {
+      "title": "Fujitsu: Orion XLTH (KZAH) specification sheet, FG8153C rev. 4/2025, as posted by a Quebec dealer",
+      "url": "https://www.hydrosolution.com/wp-content/uploads/2025/05/Orion-XLTH-KZAH-CAN-EN.pdf"
     }
   ]
 }

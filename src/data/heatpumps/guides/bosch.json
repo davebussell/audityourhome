@@ -2,7 +2,7 @@
   "slug": "bosch",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-09",
+  "checked": "2026-12-15",
   "title": "Bosch heat pumps in Canada: IDS lines, cold ratings, warranty and where it ranks",
   "description": "A buyer's guide to Bosch heat pumps in Canada: which IDS or Climate 5000 system fits which house, what the IDS Ultra holds at −15°C, the 10-year warranty's conditions, where Bosch ranks among brands and what to check on a quote.",
   "bottomLine": "Bosch is a ducted brand with two lines that claim full output in the cold: the IDS Ultra, whose certified pairings deliver 100% of rated heat at −15°C, and the IDS Edge Max, which Bosch rates at 100% capacity at 5°F (−15°C). Both install on ordinary ducts with an ordinary thermostat, and the IDS parts warranty needs no registration. For a house without ducts, most Climate 5000 pairings on ENERGY STAR's list are certified Cold Climate and the Max Performance version heats down to −30°C by Bosch's data, but check that the pairing on your quote is the cold-climate one.",
@@ -78,6 +78,54 @@
       "watch": "Its parts cover is 7 years unless registered within 90 days."
     }
   ],
+  "lineup": [
+    {
+      "name": "IDS Ultra",
+      "models": "BOVA-60MTB-M19E outdoor with a BIVA-48 or BIVA-60 air handler, or a BMAC coil on a furnace",
+      "type": "Ducted: air handler, or a coil on a furnace for dual fuel",
+      "sizes": "3 to 5 tons (Bosch Canada); rated heat 45,500–55,000 BTU/h by pairing",
+      "coldClimate": true,
+      "holds": "Up to 100% of heating capacity at −15°C at a COP of 2.1 (maker's claim); keeps starting in heating down to −25°C. The spec sheet's 5-ton pairing, at 1,700 CFM: 52,800 BTU/h at 8°C, 48,400 at −17°C, 37,800 at −23°C",
+      "ratings": "19 SEER2 with the BIVA air handler (15.2 to 18 with a coil); 10 HSPF2 (Region IV), 8.5 (Region V)"
+    },
+    {
+      "name": "IDS Edge (regular)",
+      "models": "BOHA-24, 36 and 60RTB-M18S outdoor",
+      "type": "Ducted, side-discharge outdoor unit",
+      "sizes": "2, 3 or 5 tons (24,000–54,000 BTU/h nominal heat)",
+      "coldClimate": null,
+      "holds": "Up to 83% of heating capacity at −15°C; operates down to −25°C",
+      "ratings": "Up to 18 SEER2; 9 HSPF2 (Region IV), 8.5 (Region V)"
+    },
+    {
+      "name": "IDS Edge Max",
+      "models": "BOHA outdoor units with M (max performance) in the model number",
+      "type": "Ducted, side-discharge outdoor unit",
+      "sizes": "Not listed in the documents we read",
+      "coldClimate": true,
+      "holds": "100% of capacity at −15°C; heats down to −30°C (maker's brochure)",
+      "ratings": "Check the certified pairing"
+    },
+    {
+      "name": "IDS Premium Connected, Plus and Light",
+      "models": "R-454B versions",
+      "type": "Ducted, standard inverter",
+      "sizes": "Not listed in the documents we read",
+      "coldClimate": false,
+      "holds": "No low-temperature figure published",
+      "ratings": "Check the certified pairing"
+    },
+    {
+      "name": "Climate 5000",
+      "models": "Wall units and other indoor heads with single and multi-zone outdoor units",
+      "type": "Ductless, one to six zones",
+      "sizes": "By number and size of indoor units",
+      "coldClimate": null,
+      "holds": "The Max Performance 24,000 BTU/h single-zone heats down to −30°C (Bosch's January 2026 submittal); check which version a quote is for",
+      "ratings": "Up to 27.4 SEER2 (Bosch Canada)"
+    }
+  ],
+  "lineupNote": "Figures are Bosch's own, from Bosch Home Comfort Canada's product pages and the specification sheets they link to. The current IDS and Climate 5000 ranges use R-454B. Older IDS 2.0 and R-410A names still turn up in reviews.",
   "rivals": [
     "carrier",
     "daikin",
@@ -105,6 +153,88 @@
     "Few certified models next to the big ducted brands",
     "Premium price tier"
   ],
+  "decoder": {
+    "intro": "Bosch prints a key to its IDS outdoor model numbers on the specification sheets. This is that key, from the IDS Ultra (August 2024) and IDS Edge (August 2026) sheets.",
+    "example": {
+      "code": "BOVA-60MTB-M19E",
+      "parts": [
+        [
+          "B",
+          "Bosch"
+        ],
+        [
+          "O",
+          "outdoor unit"
+        ],
+        [
+          "V",
+          "vertical discharge condenser"
+        ],
+        [
+          "A",
+          "A series"
+        ],
+        [
+          "60",
+          "60,000 BTU/h nominal"
+        ],
+        [
+          "M",
+          "max performance heat pump"
+        ],
+        [
+          "T",
+          "internet connected"
+        ],
+        [
+          "B",
+          "R-454B refrigerant"
+        ],
+        [
+          "M",
+          "208/230 V, single phase"
+        ],
+        [
+          "19",
+          "19 SEER2"
+        ],
+        [
+          "E",
+          "EVI inverter compressor"
+        ]
+      ]
+    },
+    "rows": [
+      [
+        "V / H (third letter)",
+        "Vertical discharge (IDS Ultra) or horizontal, side discharge (IDS Edge)"
+      ],
+      [
+        "M / R (after the size)",
+        "Max performance or regular heat pump: on an IDS Edge quote, this letter tells an Edge Max from a regular Edge"
+      ],
+      [
+        "24, 36, 48, 60",
+        "Nominal size in thousands of BTU/h (12 = one ton)"
+      ],
+      [
+        "18 / 19",
+        "SEER2 class"
+      ],
+      [
+        "E / S (last letter)",
+        "EVI inverter compressor or standard inverter compressor"
+      ],
+      [
+        "BIVA",
+        "IDS Ultra air handler, sized 48 or 60"
+      ],
+      [
+        "BMAC",
+        "Indoor coil, used alone or on a Bosch furnace (BGH96 on the spec sheet)"
+      ]
+    ]
+  },
   "faqs": [
     {
       "q": "Which Bosch heat pumps are the cold-climate ones?",
@@ -135,6 +265,18 @@
     {
       "title": "Bosch: Climate 5000 Gen 4, 24K single-zone Max Performance submittal (heating −22°F to 75°F, −30°C to 24°C), January 2026",
       "url": "https://www.bosch-homecomfort.com/us/media/country_pool/documents/engineering-submittal-sheets/ductless-minisplits/24k_single_zone_maxperformance_wall_ess_en_01.2026.pdf"
+    },
+    {
+      "title": "Bosch Home Comfort Canada: IDS Ultra cold-climate heat pump",
+      "url": "https://www.bosch-homecomfort.com/ca/en/ocs/ids-ultra-inverter-ducted-split-cold-climate-heat-pump-21324653-p/"
+    },
+    {
+      "title": "Bosch Canada: IDS Ultra condensing unit specification, BTC 762008303 A, August 2024",
+      "url": "https://www.bosch-homecomfort.com/ca/media/country_pool/documents/engineering-submittal-sheets/bosch_ids_ultra_series_condensing_unit_product_specification_08.2024.pdf"
+    },
+    {
+      "title": "Bosch Home Comfort Canada: Climate 5000 ductless mini-split (R-454B)",
+      "url": "https://www.bosch-homecomfort.com/ca/en/ocs/climate-5000-ductless-system-mini-split-heat-pump-r-454b-version-21324660-p/"
     }
   ]
 }
