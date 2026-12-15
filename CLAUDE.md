@@ -1050,3 +1050,15 @@ site: `building-audit-request`), then record every deploy ID here.
   per-home maximum for Enbridge gas-heated homes. No change.
 - Deploys (Git-linked build of `6a5a289`): .ca `6b20967086f6f98ab42ce5a3`, .com `6b2096705d3c553d69880669`. Checked on the .ca
   permalink at 1280 and 500 px: Mitsubishi Electric brand page, /programs/ intro and footer.
+
+## US open-state count, metro cards and income-qualified audits (2026-12-15, `cad6b93`; core sites review, Dave: "Yes, put it live")
+
+- The US home page said more states were "taking applications" than the map showed green. The sentence now counts from the same
+  data as the map: green is fully open, amber is open with limits (paused or waitlisted states are counted apart), and the map key
+  says the same.
+- Metro cards counted free in-person visits that only income-qualified households can get. `MetroCard.astro` now marks those
+  "Income-qualified" and adds an "Also here: a free in-person assessment open to all incomes" line where one exists.
+- The planner's assessment list (`src/lib/us/plan-client.ts`) shows an "income-qualified" chip next to programs that need it.
+- Deploy (Git-linked build of `cad6b93`): .com `6b2097f35646494d6cfe745b`. US-only, so .ca had nothing new. Checked on the .com
+  permalink: home page sentence, map key and New York card at 1280 px; the Chicago 60614 plan at 500 px shows the
+  "income-qualified" chip on the ComEd in-home assessment and on the Chicago Bungalow Association intake.
