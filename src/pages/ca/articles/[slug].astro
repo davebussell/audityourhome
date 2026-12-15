@@ -5,7 +5,7 @@ import { ogFor } from '../../../lib/photos';
 import LeadForm from '../../../components/LeadForm.astro';
 import ProviderCard from '../../../components/ProviderCard.astro';
 import { SITE } from '../../../config/site';
-import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../lib/schema';
 import { providersForRegion, regionBySlug } from '../../../lib/data';
 import articlesJson from '../../../data/articles.json';
 
@@ -26,6 +26,11 @@ interface Article {
   related: { href: string; label: string }[];
   lead: { heading: string; context: string } | null;
   region: string | null;
+  /** Opt-in per article: name the editor as the Person author and print "Edited by ... · Updated ...".
+   *  Only for an article whose facts were all re-checked on `verifiedISO`, or that says on the page which ones were not. */
+  byline?: boolean;
+  /** Opt-in: replaces the default line under the sources (for example, to name the rows that could not be re-read). */
+  sourcesNote?: string;
 }
 
 export function getStaticPaths() {
@@ -44,16 +49,18 @@ const schema = [
     { name: x.crumb, path },
   ]),
   faqSchema(x.faq),
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: x.h1,
-    description: x.description,
-    dateModified: x.verifiedISO,
-    mainEntityOfPage: `${SITE.url}${path}`,
-    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  },
+  x.byline
+    ? articleSchema({ headline: x.h1, description: x.description, path, modified: x.verifiedISO, country: 'ca' })
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: x.h1,
+        description: x.description,
+        dateModified: x.verifiedISO,
+        mainEntityOfPage: `${SITE.url}${path}`,
+        author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+        publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+      },
 ];
 const ART_PHOTO: Record<string, string> = {
   'home-energy-audit-ontario': 'region-ontario',
@@ -79,9 +86,12 @@ const heroPhoto = ART_PHOTO[x.slug] ?? 'home-energy-audit';
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span aria-hidden="true">/</span> <span>{x.crumb}</span></nav>
     <div class="page-hero has-photo">
       <div class="hero-text">
-      <p class="eyebrow">{x.kicker} · verified {x.verified}</p>
+      <p class="eyebrow">{x.kicker} · {x.byline ? 'updated' : 'verified'} {x.verified}</p>
       <h1>{x.h1}</h1>
       <p class="lede measure" set:html={x.lede} />
+      {x.byline && (
+        <p class="byline" data-no-gloss>Edited by <a href={EDITOR.path}>{EDITOR.name}</a> · Updated <time datetime={x.verifiedISO}>{x.verified}</time></p>
+      )}
       </div>
       <Photo name={heroPhoto} eager />
     </div>
@@ -124,7 +134,9 @@ const heroPhoto = ART_PHOTO[x.slug] ?? 'home-energy-audit';
           <li><a href={s.href} rel="noopener">{s.label}</a></li>
         ))}
       </ul>
-      <p class="small mb-0">Program facts checked against these pages on {x.verified}. Programs change — confirm on the official page before you spend.</p>
+      {x.sourcesNote
+        ? <p class="small mb-0">{x.sourcesNote}</p>
+        : <p class="small mb-0">Program facts checked against these pages on {x.verified}. Programs change — confirm on the official page before you spend.</p>}
     </div>
 
     {x.related.length > 0 && (
@@ -141,6 +153,8 @@ const heroPhoto = ART_PHOTO[x.slug] ?? 'home-energy-audit';
 <style>
   .crumbs { padding-top: 24px; font-size: 13.5px; color: var(--muted); }
   .crumbs a { color: var(--muted); }
+  .byline { font-size: 14px; color: var(--muted); margin: 12px 0 0; line-height: 1.6; }
+  .byline a { font-weight: 600; }
   .prose :global(h2) { font-size: 23px; margin: 26px 0 10px; }
   .prose :global(ul), .prose :global(ol) { padding-left: 22px; display: grid; gap: 8px; margin: 0 0 16px; }
   .prose :global(.tablewrap) { margin: 8px 0 14px; }

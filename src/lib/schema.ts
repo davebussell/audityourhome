@@ -92,16 +92,18 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
 /** The site's editor, as named on /about/#editor (the author of the buying guides). */
 export const EDITOR = { name: 'David Bussell', path: '/about/#editor' };
 
-/** A buying guide or data page: an Article with its editor and the dates it was published and last checked. */
-export function articleSchema(a: { headline: string; description: string; path: string; published: string; modified: string; country?: Country | null }) {
+/** A buying guide or data page: an Article with its editor and the dates it was published and last checked.
+ *  `published` may be left out where the first publication date isn't known (the program pages); the key is then omitted. */
+export function articleSchema(a: { headline: string; description: string; path: string; published?: string; modified: string; country?: Country | null; inLanguage?: string }) {
   const site = siteFor(a.country ?? 'ca');
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: a.headline,
     description: a.description,
-    datePublished: a.published,
+    ...(a.published ? { datePublished: a.published } : {}),
     dateModified: a.modified,
+    ...(a.inLanguage ? { inLanguage: a.inLanguage } : {}),
     mainEntityOfPage: a.path,
     author: { '@type': 'Person', name: EDITOR.name, url: EDITOR.path },
     publisher: { '@type': 'Organization', name: site.name, url: site.url },
