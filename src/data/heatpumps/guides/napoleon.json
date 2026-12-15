@@ -2,7 +2,7 @@
   "slug": "napoleon",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-08",
+  "checked": "2026-12-15",
   "title": "Napoleon heat pumps in Canada: lines, cold ratings, warranty and where it ranks",
   "description": "A buyer's guide to Napoleon heat pumps in Canada: which central or high-wall system fits which house, what they claim in deep cold, the 10-year warranty, where Napoleon ranks among brands and what to check on a quote.",
   "bottomLine": "Napoleon is the Canadian name on the list: an Ontario company whose dealers already sell its furnaces and fireplaces. Nearly every heat pump it certifies is cold-climate, its central unit holds 100% of rated heat at −15°C on ENERGY STAR's list, and the price is mid-range. The range is small, and the warranty page gives no registration deadline, so get that in writing.",
@@ -55,7 +55,7 @@
         {
           "name": "Premium high-wall series",
           "bestFor": "Best for value",
-          "why": "Up to 24 SEER2, with no low-temperature figure on the page."
+          "why": "Up to 24 SEER2, and the maker gives it an operating range down to −25°C, not the −30°C of the Ultimate."
         }
       ],
       "watch": "Ask for capacity at your design temperature: an operating range is not a full-output rating."
@@ -78,6 +78,63 @@
       "watch": "The multi-zone units are the exception in a mostly cold-climate range."
     }
   ],
+  "lineup": [
+    {
+      "name": "Premium central heat pump (R-454B)",
+      "models": "WSEHV2436BA1-N or WSEHV4860BA1-N outdoor, WPFX24A to 60A-N air handler",
+      "type": "Ducted, side-discharge inverter outdoor unit",
+      "sizes": "2 to 5 tons (24,000–54,000 BTU/h rated heat)",
+      "coldClimate": true,
+      "holds": "100% of heating capacity at −20°C (maker's claim); operates down to −30°C",
+      "ratings": "18 to 19 SEER2; 9.5 to 10 HSPF2 (Region IV); COP 3.3 to 3.6 at the rating point"
+    },
+    {
+      "name": "Premium central heat pump (R-410A)",
+      "models": "WSEHV2436RA1-N or WSEHV4860RA1-N outdoor, NPFX air handler",
+      "type": "Ducted, side-discharge inverter outdoor unit",
+      "sizes": "2 to 5 tons (24,000–54,000 BTU/h rated heat)",
+      "coldClimate": null,
+      "holds": "Operates down to −30°C; no capacity figure in the cold on the sheet",
+      "ratings": "15.8 to 17 SEER2; 9 HSPF2 (Region IV)"
+    },
+    {
+      "name": "Ultimate high-wall",
+      "models": "NDHAS26 series",
+      "type": "Wall unit, one zone",
+      "sizes": "6,000–33,000 BTU/h, six sizes",
+      "coldClimate": true,
+      "holds": "Operates from −30°C",
+      "ratings": "Up to 27.4 SEER2"
+    },
+    {
+      "name": "Premium high-wall",
+      "models": "NDHAS22 series",
+      "type": "Wall unit, one zone",
+      "sizes": "12,000–24,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Operates from −25°C; listed as NEEP approved",
+      "ratings": "Up to 24 SEER2"
+    },
+    {
+      "name": "Ultimate and Premium cassettes, floor consoles and slim duct",
+      "models": "NDHAS4C, NDHASC and NDHASHD series",
+      "type": "Ceiling cassette, floor unit or concealed duct, one zone",
+      "sizes": "By model",
+      "coldClimate": true,
+      "holds": "No low-temperature figure on the listings; listed as NEEP approved",
+      "ratings": "Check the certified pairing"
+    },
+    {
+      "name": "Multi-zone",
+      "models": "NDHAM-28-O and NDHAM-36-O outdoor units",
+      "type": "Multi-zone",
+      "sizes": "Two outdoor sizes",
+      "coldClimate": false,
+      "holds": "Not sold as cold-climate",
+      "ratings": "Depends on the indoor units; check the certified pairing"
+    }
+  ],
+  "lineupNote": "Figures are Napoleon's own, from its Canadian product pages and the Premium central heat pump specification sheet. The current central unit uses R-454B; an R-410A version is still listed. The specification sheet gives HSPF2 for Region IV only, not the colder Region V that NRCan uses.",
   "rivals": [
     "moovair",
     "gree",
@@ -125,6 +182,18 @@
     {
       "title": "Napoleon Canada: warranties",
       "url": "https://www.napoleon.com/en/ca/heating-cooling/support/warranties"
+    },
+    {
+      "title": "Napoleon: Premium central heat pump series specification sheet, R-454B and R-410A",
+      "url": "https://www.napoleon.com/sites/default/files/hvac_products/R454B%20%20R410A%20Heat%20Pump%20-Tech%20Sheet_DIGITAL_656cac91.pdf"
+    },
+    {
+      "title": "Napoleon Canada: Ultimate high-wall series (NDHAS26)",
+      "url": "https://www.napoleon.com/en/ca/heating-cooling/products/mini-split-systems/single-zone-heat-pumps/ultimate-high-wall-series-w-ndhas26-series"
+    },
+    {
+      "title": "Napoleon Canada: Premium high-wall series (NDHAS22)",
+      "url": "https://www.napoleon.com/en/ca/heating-cooling/products/mini-split-systems/single-zone-heat-pumps/premium-high-wall-series-w-ndhas22-series"
     }
   ]
 }

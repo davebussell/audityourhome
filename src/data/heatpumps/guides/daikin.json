@@ -2,7 +2,7 @@
   "slug": "daikin",
   "market": "ca",
   "published": "2026-12-08",
-  "checked": "2026-12-09",
+  "checked": "2026-12-15",
   "title": "Daikin heat pumps in Canada: FIT and AURORA lines, cold ratings, 12-year warranty and where it ranks",
   "description": "A buyer's guide to Daikin heat pumps in Canada: which FIT or AURORA system fits which house, what they hold at −15°C, the 12-year warranty's conditions, where Daikin ranks among brands and what to check on a quote.",
   "bottomLine": "Daikin's case is the warranty and the ducted FIT. Twelve years on parts, registered, is the longest standard term in this group, and the side-discharge FIT AURORA is certified at 100% of its rated heat at −15°C in a cabinet that fits where an air conditioner sat. Its ductless AURORA units are solid but stop at −25°C, short of what Fujitsu and Mitsubishi claim.",
@@ -88,6 +88,81 @@
       "watch": "Ask for a room-by-room heat loss before choosing the number of zones."
     }
   ],
+  "lineup": [
+    {
+      "name": "AURORA R-32 wall unit",
+      "models": "FTXV09 to 24AVJU9 indoor, RXT09 to 24AVJU9 outdoor",
+      "type": "Wall unit, one zone",
+      "sizes": "9,000–24,000 BTU/h",
+      "coldClimate": true,
+      "holds": "Every size keeps its full rated heat at −15°C on the brochure's own figures; the brochure claims full heat to −18°C and heating down to −25°C",
+      "ratings": "20 to 21 SEER2; 9.6 to 10.5 HSPF2 (region not stated); indoor sound from 19 dB(A) in quiet mode"
+    },
+    {
+      "name": "FIT AURORA",
+      "models": "DH9VSA24 to 60 outdoor, with a Daikin air handler or coil",
+      "type": "Ducted, slim side-discharge outdoor unit",
+      "sizes": "2 to 5 tons (24,000–54,000 BTU/h rated heat)",
+      "coldClimate": true,
+      "holds": "At −15°C: 100% of rated heat on the 2 and 3-ton, 92% on the 4-ton (44,000 of 48,000 BTU/h), 87% on the 5-ton (47,000 of 54,000). Heats down to −29°C",
+      "ratings": "Up to 21 SEER2 and 10 HSPF2 (region not stated)"
+    },
+    {
+      "name": "ATMOSPHERA",
+      "models": "ATMOSPHERA wall unit",
+      "type": "Wall unit, one zone",
+      "sizes": "0.75 to 2 tons (9,000–24,000 BTU/h)",
+      "coldClimate": true,
+      "holds": "Up to 100% of rated heat at −15°C; heating range down to −25°C",
+      "ratings": "Up to 27.4 SEER2, 11.2 HSPF2"
+    },
+    {
+      "name": "AURORA MXT multi-zone",
+      "models": "MXT outdoor units",
+      "type": "Multi-zone, two to five zones",
+      "sizes": "By number of zones",
+      "coldClimate": true,
+      "holds": "Designed to keep heating at −25°C outside",
+      "ratings": "Depends on the indoor units; check the certified pairing"
+    },
+    {
+      "name": "FIT",
+      "models": "DH6VS and DH7VS outdoor",
+      "type": "Ducted, slim side-discharge outdoor unit",
+      "sizes": "Not listed in the brochure we read",
+      "coldClimate": null,
+      "holds": "Not sold as cold-climate, though the 1-ton keeps 11,000 of its 12,000 BTU/h at −15°C on ENERGY STAR's list (AHRI 218189010)",
+      "ratings": "Up to 19 SEER2, 8.8 HSPF2"
+    },
+    {
+      "name": "OTERRA",
+      "models": "OTERRA wall unit, including 115 V models",
+      "type": "Wall unit, one zone",
+      "sizes": "0.75 to 2 tons (9,000–24,000 BTU/h)",
+      "coldClimate": false,
+      "holds": "Heats down to −15°C",
+      "ratings": "Up to 21 SEER2, 10.2 HSPF2"
+    },
+    {
+      "name": "Two-stage and single-stage heat pumps",
+      "models": "DH7TC, DH5SE, DH4SE, DH4SQ outdoor",
+      "type": "Ducted, standard cube outdoor unit",
+      "sizes": "Not listed in the brochure we read",
+      "coldClimate": false,
+      "holds": "No low-temperature claim in the brochure",
+      "ratings": "15.2 to 17.5 SEER2; 7.8 to 8.2 HSPF2"
+    },
+    {
+      "name": "ALTHERMA 3 H HT",
+      "models": "Air-to-water outdoor unit",
+      "type": "Air-to-water: heats water for the home's heating, plus optional hot water",
+      "sizes": "Not given in the announcement we read",
+      "coldClimate": true,
+      "holds": "Delivers space heating down to −28°C, with water up to 70°C",
+      "ratings": "Rated as an air-to-water unit, not on the same scale as the units above"
+    }
+  ],
+  "lineupNote": "Figures are Daikin's own, from its North American product pages, the AURORA R-32 brochure (July 2025) and the FIT AURORA specification sheet (October 2025). The AURORA and FIT AURORA units use R-32.",
   "rivals": [
     "mitsubishi-electric",
     "fujitsu",
@@ -115,6 +190,76 @@
     "60-day registration window",
     "No labour cover from the maker"
   ],
+  "decoder": {
+    "intro": "Daikin prints a key to its ducted heat pump model numbers on the FIT AURORA specification sheet (October 2025). Wall units are named differently: FTXV is the AURORA R-32 indoor unit and RXT its outdoor unit, with the size in the middle.",
+    "example": {
+      "code": "DH9VSA361CA",
+      "parts": [
+        [
+          "D",
+          "Daikin"
+        ],
+        [
+          "H",
+          "heat pump"
+        ],
+        [
+          "9",
+          "SEER2 class 19 or higher"
+        ],
+        [
+          "V",
+          "variable-speed compressor"
+        ],
+        [
+          "S",
+          "side discharge, communicating"
+        ],
+        [
+          "A",
+          "sold in all regions"
+        ],
+        [
+          "36",
+          "3 tons"
+        ],
+        [
+          "1",
+          "208–230 V, single phase"
+        ],
+        [
+          "CA",
+          "variation and revision"
+        ]
+      ]
+    },
+    "rows": [
+      [
+        "DH9VS",
+        "FIT AURORA: the cold-climate side-discharge unit"
+      ],
+      [
+        "DH6VS, DH7VS",
+        "FIT: the same slim cabinet; by the key above, a lower SEER2 class"
+      ],
+      [
+        "DH7TC, DH5SE, DH4SE, DH4SQ",
+        "Cube outdoor units, two-stage and single-stage"
+      ],
+      [
+        "24, 36, 48, 60",
+        "Nominal size: 2, 3, 4 or 5 tons"
+      ],
+      [
+        "FTXV / RXT",
+        "AURORA R-32 wall unit, indoor and outdoor"
+      ],
+      [
+        "09 to 24 (wall units)",
+        "Size class in thousands of BTU/h"
+      ]
+    ]
+  },
   "faqs": [
     {
       "q": "How long is the Daikin warranty in Canada?",
@@ -149,6 +294,30 @@
     {
       "title": "ENERGY STAR certified heat pumps (EPA dataset, as pulled October 19, 2026): Daikin FIT DH6VSA121MA, AHRI 218189010",
       "url": "https://data.energystar.gov/d/83eb-xbyy"
+    },
+    {
+      "title": "Daikin: AURORA R-32 wall-mounted heat pump brochure, CB-AURRXT_R32, July 2025",
+      "url": "https://daikincomfort.com/docs/default-source/daikin-aurora-r-32-wall-mount/cb-aurrxt_r32.pdf"
+    },
+    {
+      "title": "Daikin: FIT AURORA DH9VS specification sheet, SS-DH9VS-R32, October 2025",
+      "url": "https://daikincomfort.com/docs/default-source/fit-aurora-heat-pump-dh9vs/ss-dh9vs-r32.pdf"
+    },
+    {
+      "title": "Daikin: ATMOSPHERA wall mount heat pump",
+      "url": "https://daikincomfort.com/products/heating-cooling/single-split-ductless/heat-pumps/daikin-atmosphera-wall-mount-heat-pump"
+    },
+    {
+      "title": "Daikin: OTERRA wall mount heat pump",
+      "url": "https://daikincomfort.com/products/heating-cooling/single-split-ductless/heat-pumps/wall-mount-daikin-oterra-heat-pump"
+    },
+    {
+      "title": "Daikin: multi-zone ductless systems (AURORA MXT, 2 to 5 zones)",
+      "url": "https://daikincomfort.com/products/heating-cooling/multi-split-ductless"
+    },
+    {
+      "title": "Daikin: split heat pump brochure, PF-HPSPLITS_R32, May 2026",
+      "url": "https://daikinac.com/docs/default-source/literature/general-documents/pf-hpsplits_r32.pdf"
     }
   ]
 }

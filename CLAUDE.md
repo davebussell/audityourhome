@@ -600,6 +600,10 @@ company as eligible for the National Heat Pump Rebate, linked to NRCan's list, w
   page, a zone page and a brand guide; audityourhome.com redirects the address to .ca. Built pages checked at 375 and 1280 px.
 - **Still to do:** a Canadian-source pass on the batch 3 and 4 guides (warranty certificates, Canadian product pages, published
   prices), and brand-specific capacity tables and decoders where makers publish them. The interlinking and the rebate page are done (below).
+  Done 2026-12-15: `lineup` tables (series, model families, sizes, cold rating, efficiency, each from the maker's own Canadian page,
+  catalogue or spec sheet, listed in the guide's sources) for Fujitsu, Bosch, Daikin, Napoleon and Gree, and `decoder` sections
+  for Fujitsu, Bosch and Daikin. Napoleon and Gree publish no model-number key, so they have none. Gree's Pular line is on Gree's
+  US site only and is left out of its Canadian table. Still open: the other 36 guides' lineups and decoders.
 - **NRCan's National Heat Pump Rebate list:** `src/data/heatpumps/nhpr-brands.json` holds the brand names and pairing counts read from the
   list page's Brand Name filter on 2026-12-08 (179,620 pairings: 163,692 cold-climate air source, 15,928 ground source).
   `nhprPairings(names)` matches a brand's ENERGY STAR names against it. **The model rows themselves are not in the repo yet:** the page's
