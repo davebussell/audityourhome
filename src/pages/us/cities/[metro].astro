@@ -21,6 +21,7 @@ import MetroSignature from '../../../components/us/MetroSignature.astro';
 import { regionKeyFor } from '../../../lib/us/visual';
 import { REGION_PHOTOS } from '../../../lib/us/photos';
 import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
+import { onOrBetween, metroDates, latestISO } from '../../../lib/us/record-dates';
 import { ogFor } from '../../../lib/photos';
 import { METROS, FEDERAL, US_VERIFIED, fmtInt } from '../../../lib/us/data';
 import type { Metro } from '../../../lib/us/data';
@@ -43,6 +44,11 @@ interface Props {
 }
 const { m } = Astro.props;
 const d = m.data;
+/** Each record's own `checked` date: the page's lines give the range they span, never one date for all. */
+const auditDates = metroDates(m, ['auditPrograms']);
+const rebateDates = metroDates(m, ['rebates']);
+const pageDates = metroDates(m, ['auditPrograms', 'rebates', 'incomeQualified', 'localRules']);
+const checkedOnPage = onOrBetween(pageDates);
 const name: string = d.name;
 const states = metroStates(m);
 const stateNames = states.map((s) => s.name);
@@ -100,7 +106,7 @@ const ogCard = heroRegion
   : ogFor(photoKey);
 
 const title = `Home energy audits in ${name}: programs, rebates and costs (2026)`;
-const description = `Home energy audit programs in the ${name} area and what they cost, the rebates open now, federal Home Energy Rebates status in ${andList(states.map((s) => s.code))} and help for lower-income homes. Verified ${US_VERIFIED}.`;
+const description = `Home energy audit programs in the ${name} area and what they cost, the rebates open now, federal Home Energy Rebates status in ${andList(states.map((s) => s.code))} and help for lower-income homes. Checked ${checkedOnPage}.`;
 
 // ---------------------------------------------------------------- FAQ, answered only from the research records
 const faqs: { q: string; a: string }[] = [];
@@ -126,7 +132,7 @@ if (main) {
       `Cost: ${costPart}`,
       main.whoQualifies ? `Who qualifies: ${sentence(main.whoQualifies)}` : '',
       main.howToBook ? `How to book: ${sentence(main.howToBook)}` : '',
-      `We track ${audits.length} audit program${audits.length === 1 ? '' : 's'} for the ${name} metro, checked ${US_VERIFIED}; all of them are on this page.`,
+      `We track ${audits.length} audit program${audits.length === 1 ? '' : 's'} for the ${name} metro, checked ${onOrBetween(auditDates)}; all of them are on this page.`,
     ].filter(Boolean).join(' '),
   });
 }
@@ -177,6 +183,13 @@ const schema = [
     { name, path: `/cities/${m.slug}/` },
   ]),
   faqSchema(faqs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    url: `/cities/${m.slug}/`,
+    dateModified: latestISO(pageDates),
+  },
 ];
 
 const jump = [
@@ -212,7 +225,7 @@ const pn26 = (herOverview.sources as any[]).find((s) => /program-notice-26-2/.te
         <p class="lede">
           Where to get a home energy audit in the {name} area, what it costs, which rebates are open now and where
           {' '}{andList(stateNames)} {states.length === 1 ? 'stands' : 'stand'} on the federal Home Energy Rebates.
-          Every program links to its official page and was checked on {US_VERIFIED}.
+          Every program links to its official page and was checked {checkedOnPage}.
         </p>
         <p class="small msa">Metro area: {d.metroName}.</p>
       </div>
@@ -377,7 +390,7 @@ const pn26 = (herOverview.sources as any[]).find((s) => /program-notice-26-2/.te
     <section id="rebates" class="sec">
       <h2>Rebates and incentives now</h2>
       <p class="measure">
-        {counts.total} offers we track for the {name} metro; {counts.live} {counts.live === 1 ? 'is' : 'are'} open as of {US_VERIFIED}.
+        {counts.total} offers we track for the {name} metro; {counts.live} {counts.live === 1 ? 'is' : 'are'} open by their programs’ pages, read {onOrBetween(rebateDates)}.
         Many require the program’s own contractor or an audit first, so read the terms before you buy.
       </p>
       <CreditsEnded />
@@ -494,7 +507,7 @@ const pn26 = (herOverview.sources as any[]).find((s) => /program-notice-26-2/.te
     <section id="sources" class="sec">
       <details class="card card-pad srcs">
         <summary><h2>Sources and checks</h2></summary>
-        <p class="small">Every source below was opened and checked on {US_VERIFIED}.</p>
+        <p class="small">Every source below was opened and checked {checkedOnPage}.</p>
         <ul>
           {(d.sources ?? []).map((s: any) => <li><a href={s.href} rel="noopener" target="_blank">{s.label}&nbsp;↗</a></li>)}
           {[CLIMATE_SOURCES.normals, CLIMATE_SOURCES.zones, CLIMATE_SOURCES.radon, CLIMATE_SOURCES.yearBuilt, CLIMATE_SOURCES.tenure, CLIMATE_SOURCES.ranking]

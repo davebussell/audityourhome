@@ -9,7 +9,8 @@ import RegionPhoto from '../../../components/us/RegionPhoto.astro';
 import LeadFormUS from '../../../components/us/LeadFormUS.astro';
 import { breadcrumbSchema } from '../../../lib/schema';
 import { ogFor } from '../../../lib/photos';
-import { METROS, US_VERIFIED, POPULATION_SOURCE } from '../../../lib/us/data';
+import { METROS, POPULATION_SOURCE } from '../../../lib/us/data';
+import { US_RECORDS_CHECKED } from '../../../lib/us/record-dates';
 import { metrosByRegion, hasFreeVisitForAll, herStatus, isOpenChip } from '../../../lib/us/metro-view';
 
 const n = METROS.length;
@@ -18,7 +19,7 @@ const freeVisit = METROS.filter(hasFreeVisitForAll).length;
 const herLive = METROS.filter((m) => isOpenChip(herStatus(m).chip)).length;
 
 const title = `Home energy audits in the ${n} largest U.S. metro areas (2026) | AuditYourHome`;
-const description = `Audit programs, prices, utilities and federal Home Energy Rebates status for the ${n} largest U.S. metro areas, from New York to Portland. Checked against official sources on ${US_VERIFIED}.`;
+const description = `Audit programs, prices, utilities and federal Home Energy Rebates status for the ${n} largest U.S. metro areas, from New York to Portland. Checked against official sources ${US_RECORDS_CHECKED}.`;
 const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Cities', path: '/cities/' }])];
 ---
 
@@ -30,7 +31,7 @@ const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Cities',
 
     <div class="page-hero has-photo">
       <div class="hero-text">
-        <p class="eyebrow">{n} metro areas · verified {US_VERIFIED}</p>
+        <p class="eyebrow">{n} metro areas · checked {US_RECORDS_CHECKED}</p>
         <h1>Home energy audits in the {n} largest U.S. metros</h1>
         <p class="lede">
           Each metro page lists the audit programs that serve it, what they cost, the rebates open right now, local
@@ -87,7 +88,7 @@ const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Cities',
 
     <p class="small src">
       Metro areas and ranks: <a href={POPULATION_SOURCE.href} rel="noopener" target="_blank">{POPULATION_SOURCE.label}&nbsp;↗</a>.
-      Regions group metros by their principal city’s state. Program details: each metro page’s sources, checked {US_VERIFIED}.
+      Regions group metros by their principal city’s state. Program details: each metro page’s sources, checked {US_RECORDS_CHECKED}.
     </p>
 
     <div class="lf-wrap">

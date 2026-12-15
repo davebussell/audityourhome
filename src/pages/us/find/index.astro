@@ -13,7 +13,8 @@ import JourneyBar from '../../../components/JourneyBar.astro';
 import BackToPlan from '../../../components/us/BackToPlan.astro';
 import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
 import { ogFor } from '../../../lib/photos';
-import { METROS, FEDERAL, US_VERIFIED } from '../../../lib/us/data';
+import { METROS, FEDERAL } from '../../../lib/us/data';
+import { onOrBetween, metroDates } from '../../../lib/us/record-dates';
 import { mainAudit, hasFreeVisitForAll, auditTags, metrosByRegion, mainUtilities } from '../../../lib/us/metro-view';
 import testsData from '../../../data/us/tests.json';
 
@@ -45,7 +46,9 @@ const liheapUrl = (liheap.sources as any[])[0]?.href;
 const credIrs = (FEDERAL.taxCredits as any[]).find((c) => c.id === '25C')?.sources?.[0]?.href;
 
 const title = 'How to find a certified home energy auditor in the U.S. (2026) | AuditYourHome';
-const description = `Start with your utility’s audit program, then check a RESNET, BPI or DOE Home Energy Score credential in the official directory. Questions to ask, red flags, and the first stop in each of the ${n} largest metros. Verified ${US_VERIFIED}.`;
+/** The audit programs' own check dates, as a range. */
+const auditChecked = onOrBetween(METROS.flatMap((m) => metroDates(m, ['auditPrograms'])));
+const description = `Start with your utility’s audit program, then check a RESNET, BPI or DOE Home Energy Score credential in the official directory. Questions to ask, red flags, and the first stop in each of the ${n} largest metros. Checked ${auditChecked}.`;
 
 const faqs = [
   {
@@ -82,7 +85,7 @@ const schema = [
 
     <div class="page-hero has-photo">
       <div class="hero-text">
-        <p class="eyebrow">Find a certified auditor · verified {US_VERIFIED}</p>
+        <p class="eyebrow">Find a certified auditor · checked {auditChecked}</p>
         <h1>How to find a certified home energy auditor</h1>
         <p class="lede">
           Start with your utility or state program: it’s often free, and many rebates require it. If you want a full
@@ -108,7 +111,7 @@ const schema = [
         homeowners in each metro can start; each metro guide lists every program we track.
       </p>
       <div class="tablewrap card">
-        <table class="stack" aria-label={`First audit program to try in each of the ${n} metros, verified ${US_VERIFIED}`}>
+        <table class="stack" aria-label={`First audit program to try in each of the ${n} metros, checked ${auditChecked}`}>
           <thead>
             <tr><th scope="col">Metro</th><th scope="col">Where to start</th><th scope="col">Cost</th><th scope="col">Status</th></tr>
           </thead>
@@ -135,7 +138,7 @@ const schema = [
           </tbody>
         </table>
       </div>
-      <p class="small">Statuses and prices are as each program published them on {US_VERIFIED}. <a href="/cost/">Every program’s price</a>.</p>
+      <p class="small">Statuses and prices are as each program published them when we read its page, {auditChecked}. <a href="/cost/">Every program’s price</a>.</p>
     </section>
 
     <!-- STEP 2 -->

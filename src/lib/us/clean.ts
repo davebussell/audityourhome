@@ -242,7 +242,7 @@ export function cleanNote(input: string | null | undefined): string {
 }
 
 /** Keys whose string values are links, dates, ids, names or citations: never rewritten. */
-const KEEP = new Set(['href', 'url', 'urls', 'label', 'checked', 'category', 'slug', 'states', 'source', 'sources', 'findAProUrl', 'name',
+const KEEP = new Set(['href', 'url', 'urls', 'label', 'checked', 'ends', 'category', 'slug', 'states', 'source', 'sources', 'findAProUrl', 'name',
   'findUrl', 'date', 'id', 'law', 'asOf', 'preparedBy', 'method', 'fieldNotes', 'title', 'state', 'stateName', 'status',
   'metroName', 'principalCity', 'urlLabel', 'event', 'lastEligible', 'headline']);
 

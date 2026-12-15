@@ -12,6 +12,7 @@ import GlossaryRuntime from '../../../components/GlossaryRuntime.astro';
 import { breadcrumbSchema } from '../../../lib/schema';
 import { buildPlanPayload, NATIONAL, PRICE_PERIODS } from '../../../lib/us/plan-payload';
 import { METROS, US_VERIFIED, POPULATION_SOURCE } from '../../../lib/us/data';
+import { US_RECORDS_CHECKED } from '../../../lib/us/record-dates';
 import { VINTAGES, ERAS, SYMPTOMS, GOALS } from '../../../lib/us/plan-content';
 import { eraAssumptions, REF_HDD65, WINDOW_LABEL_US, SQFT_PER_M2 } from '../../../lib/us/plan-model';
 import { coolingBaseline, type CoolingData } from '../../../lib/us/plan-cooling';
@@ -530,7 +531,7 @@ const leadSub = NETLIFY_FORMS
         heating estimate is scaled to it; if you enter a summer and a winter electric bill, they are
         split by degree days into air conditioning, heating and everything else, and the matching
         estimate is scaled to them (always within 0.5× to 1.6× of a typical house). An energy audit
-        replaces all of this with measurements. Program and price data were checked on {US_VERIFIED};
+        replaces all of this with measurements. Program data were checked {US_RECORDS_CHECKED} and price data on {US_VERIFIED};
         the cooling model on {payload.coolChecked}.
       </p>
 

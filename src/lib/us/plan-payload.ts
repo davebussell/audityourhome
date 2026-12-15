@@ -11,7 +11,8 @@
  * /programs/states/<state>/ and the US home page read, including the metro research that
  * programs.ts folds in (Arizona's status comes from our Phoenix research on Efficiency Arizona).
  */
-import { STATE_NAMES, METROS, statePrices, statusChip, PRICE_META, FEDERAL, US_VERIFIED, type Metro } from './data';
+import { STATE_NAMES, METROS, statePrices, statusChip, PRICE_META, FEDERAL, type Metro } from './data';
+import { US_RECORDS_CHECKED } from './record-dates';
 import { stateByCode, stateLede, appliesTo, programOpen, clean, type ProgView } from './programs';
 import { stateLine } from './state-text';
 import { cleanStatus } from './clean';
@@ -674,7 +675,8 @@ export function buildPlanPayload() {
   const rebateFinder = (FEDERAL.otherFederal as any[]).find((o) => /Rebate Finder/.test(o.name));
 
   return {
-    verified: US_VERIFIED,
+    /** "between October 12 and December 15, 2026": the range of the metro records' own check dates */
+    verified: US_RECORDS_CHECKED,
     coolChecked: C.checked as string,
     zip3,
     states,

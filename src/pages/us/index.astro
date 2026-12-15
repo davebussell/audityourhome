@@ -13,13 +13,14 @@ import FaqList from '../../components/us/FaqList.astro';
 import LeadFormUS from '../../components/us/LeadFormUS.astro';
 import { organizationSchema, faqSchema } from '../../lib/schema';
 import { METROS, FEDERAL, US_VERIFIED, STATE_NAMES } from '../../lib/us/data';
+import { US_RECORDS_CHECKED } from '../../lib/us/record-dates';
 import { hasFreeVisitForAll, andList } from '../../lib/us/metro-view';
 import { STATES } from '../../lib/us/programs';
 import { profile } from '../../lib/climate';
 import { REGION_KEYS } from '../../lib/us/photos';
 
 const title = 'AuditYourHome: find a certified home energy auditor in the United States';
-const description = `Find a certified home energy auditor, see what audits cost in the ${METROS.length} largest U.S. metro areas and check which rebates are open after the 2026 changes. Every fact links to its official source, verified ${US_VERIFIED}.`;
+const description = `Find a certified home energy auditor, see what audits cost in the ${METROS.length} largest U.S. metros, and check which rebates are open now, each with its official source.`;
 
 // ---------------------------------------------------------------- 2026 changes, from federal.json
 const credits = FEDERAL.taxCredits as any[];
@@ -107,7 +108,7 @@ const tests = [
           U.S. metro areas.
         </p>
         <ul class="trust-list">
-          <li>Every program, price and status links to its official source, checked {US_VERIFIED}</li>
+          <li>Every program, price and status links to its official source; programs checked {US_RECORDS_CHECKED}</li>
           <li>Utility and state audit programs first: in {freeVisit} of {n} metros there’s a free in-person one open to all incomes</li>
           <li>Credentials explained: RESNET, BPI and DOE certifications, and where to look each pro up</li>
         </ul>

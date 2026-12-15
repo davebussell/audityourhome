@@ -1696,7 +1696,7 @@ export function startPlanner() {
     el.innerHTML = `
       <div class="rsec">
         <h3>Programs for your area</h3>
-        <p class="sub">Checked against official pages on ${esc(D.verified)}. Program details change, so confirm before spending. <a href="/programs/">All US programs →</a></p>
+        <p class="sub">Checked against official pages ${esc(D.verified)}. Program details change, so confirm before spending. <a href="/programs/">All US programs →</a></p>
         <div class="prog-grid">${auditCard}${rebateCard}${herCard}${help}${credits}</div>
       </div>`;
   }

@@ -1,6 +1,7 @@
 /**
  * US data layer. Research files in src/data/us/ were verified against official sources on
- * October 12, 2026 (see each record's sources). Pages read them through these helpers so
+ * October 12, 2026 (see each record's sources); records re-read since carry their own `checked`
+ * date (src/lib/us/record-dates.ts turns those into the pages' "checked" lines). Pages read them through these helpers so
  * status wording, ordering and units stay consistent across the US site.
  */
 import climate from '../../data/us/climate.json';
@@ -10,6 +11,35 @@ import { cleanRecord } from './clean';
 
 export const US_VERIFIED = 'October 12, 2026';
 export const US_VERIFIED_ISO = '2026-10-12';
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const isoLong = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+};
+/**
+ * The build day in New York (YYYY-MM-DD). Status is worked out at build time, so a record's `ends` date only turns into
+ * "Ended" in the HTML when the site is built after it. AYH_TODAY overrides the day, to test a later build.
+ */
+export const BUILD_DAY: string =
+  ((globalThis as any).process?.env?.AYH_TODAY as string | undefined) ||
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+/**
+ * A record may carry `ends` (ISO date), set only after its own page was read to confirm the date: the last day new work,
+ * purchases, reservations or applications count. Once the build day is past it, the record's status reads
+ * "Ended <date>. Before then, the program's page said: <its old wording>", which every chip, filter and count already
+ * reads as closed. Nothing is removed. Records without `ends` are returned as they are.
+ */
+function applyEnds(rec: any): any {
+  const ended = (r: any) =>
+    r && typeof r.ends === 'string' && r.ends < BUILD_DAY
+      ? { ...r, status: `Ended ${isoLong(r.ends)}. Before then, the program's page said: ${r.status ?? 'no status'}` }
+      : r;
+  const out = { ...rec };
+  for (const k of ['auditPrograms', 'rebates', 'incomeQualified']) if (Array.isArray(out[k])) out[k] = out[k].map(ended);
+  return out;
+}
 
 export const STATE_NAMES: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
@@ -61,6 +91,8 @@ export function statusChip(text: string | null | undefined): { cls: string; labe
   const status = normStatus(text);
   const { all, lead } = leadClause(text);
   if (status === 'closed' && /^not participating/.test(lead)) return { status, cls: 'chip-closed', label: 'Not participating' };
+  const endedOn = status === 'closed' ? (text ?? '').match(/^Ended ([A-Z][a-z]+ \d{1,2}, \d{4})\./) : null;
+  if (endedOn) return { status, cls: 'chip-closed', label: `Ended ${endedOn[1]}` };
   if (status === 'limited') {
     if (/^paused|^suspended|^on hold/.test(lead)) return { status, cls: 'chip-limited', label: 'Paused' };
     if (/^waitlist|^wait list/.test(lead) || (/^pilot/.test(lead) && /waitlist/.test(all))) return { status, cls: 'chip-limited', label: 'Waitlist' };
@@ -113,7 +145,7 @@ export const METROS: Metro[] = ranked
     const file = Object.entries(metroFiles).find(([p]) => p.endsWith(`/${r.slug}.json`));
     if (!file) return null;
     // research wording ("blocked automated access", "were not researched") becomes homeowner guidance; status fields stay raw
-    return { slug: r.slug, rank: r.rank, population: r.population ?? null, msa: r.msa, data: cleanRecord(file[1]), climate: (climate as any).metros?.[r.slug] ?? null } as Metro;
+    return { slug: r.slug, rank: r.rank, population: r.population ?? null, msa: r.msa, data: applyEnds(cleanRecord(file[1])), climate: (climate as any).metros?.[r.slug] ?? null } as Metro;
   })
   .filter((m): m is Metro => m !== null)
   .sort((a, b) => a.rank - b.rank);
