@@ -1145,3 +1145,8 @@ Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-l
 - Every build also makes new random ids for the other forms (`lfu-`, `rf-`, `hpq-`): mask all four prefixes when comparing two builds.
 - Every build makes new random form field ids (`lf-xxxxxx`), so Netlify reports every page with a form as changed (1,717 on .ca this time)
   even when nothing else changed.
+- 2026-12-16: the .ca file tidied (morning run work order, separate checker PASS): commit `cc23500`, Git-linked deploys; .ca
+  `6b2289d72c99c127c551d24f` (21 redirect rules, `submission-created` deployed). Live .ca /llms.txt is byte-identical to the build;
+  .com and building /llms.txt unchanged. Outside the order, found by the checker: five program meta descriptions (CMHC, Manitoba,
+  Rénoclimat, LogisVert, Nova Scotia) still say "Verified October 8, 2026" while the pages say December 15, and the /fr/ meta
+  description says "ce que votre maison a besoin" (should be "ce dont").
