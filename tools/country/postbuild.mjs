@@ -155,39 +155,55 @@ const toRel = (abs) => abs.slice(DIST.length).split(sep).join('/');
 /**
  * /llms.txt for the Canadian site (https://llmstxt.org/): one line per page that answers the questions people ask
  * assistants about audits and rebates in Canada. Nothing is typed by hand: program names, statuses and check dates come
- * from src/data/programs.json, page titles from the built pages, and counts from the pages the build produced. A page
- * that isn't built or is noindex is left out.
+ * from src/data/programs.json, page titles and descriptions from the built pages, and the city counts from the pages the
+ * build produced. A page that isn't built or is noindex is left out.
+ * House rules (as for the US and building files below): no em dashes, every link line says what the page covers, and no
+ * count that the linked page doesn't print. Program lines carry their status and check date instead of the page's meta
+ * description, because some of those descriptions still name an older check date than the record's lastVerified.
  */
 function llmsTxtCa() {
-  const site = SITES.ca;
+  const c = 'ca';
+  const site = SITES[c];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
-  const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'");
-  const has = (p) => indexable.ca.has(p);
-  const titleOf = (p) => {
-    const f = join(DIST, 'ca', p, 'index.html');
-    if (!existsSync(f)) return null;
-    const m = readFileSync(f, 'utf8').match(/<title>([^<]*)<\/title>/);
-    return m ? decode(m[1]).replace(/\s*\|\s*AuditYourHome\s*$/, '').trim() : null;
+  const has = (p) => indexable[c].has(p);
+  /** A program page's status at the end of its title ("… how to apply — active — limits apply"), as src/pages/ca/programs/[slug].astro writes it. */
+  const STATUS_TAIL = /\s+—\s+(active\s+—\s+limits apply|announced\s+—\s+not open yet|paused: not taking new applications|active|closed)$/;
+  /** A title or description without em dashes: a program's status tail goes in brackets ("how to apply (active, limits apply)"),
+   *  a French page takes " : " as the site's French titles write it, and the rest goes through noEmDash(). */
+  const plain = (p, s) => {
+    const t = s.replace(STATUS_TAIL, (_, st) => ` (${st.replace(/\s+—\s+/g, ', ')})`);
+    return p.startsWith('/fr/') ? t.replace(/\s*—\s*/g, ' : ') : noEmDash(t);
   };
-  const link = (p, extra = '') => (has(p) ? `- [${titleOf(p) ?? p}](${site.url}${p})${extra}` : null);
+  /** What the page says it covers: its meta description, or its lede paragraph when the description uses a stock phrase. */
+  const describe = (p, meta) => {
+    const lede = (meta.html.match(/<p class="lede[^"]*"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
+    const options = [meta.description, lede ? decodeHtml(lede.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim() : ''];
+    const d = options.find((s) => s && !STOCK_PHRASES.test(s));
+    return d ? plain(p, d) : '';
+  };
+  /** "- [title](url): extra. description", or null when the page isn't built or is noindex. */
+  const link = (p, { extra = '', described = true } = {}) => {
+    if (!has(p)) return null;
+    const meta = pageMeta(c, p);
+    if (!meta) return null;
+    const tail = [extra, described ? describe(p, meta) : ''].filter(Boolean).join('. ');
+    return `- [${plain(p, meta.title || p)}](${site.url}${p})${tail ? `: ${tail}` : ''}`;
+  };
   const under = (prefix) => [...indexable.ca].filter((p) => p.startsWith(prefix) && p !== prefix).sort();
 
   const programs = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'programs.json'), 'utf8'));
   const STATUS = { active: 'Open', 'active-limited': 'Open, limits apply', announced: 'Announced, not open yet', paused: 'Paused', closed: 'Closed' };
   const ORDER = ['active', 'active-limited', 'announced', 'paused', 'closed'];
   const shown = programs.filter((p) => has(`/programs/${p.slug}/`)).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
-  const open = shown.filter((p) => ['active', 'active-limited'].includes(p.status)).length;
   const dates = programs.map((p) => p.lastVerified).filter(Boolean).sort();
   const [first, last] = [dates[0], dates[dates.length - 1]];
   const range = first === last ? `on ${longDate(first)}`
     : first.slice(0, 4) === last.slice(0, 4) ? `between ${longDate(first).replace(/, \d{4}$/, '')} and ${longDate(last)}`
     : `between ${longDate(first)} and ${longDate(last)}`;
 
-  const brandGuides = under('/heat-pumps/brands/').filter((p) => /^\/heat-pumps\/brands\/[^/]+\/$/.test(p));
   const calcHubs = under('/calculators/').filter((p) => /^\/calculators\/[^/]+\/$/.test(p));
   const cityCount = (hub) => under(hub).filter((p) => p.split('/').length === 5).length;
-  const provinces = under('/provinces/').filter((p) => /^\/provinces\/[^/]+\/$/.test(p));
   const cities = under('/cities/').filter((p) => /^\/cities\/[^/]+\/$/.test(p));
 
   const lines = [
@@ -199,8 +215,8 @@ function llmsTxtCa() {
     '',
     '## Rebates and programs',
     '',
-    link('/programs/', `: ${shown.length} programs, ${open} open now`),
-    ...shown.map((p) => link(`/programs/${p.slug}/`, `: ${STATUS[p.status] ?? p.status}, checked ${longDate(p.lastVerified)}`)),
+    link('/programs/'),
+    ...shown.map((p) => link(`/programs/${p.slug}/`, { extra: `${STATUS[p.status] ?? p.status}, checked ${longDate(p.lastVerified)}`, described: false })),
     link('/updates/'),
     '',
     '## Heat pumps',
@@ -210,7 +226,7 @@ function llmsTxtCa() {
     link('/heat-pumps/buying-guide/'),
     link('/heat-pumps/picks/'),
     link('/heat-pumps/vs-gas-furnace/'),
-    brandGuides.length ? link('/heat-pumps/brands/', `: ${brandGuides.length} brand buyer's guides`) : null,
+    link('/heat-pumps/brands/'),
     '',
     '## Buying guides',
     '',
@@ -220,12 +236,12 @@ function llmsTxtCa() {
     '## Calculators',
     '',
     link('/calculators/'),
-    ...calcHubs.map((p) => link(p, cityCount(p) ? `: ${cityCount(p)} city pages` : '')),
+    ...calcHubs.map((p) => link(p, { extra: cityCount(p) ? `${cityCount(p)} city pages` : '' })),
     '',
     '## Places',
     '',
-    link('/provinces/', provinces.length ? `: ${provinces.length} province and territory pages` : ''),
-    link('/cities/', cities.length ? `: ${cities.length} cities` : ''),
+    link('/provinces/'),
+    link('/cities/', { extra: cities.length ? `${cities.length} cities` : '' }),
     '',
     '## Getting an audit',
     '',
@@ -267,7 +283,8 @@ function finishLlms(lines) {
  */
 const decodeHtml = (s) =>
   s.replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
-const STOCK_PHRASES = /\b(seamless|unlock|empower|elevate|leverage|robust|cutting-edge|one-stop|comprehensive|in today['’]s)\b/i;
+/** Stock phrases, with their common word forms ("unlocks"); "elevated" is left alone, since "elevated radon" is ordinary here. */
+const STOCK_PHRASES = /\b(seamless(?:ly)?|unlock(?:s|ed|ing)?|empower(?:s|ed|ing)?|elevate|leverag(?:e|es|ed|ing)|robust|cutting-edge|one-stop|comprehensive|in today['’]s)\b/i;
 /** " — " in a title reads as a colon the first time (a comma before "and"/"or", or once a colon is there), a comma after that. */
 const noEmDash = (s) => {
   let out = s.replace(/\s*—\s*(?=(?:and|or|but|plus|with)\b)/g, ', ');

@@ -1133,6 +1133,15 @@ Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-l
 - `tools/country/postbuild.mjs` writes all three: .ca from the program data as before (`llmsTxtCa()`), .com and building from each built
   page's title and meta description (`llmsTxtUs()`, `llmsTxtBu()`; helpers `pageMeta`, `llmsLine`, `noEmDash`, `finishLlms`). Section names
   are the menus' labels; a page that isn't built or is noindex drops out; a description with a stock phrase is left off; a title's " — "
-  becomes ": " or ", ". Still open on .ca: 18 em dashes from page titles and title-only lines (wrap `titleOf()` in `noEmDash()`).
+  becomes ": " or ", ".
+- 2026-12-16 (branch `wo-2026-12-16-llms-ca`, portfolio-hq order `2026-12-15-audityourhome-ca-llms-txt-fixes`, not deployed when written):
+  the .ca file follows the same house rules. `llmsTxtCa()` reads titles and descriptions with `pageMeta()`; a program title's status tail
+  goes in brackets ("how to apply (active, limits apply)"), a French title takes " : " like the site's French titles, the rest goes through
+  `noEmDash()`. Every link line has the page's meta description, or its lede paragraph when the description uses a stock phrase
+  (`/how-it-works/` says "unlocks"); program lines keep their status and check date instead, because several program meta descriptions
+  still name an older check date than `lastVerified`. The counts no page printed (programs and open programs, brand guides, province
+  pages) are gone; the city counts stay. `STOCK_PHRASES` now catches word forms ("unlocks"); the .com and building files were
+  byte-for-byte the same after it.
+- Every build also makes new random ids for the other forms (`lfu-`, `rf-`, `hpq-`): mask all four prefixes when comparing two builds.
 - Every build makes new random form field ids (`lf-xxxxxx`), so Netlify reports every page with a form as changed (1,717 on .ca this time)
   even when nothing else changed.
