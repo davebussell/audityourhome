@@ -1125,3 +1125,14 @@ Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-l
   spots through partner contractors; LogisVert "$54,000" geothermal cap and "November 26, 2025" ENERGY STAR date still on several data files and
   three brand guides though not on today's LogisVert page; the Toronto/Ontario article's old income limits and Ottawa "waitlisted"; "eight-year"
   on the federal page; the four records not re-read; the Mass Save record URL 404s; SCE ESA takes no new projects; the DOEE record quotes Dominion.
+
+## llms.txt on all three sites (2026-12-15, `d75c477` + `fd4cc99`; Dave: "Can we set up one of these for all my sites")
+- 2026-12-15: added /llms.txt on audityourhome.com and audityourbuilding.com (deploys .com `6b21dce317d1432eb7919ab7`, building
+  `6b21dce31c932618ccb6e7d7`; .ca rebuilt by the same push, `6b21dce39edec12d765c89b5`, its llms.txt byte-for-byte unchanged). Git-linked
+  builds of `fd4cc99`, published 2026-12-16 00:36 to 00:38 UTC; each file passed a separate checker and is live as built (200, text/plain).
+- `tools/country/postbuild.mjs` writes all three: .ca from the program data as before (`llmsTxtCa()`), .com and building from each built
+  page's title and meta description (`llmsTxtUs()`, `llmsTxtBu()`; helpers `pageMeta`, `llmsLine`, `noEmDash`, `finishLlms`). Section names
+  are the menus' labels; a page that isn't built or is noindex drops out; a description with a stock phrase is left off; a title's " — "
+  becomes ": " or ", ". Still open on .ca: 18 em dashes from page titles and title-only lines (wrap `titleOf()` in `noEmDash()`).
+- Every build makes new random form field ids (`lf-xxxxxx`), so Netlify reports every page with a form as changed (1,717 on .ca this time)
+  even when nothing else changed.
