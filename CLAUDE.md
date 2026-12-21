@@ -1150,3 +1150,5 @@ Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-l
   .com and building /llms.txt unchanged. Outside the order, found by the checker: five program meta descriptions (CMHC, Manitoba,
   Rénoclimat, LogisVert, Nova Scotia) still say "Verified October 8, 2026" while the pages say December 15, and the /fr/ meta
   description says "ce que votre maison a besoin" (should be "ce dont").
+
+- 2026-12-21: Dave's personal Instagram link removed from all four footers ("pull my personal instagram off the site"), pushed as `0c009a6`; the Git-linked builds published .ca `6b29869517b4a789bb18a002`, .com `6b298695f0901dd68786667d`, building `6b29869598a34b13e8ebcf28`. Checked live: no instagram.com link on the .ca or .com home page. His LinkedIn stays.
