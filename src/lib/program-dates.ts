@@ -26,3 +26,23 @@ function rangeFr(a: string, b: string) {
 export const PROGRAMS_CHECKED_EN = rangeEn(PROGRAMS_CHECKED_FROM_ISO, PROGRAMS_CHECKED_TO_ISO);
 /** "entre le 28 septembre et le 9 décembre 2026" */
 export const PROGRAMS_CHECKED_FR = rangeFr(PROGRAMS_CHECKED_FROM_ISO, PROGRAMS_CHECKED_TO_ISO);
+
+/**
+ * A program page's meta description names its check date only through a token filled from the record's own date:
+ * `{checked}` in programs.json (filled with lastVerified written out, "December 15, 2026") and `{verifie}` in
+ * fr/programmes.json (filled with the record's `verifie`). So the description can't disagree with the page's "Checked by"
+ * line, as five did on 2026-12-16 ("Verified October 8, 2026" on pages re-read December 15). A check date typed into a
+ * description by hand ("verified October 8, 2026", "vérifié le 8 octobre 2026") fails the build. Other dates (when a
+ * program changed, from when installs count) are facts about the program and stay as written.
+ */
+const HAND_CHECK_EN = new RegExp(`\\b(?:verified|checked)\\b[^.;)]{0,40}?\\b(?:${EN.join('|')}) \\d{1,2}, \\d{4}`, 'i');
+const HAND_CHECK_FR = new RegExp(`vérifi\\S*[^.;)]{0,40}?\\b\\d{1,2}(?:er)? (?:${FR.join('|')}) \\d{4}`, 'i');
+
+export function withCheckDate(text: string, checked: string, where: string, lang: 'en' | 'fr' = 'en'): string {
+  const hand = (lang === 'fr' ? HAND_CHECK_FR : HAND_CHECK_EN).exec(text);
+  if (hand) {
+    const token = lang === 'fr' ? '{verifie}' : '{checked}';
+    throw new Error(`${where}: the description types a check date by hand ("${hand[0]}"). Write ${token} instead, so it follows the record's date.`);
+  }
+  return text.split(lang === 'fr' ? '{verifie}' : '{checked}').join(checked);
+}

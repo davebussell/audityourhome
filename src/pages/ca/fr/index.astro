@@ -15,7 +15,7 @@ import { PROGRAMS_CHECKED_FR } from '../../../lib/program-dates';
 
 const title = 'AuditYourHome en français — évaluation énergétique, subventions et conseillers au Québec';
 const description =
-  'Trouvez un conseiller en efficacité énergétique reconnu par RNCan, sachez ce que votre maison a besoin avant de dépenser, et obtenez les subventions vraiment en vigueur au Québec : Rénoclimat, LogisVert et la remise fédérale pour les thermopompes.';
+  'Trouvez un conseiller en efficacité énergétique reconnu par RNCan, sachez ce dont votre maison a besoin avant de dépenser, et obtenez les subventions vraiment en vigueur au Québec : Rénoclimat, LogisVert et la remise fédérale pour les thermopompes.';
 /** Rénoclimat and LogisVert each carry their own check date (fr/programmes.json, kept in step with programs.json). */
 const verifie = (slug: string) => programmes.programmes.find((p) => p.slug === slug)?.verifie ?? '';
 const [renoVerifie, logisVerifie] = [verifie('renoclimat'), verifie('logisvert')];
@@ -47,7 +47,7 @@ const tests = [
         <p class="eyebrow">Québec · les améliorations commencent par la mesure</p>
         <h1>Connaissez votre maison avant de dépenser pour elle.</h1>
         <p class="lede">
-          Trouvez un conseiller en efficacité énergétique <strong>enregistré auprès de RNCan</strong>, sachez ce que votre
+          Trouvez un conseiller en efficacité énergétique <strong>enregistré auprès de RNCan</strong>, sachez ce dont votre
           maison a probablement besoin, et obtenez les subventions <strong>vraiment en vigueur</strong> au Québec :
           <a href="/fr/programmes/renoclimat/">Rénoclimat</a> pour l’isolation et les fenêtres,
           <a href="/fr/programmes/logisvert/">LogisVert</a> pour les thermopompes, et la
@@ -56,7 +56,7 @@ const tests = [
         <ul class="trust-list">
           <li>Chaque organisme nommé est autorisé par RNCan : pas d’« évaluation gratuite » qui cache une vente</li>
           <li>Données sur les programmes vérifiées sur les pages officielles {PROGRAMS_CHECKED_FR}</li>
-          <li>Planificateur gratuit : ce que la maison a besoin et ce qu’elle économise, avant toute visite</li>
+          <li>Planificateur gratuit : ce dont la maison a besoin et ce qu’elle économise, avant toute visite</li>
         </ul>
       </div>
 

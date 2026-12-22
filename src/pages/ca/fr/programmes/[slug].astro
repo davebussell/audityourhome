@@ -9,6 +9,7 @@ import FrLeadForm from '../../../../components/fr/FrLeadForm.astro';
 import { ogFor } from '../../../../lib/photos';
 import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../../lib/schema';
 import data from '../../../../data/fr/programmes.json';
+import { withCheckDate } from '../../../../lib/program-dates';
 
 export function getStaticPaths() {
   return data.programmes.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -34,6 +35,8 @@ function isoDeFr(txt: string): string {
   return `${m[3]}-${String(mois + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
 const verifieISO = isoDeFr(p.verifie);
+/** The meta description names the check date only through {verifie}, filled from the record (see withCheckDate). */
+const description = withCheckDate(p.description, p.verifie, `fr/programmes.json ${p.slug} description`, 'fr');
 // Champs facultatifs (pour l'instant seulement sur la remise fédérale) : la réponse d'abord, une note sur la vérification, et la vérification de la liste.
 type Extra = { reponse?: { q: string; a: string }; noteVerification?: string; verifierListe?: { h2: string; paragraphes: string[]; liens: { href: string; etiquette: string }[] } };
 const x = p as Programme & Extra;
@@ -45,7 +48,7 @@ const schema = [
     { name: p.nomCourt, path: `/fr/programmes/${p.slug}/` },
   ]),
   faqSchema(p.faq),
-  articleSchema({ headline: p.nom, description: p.description, path: `/fr/programmes/${p.slug}/`, modified: verifieISO, country: 'ca', inLanguage: 'fr-CA' }),
+  articleSchema({ headline: p.nom, description, path: `/fr/programmes/${p.slug}/`, modified: verifieISO, country: 'ca', inLanguage: 'fr-CA' }),
 ];
 const PHOTO: Record<string, string> = { renoclimat: 'attic-insulation-inspection', logisvert: 'heat-loss-calculation', 'remise-federale-thermopompe': 'region-quebec' };
 const photo = PHOTO[p.slug] ?? 'region-quebec';
@@ -53,7 +56,7 @@ const HUD: Record<string, string> = { 'attic-insulation-inspection': 'Épaisseur
 const thermopompe = /thermopompe/i.test(`${p.nom} ${p.manchette}`);
 ---
 
-<Base title={title} description={p.description} schema={schema} ogImage={ogFor(photo)} lang="fr" altPath={`/programs/${p.enSlug}/`}>
+<Base title={title} description={description} schema={schema} ogImage={ogFor(photo)} lang="fr" altPath={`/programs/${p.enSlug}/`}>
   <div class="container">
     <nav class="crumbs" aria-label="Fil d’Ariane">
       <a href="/fr/programmes/">Programmes</a> <span aria-hidden="true">/</span>

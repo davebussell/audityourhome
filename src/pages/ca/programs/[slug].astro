@@ -7,6 +7,7 @@ import { SITE } from '../../../config/site';
 import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../lib/schema';
 import { longDate } from '../../../lib/calc/format';
 import { programs, programBySlug } from '../../../lib/data';
+import { withCheckDate } from '../../../lib/program-dates';
 import provincesData from '../../../data/provinces.json';
 
 export function getStaticPaths() {
@@ -30,8 +31,10 @@ const seo = p as typeof p & { seoTitle?: string; seoDescription?: string };
 const title = seo.seoTitle
   ? `${seo.seoTitle} | AuditYourHome`
   : `${p.name} (2026): amounts, eligibility & how to apply — ${statusLabel.toLowerCase()} | AuditYourHome`;
+// The check date in a hand-written description comes from the record ({checked}), never typed in: see withCheckDate.
 const description = seo.seoDescription
-  ?? `${p.headline}. Status, amounts, who qualifies, step-by-step application and the gotchas, checked against the official page on ${checked}.`;
+  ? withCheckDate(seo.seoDescription, checked, `programs.json ${p.slug} seoDescription`)
+  : `${p.headline}. Status, amounts, who qualifies, step-by-step application and the gotchas, checked against the official page on ${checked}.`;
 
 const faqs = p.faq && p.faq.length > 0
   ? p.faq

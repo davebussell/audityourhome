@@ -1055,6 +1055,16 @@ site: `building-audit-request`), then record every deploy ID here.
 - Deploys (Git-linked build of `6a5a289`): .ca `6b20967086f6f98ab42ce5a3`, .com `6b2096705d3c553d69880669`. Checked on the .ca
   permalink at 1280 and 500 px: Mitsubishi Electric brand page, /programs/ intro and footer.
 
+## Program meta descriptions take their check date from the record (2026-12-22, growth run; not deployed when written)
+
+- A hand-written `seoDescription` in `programs.json` names its check date only as `{checked}` (filled with lastVerified, as the
+  "Checked by" line is), and a French `description` in `fr/programmes.json` only as `{verifie}`. `withCheckDate()` in
+  `src/lib/program-dates.ts` fills the token and fails the build on a check date typed by hand. Five descriptions had said
+  "Verified October 8, 2026" on pages re-read December 15.
+- /programs/federal-tax-credits/ (US) opens with "Filing a 2026 tax return" (#return-2026), checked against irs.gov on
+  2026-12-22 (sources in portfolio-hq runs/growth/2026-12-22/audityourhome-build/sources.md). /instructions/i5695 now serves the
+  2026 instructions (carryforward only); the 2025 instructions are the prior-year PDF.
+
 ## US open-state count, metro cards and income-qualified audits (2026-12-15, `cad6b93`; core sites review, Dave: "Yes, put it live")
 
 - The US home page said more states were "taking applications" than the map showed green. The sentence now counts from the same
