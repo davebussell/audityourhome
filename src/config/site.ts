@@ -93,6 +93,13 @@ export const ACCOUNTS = {
 };
 
 export const ACCOUNTS_ENABLED = Boolean(ACCOUNTS.supabaseUrl && ACCOUNTS.supabaseKey);
+/**
+ * Two parts of the account system wait on their own switch (2026-12-22). With leads through accounts, a request skips
+ * Netlify Forms, and with it the auto-reply and the routing to Energy Werx and Energie3R. Alerts need the hourly job's
+ * secrets: never offer an alert that nothing sends.
+ */
+export const LEADS_VIA_ACCOUNTS = ACCOUNTS_ENABLED && accountsJson.leadsViaAccounts;
+export const ALERTS_LIVE = ACCOUNTS_ENABLED && accountsJson.alertsLive;
 
 /**
  * Amazon Associates configuration.

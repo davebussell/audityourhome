@@ -8,6 +8,7 @@
     "build": "node tools/picks/check.mjs && astro build && node tools/glossary/link.mjs && node tools/country/postbuild.mjs && node tools/thin/gate.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "test:home": "node scripts/test-home.mjs",
     "test:calc": "node scripts/test-calc.mjs",
     "picks": "python3 tools/picks/build_heatpumps.py && node tools/picks/check.mjs",
     "gate": "node tools/thin/gate.mjs --sets"

@@ -56,6 +56,7 @@ export function forgetClaim() {
 export function friendlyError(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e ?? '');
   if (/only request this after|rate limit|too many|over_email_send_rate_limit|429/i.test(msg)) return 'Please wait a minute before asking for another code.';
+  if (/signups? not allowed|user not found|otp_disabled/i.test(msg)) return 'There’s no account for that address yet. Choose “Create a free account” instead.';
   if (/expired|invalid.*(otp|token)|token.*invalid|otp_expired/i.test(msg)) return 'That code didn’t work. Check the numbers, or ask for a new code.';
   if (/not authorized|email address not authorized/i.test(msg)) return 'We can’t send email to that address yet. Please try again later or email us.';
   if (/invalid.*email|valid email|email.*invalid/i.test(msg)) return 'Please enter a valid email address.';
@@ -65,10 +66,11 @@ export function friendlyError(e: unknown): string {
 }
 
 /**
- * Hold any requests until the email is confirmed, then email a sign-in code
- * and link. Returns the claim key that releases the held requests.
+ * Hold any requests until the email is confirmed, then email a sign-in code.
+ * Returns the claim key that releases the held requests. `create: false` signs in only: an
+ * unknown address is told so and no account is made (the two doors JobsiteAudit has).
  */
-export async function startSignIn(email: string, pending: Pending[] = [], next = ''): Promise<string> {
+export async function startSignIn(email: string, pending: Pending[] = [], next = '', o: { create?: boolean; name?: string } = {}): Promise<string> {
   const key = uuid();
   const addr = email.trim().toLowerCase();
   for (const p of pending) {
@@ -81,7 +83,7 @@ export async function startSignIn(email: string, pending: Pending[] = [], next =
   if (next) redirect.searchParams.set('next', next);
   const { error } = await sb().auth.signInWithOtp({
     email: addr,
-    options: { emailRedirectTo: redirect.toString(), shouldCreateUser: true },
+    options: { emailRedirectTo: redirect.toString(), shouldCreateUser: o.create !== false, data: o.name ? { full_name: o.name } : undefined },
   });
   if (error) throw error;
   return key;

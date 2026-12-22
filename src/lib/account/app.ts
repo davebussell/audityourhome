@@ -1,6 +1,7 @@
 /**
- * My Home: sign-in, home profile, records, upgrade plan, reminders, alerts,
- * matching and account settings. Renders into #acct-app on /account/.
+ * My Home: sign-in, what to do next, bills and energy, house map, home profile, upgrade plan
+ * with its spending record, audit records, reminders, alerts, matching and account settings.
+ * One section shows at a time, picked by the address after the #. Renders into #acct-app on /account/.
  */
 import { sb, startSignIn, verifyCode, claim, storedClaim, friendlyError, signOut, rpc, type ClaimResult } from './client';
 import { h, mount, field, select, input, textarea, chip, toast, formData, busy } from './dom';
@@ -10,9 +11,12 @@ import {
   ALERT_TYPES, alertConsentText, MATCH_CONSENT, money, fmtDate, daysUntil, type AlertKey,
 } from './catalog';
 import { checksFor } from './seasonal';
-import { demoData } from './demo';
+import { demoData, demoWeather } from './demo';
+import { energyView, findingsView, analyse, type Analysis, type CityInfo } from './energy-ui';
+import { houseMap } from './map-ui';
+import { fuelInfo } from './energy';
 
-type City = { slug: string; name: string; prov: string };
+type City = CityInfo;
 type SiteUpdate = { slug: string; date: string; provinces: string[]; title: string; summary: string; url: string };
 type Row = Record<string, any>;
 
@@ -29,6 +33,10 @@ interface State {
   prefs: Row;
   requests: Row[];
   updates: Row[];
+  bills: Row[];
+  profiles: Row[];
+  rooms: Row[];
+  entries: Row[];
 }
 
 let S: State;
@@ -36,12 +44,19 @@ let CITIES: City[] = [];
 let SITE_UPDATES: SiteUpdate[] = [];
 let root: HTMLElement;
 let readonly = false;
+let ALERTS = false;
+let REQUEST_FORM: string | null = null;
+let A: Analysis | null = null;
+let run = 0;
 
 const SECTIONS = [
   ['overview', 'Overview'],
-  ['home', 'My home'],
-  ['records', 'Audits and tests'],
+  ['next', 'What to do next'],
+  ['energy', 'Bills and energy'],
+  ['map', 'House map'],
+  ['home', 'Home details'],
   ['plan', 'Upgrade plan'],
+  ['records', 'Audits and tests'],
   ['reminders', 'Reminders'],
   ['alerts', 'Alerts'],
   ['match', 'Get matched'],
@@ -52,10 +67,13 @@ const SECTIONS = [
 // entry
 // ---------------------------------------------------------------------------
 
-export async function initAccountApp(el: HTMLElement, opts: { enabled: boolean; cities: City[]; updates: SiteUpdate[] }) {
+export async function initAccountApp(el: HTMLElement, opts: { enabled: boolean; alerts?: boolean; requestForm?: string | null; cities: City[]; updates: SiteUpdate[] }) {
   root = el;
   CITIES = opts.cities;
   SITE_UPDATES = opts.updates;
+  ALERTS = Boolean(opts.alerts);
+  REQUEST_FORM = opts.requestForm ?? null;
+  window.addEventListener('hashchange', () => activate());
   if (!opts.enabled) {
     renderSignedOut({ disabled: true });
     return;
@@ -114,9 +132,23 @@ async function afterSignIn(claimKey: string | null) {
     if (claimed.alerts) bits.push('your alerts are on');
     if (bits.length) banner(`You’re signed in: ${bits.join(', ')}.`);
   }
-  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  target?.scrollIntoView({ block: 'start' });
 }
+
+/** Shows one section. The example on the signed-out page shows the first few, one under the other. */
+function activate(id = location.hash.slice(1)) {
+  if (readonly) return;
+  const secs = [...root.querySelectorAll<HTMLElement>('.acct-sec')];
+  if (!secs.length) return;
+  const on = secs.find((x) => x.id === id) ?? secs[0];
+  secs.forEach((x) => { x.hidden = x !== on; });
+  root.querySelectorAll<HTMLAnchorElement>('.acct-nav a').forEach((a) => {
+    const cur = a.hash === `#${on.id}`;
+    if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (cur) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+  });
+  if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+const goTo = (id: string) => { if (location.hash === `#${id}`) activate(id); else location.hash = id; };
 
 async function load() {
   const { data: u } = await sb().auth.getUser();
@@ -124,7 +156,7 @@ async function load() {
   const uid = u.user.id;
   const q = <T>(p: PromiseLike<{ data: T | null; error: unknown }>) =>
     Promise.resolve(p).then((r) => { if (r.error) throw r.error; return r.data; });
-  const [profile, homes, audits, needs, reminders, prefs, requests, updates] = await Promise.all([
+  const [profile, homes, audits, needs, reminders, prefs, requests, updates, bills, profiles, rooms, entries] = await Promise.all([
     q(sb().from('profiles').select('*').eq('id', uid).maybeSingle()),
     q(sb().from('homes').select('*').eq('user_id', uid).order('created_at')),
     q(sb().from('audits').select('*').eq('user_id', uid).order('done_on', { ascending: false, nullsFirst: false })),
@@ -133,6 +165,10 @@ async function load() {
     q(sb().from('alert_prefs').select('*').eq('user_id', uid).maybeSingle()),
     q(sb().from('match_requests').select('*').eq('user_id', uid).order('created_at', { ascending: false })),
     q(sb().from('program_updates').select('id,slug,provinces,title,summary,url,published_at').in('status', ['queued', 'sent']).order('published_at', { ascending: false }).limit(30)),
+    q(sb().from('bills').select('*').eq('user_id', uid).order('start_on', { ascending: false }).limit(1000)),
+    q(sb().from('usage_profiles').select('*').eq('user_id', uid)),
+    q(sb().from('rooms').select('*').eq('user_id', uid).order('created_at')),
+    q(sb().from('need_entries').select('*').eq('user_id', uid).order('on_date', { ascending: false })),
   ]);
   const homesArr = (homes as Row[]) ?? [];
   S = {
@@ -148,6 +184,10 @@ async function load() {
     prefs: (prefs as Row) ?? {},
     requests: (requests as Row[]) ?? [],
     updates: (updates as Row[]) ?? [],
+    bills: (bills as Row[]) ?? [],
+    profiles: (profiles as Row[]) ?? [],
+    rooms: (rooms as Row[]) ?? [],
+    entries: (entries as Row[]) ?? [],
   };
 }
 
@@ -155,7 +195,7 @@ async function reload(section?: string) {
   try {
     await load();
     render();
-    if (section) document.getElementById(section)?.scrollIntoView({ block: 'start' });
+    if (section) goTo(section);
   } catch (e) {
     toast(friendlyError(e), 'err');
   }
@@ -171,6 +211,8 @@ function banner(text: string) {
 // ---------------------------------------------------------------------------
 
 function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
+  let mode: 'up' | 'in' = o.notice ? 'in' : 'up';
+  let name = '';
   readonly = true;
   S = { ...(demoData() as unknown as State), uid: 'demo', email: 'you@example.com', homeId: 'demo-home' };
   S.updates = [];
@@ -179,7 +221,9 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
 
   const stepEmail = () => {
     const emailIn = h('input', { type: 'email', name: 'email', autocomplete: 'email', required: true, placeholder: 'you@example.com', value: email });
-    const btn = h('button', { class: 'btn btn-primary', type: 'submit', disabled: o.disabled }, 'Email me a sign-in code');
+    const nameIn = h('input', { type: 'text', name: 'name', autocomplete: 'name', maxlength: 120, value: name });
+    const btn = h('button', { class: 'btn btn-primary', type: 'submit', disabled: o.disabled }, mode === 'up' ? 'Create my free account' : 'Email me a code');
+    const tab = (m: 'up' | 'in', label: string) => h('button', { type: 'button', class: `si-tab${mode === m ? ' is-on' : ''}`, 'aria-pressed': mode === m ? 'true' : 'false', on: { click: () => { email = emailIn.value; name = nameIn.value; mode = m; stepEmail(); } } }, label);
     const err = h('p', { class: 'form-err', role: 'alert' });
     const form = h('form', {
       novalidate: true,
@@ -187,11 +231,12 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
         submit: async (e: Event) => {
           e.preventDefault();
           email = emailIn.value.trim();
+          name = nameIn.value.trim();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Please enter a valid email address.'; return; }
           err.textContent = '';
           busy(btn, true, 'Sending…');
           try {
-            await startSignIn(email, [], '');
+            await startSignIn(email, [], '', { create: mode === 'up', name });
             stepCode();
           } catch (ex) {
             err.textContent = friendlyError(ex);
@@ -201,22 +246,24 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
         },
       },
     },
+      mode === 'up' ? field('Name (optional)', nameIn) : null,
       field('Email', emailIn),
       btn,
       err,
     );
     mount(card,
-      h('h2', null, 'Sign in or create your free account'),
-      h('p', { class: 'small' }, 'No password. We email you a 6-digit code and a link; use either one.'),
+      h('div', { class: 'si-tabs', role: 'group', 'aria-label': 'New or returning' }, tab('up', 'Create a free account'), tab('in', 'Sign in')),
+      h('h2', null, mode === 'up' ? 'Start your home file' : 'Welcome back'),
+      h('p', { class: 'small' }, 'No password: we email you a code.'),
       o.notice ? h('p', { class: 'form-note' }, o.notice) : null,
       o.disabled ? h('p', { class: 'form-note' }, 'Accounts open soon. Below is an example of what My Home looks like.') : null,
       form,
-      h('p', { class: 'meta' }, 'New here? Signing in creates your account. Nothing is shared with anyone unless you ask to be matched.'),
+      h('p', { class: 'meta' }, 'Free for homeowners. Nothing is shared with anyone unless you ask to be matched.'),
     );
   };
 
   const stepCode = () => {
-    const codeIn = h('input', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 12, placeholder: '123456', class: 'code-in' });
+    const codeIn = h('input', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 12, class: 'code-in' });
     const btn = h('button', { class: 'btn btn-primary', type: 'submit' }, 'Sign in');
     const err = h('p', { class: 'form-err', role: 'alert' });
     const resend = h('button', { type: 'button', class: 'linkish', disabled: true }, 'Send a new code (60)');
@@ -228,7 +275,7 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
     }, 1000);
     resend.addEventListener('click', async () => {
       resend.disabled = true;
-      try { await startSignIn(email, [], ''); toast('New code sent.'); left = 60; stepCode(); } catch (ex) { err.textContent = friendlyError(ex); resend.disabled = false; }
+      try { await startSignIn(email, [], '', { create: mode === 'up', name }); toast('New code sent.'); left = 60; stepCode(); } catch (ex) { err.textContent = friendlyError(ex); resend.disabled = false; }
     });
     const form = h('form', {
       novalidate: true,
@@ -256,7 +303,7 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
     );
     mount(card,
       h('h2', null, 'Check your email'),
-      h('p', { class: 'small' }, 'We sent a sign-in code and link to ', h('strong', null, email), '. Enter the code here, or tap the link in the email on any device.'),
+      h('p', { class: 'small' }, 'We sent a code to ', h('strong', null, email), '. Enter it here.'),
       form,
       h('p', { class: 'small' }, resend, ' · ', h('button', { type: 'button', class: 'linkish', on: { click: () => { window.clearInterval(t); stepEmail(); } } }, 'Use a different email')),
     );
@@ -269,17 +316,17 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
     h('div', { class: 'acct-hero' },
       h('p', { class: 'eyebrow' }, 'My Home · free'),
       h('h1', null, 'Your home, in one place'),
-      h('p', { class: 'lede' }, 'Keep your audit results and test records, track your upgrade plan and deadlines, get rebate alerts for your province, and ask to be matched with an advisor or contractor when you’re ready.'),
+      h('p', { class: 'lede' }, 'Add your energy bills, map your rooms, and get a short list of what to do next. Then track what each upgrade cost, and check on your own bills whether it worked.'),
     ),
     h('div', { class: 'acct-top' },
       card,
       h('div', { class: 'card card-pad perks' },
         h('h2', null, 'What you get'),
         h('ul', { class: 'perk-list' },
-          h('li', null, h('strong', null, 'Your home and its records in one place. '), 'EnerGuide results, radon and water tests, inspection reports and file numbers.'),
-          h('li', null, h('strong', null, 'An upgrade plan you can track. '), 'Save the planner’s sequence, add quotes and mark what’s done.'),
-          h('li', null, h('strong', null, 'Free alerts, only if you want them. '), 'Rebate changes in your province, your own deadlines and a short monthly checklist.'),
-          h('li', null, h('strong', null, 'Matching on request. '), 'Ask for an energy advisor or contractor and we introduce you to one company, never a list.'),
+          h('li', null, h('strong', null, 'What your bills say. '), 'Heating, cooling and everything else, split out using your town’s real weather.'),
+          h('li', null, h('strong', null, 'How your house compares. '), 'With homes of the same age near you, from half a million federal energy evaluations.'),
+          h('li', null, h('strong', null, 'A map of your house. '), 'Mark the cold, drafty and damp rooms, so you and your advisor know where to look.'),
+          h('li', null, h('strong', null, 'Proof an upgrade worked. '), 'We compare your bills before and after, with the weather taken out.'),
         ),
         h('p', { class: 'meta' }, 'Free. Data stored in Canada. Delete your account any time.'),
       ),
@@ -291,6 +338,7 @@ function renderSignedOut(o: { disabled?: boolean; notice?: string }) {
     ),
     h('div', { class: 'acct-preview', inert: true }, dashboard()),
   );
+  void refresh();
 }
 
 // ---------------------------------------------------------------------------
@@ -313,22 +361,52 @@ function render() {
     ),
     dashboard(),
   );
+  activate();
+  void refresh();
+}
+
+/** Works the bills, map and records through, then fills the parts of the page that lean on the result. */
+async function refresh() {
+  const mine = ++run, home = currentHome();
+  EN?.show(null);
+  try {
+    const a = await analyse({ home, city: CITIES.find((c) => c.slug === home?.city_slug) ?? null, bills: homeRows(S.bills), profile: profileOf(home), rooms: homeRows(S.rooms), audits: S.audits.filter((x) => !home || !x.home_id || x.home_id === home.id), needs: S.needs.filter((x) => !home || !x.home_id || x.home_id === home.id), daily: readonly ? demoWeather() : undefined });
+    if (mine !== run) return;
+    A = a;
+    EN?.show(a);
+    const o = { readonly, addNeed: (n: { title: string; category: string; item_key: string }) => void addNeed(n) };
+    mount(document.getElementById('next-out'), findingsView(a, o));
+    mount(document.getElementById('ov-next'), findingsView(a, { ...o, limit: 3 }));
+    for (const { title, v, unit } of a.verified) {
+      const el = [...root.querySelectorAll<HTMLElement>('[data-verify]')].find((x) => x.dataset.verify === title);
+      if (el) mount(el, h('p', { class: `insight ${v.clear ? (v.pct > 0 ? 'ok' : 'warn') : ''}` }, v.clear ? (v.pct > 0 ? `On your bills: ${Math.round(v.pct)}% less than before in the same weather, about ${Math.round(v.perYear).toLocaleString('en-CA')} ${unit} a year.` : `On your bills: ${Math.round(-v.pct)}% more than before in the same weather.`) : `Too early to say: ${v.bills} bills since the work, and any change is within the usual wobble. Keep adding bills.`));
+    }
+  } catch (e) {
+    console.warn(e);
+    mount(document.getElementById('next-out'), h('p', { class: 'form-note' }, 'We couldn’t work this out just now. Reload the page to try again.'));
+  }
+}
+let EN: ReturnType<typeof energyView> | null = null;
+const homeRows = (rows: Row[]) => { const id = currentHome()?.id; return rows.filter((x) => x.home_id === id); };
+const profileOf = (home: Row | null) => S.profiles.find((p) => p.home_id === home?.id)?.data ?? null;
+async function addNeed(n: { title: string; category: string; item_key: string }) {
+  const { error } = await sb().from('needs').insert({ ...n, home_id: currentHome()?.id ?? null, status: 'todo', source: 'manual', priority: Math.min(99, S.needs.length + 1) });
+  if (error) toast(friendlyError(error), 'err'); else { toast('Added to your plan.'); await reload('plan'); }
 }
 
 function dashboard() {
   return h('div', { class: 'acct-grid' },
     h('nav', { class: 'acct-nav', 'aria-label': 'My Home sections' },
-      h('ul', null, SECTIONS.map(([id, label]) => h('li', null, h('a', { href: `#${id}` }, label)))),
+      h('ul', null, SECTIONS.filter(([id]) => ALERTS || id !== 'alerts').map(([id, label]) => h('li', null, h('a', { href: `#${id}` }, label)))),
     ),
     h('div', { class: 'acct-main' },
       secOverview(),
-      secHome(),
-      secRecords(),
+      secNext(),
+      secEnergy(),
+      secMap(),
+      readonly ? null : secHome(),
       secPlan(),
-      secReminders(),
-      secAlerts(),
-      secMatch(),
-      readonly ? null : secAccount(),
+      readonly ? null : [secRecords(), secReminders(), ALERTS ? secAlerts() : null, secMatch(), secAccount()],
     ),
   );
 }
@@ -363,6 +441,38 @@ function plannerLink(home: Row | null) {
   return `/plan/?${p.toString()}`;
 }
 
+// ----- next, energy, map -------------------------------------------------------
+
+function secNext() {
+  return section('next', 'What to do next', 'In order, from what you’ve added so far. Each one says what it’s based on. It’s guidance, not an inspection.', h('div', { id: 'next-out' }, h('p', { class: 'small' }, 'Working it out…')));
+}
+
+function secEnergy() {
+  const home = currentHome(), fail = (e: unknown) => toast(friendlyError(e), 'err');
+  const must = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) throw error; };
+  EN = energyView({
+    home, city: CITIES.find((c) => c.slug === home?.city_slug) ?? null, bills: homeRows(S.bills), profile: profileOf(home), readonly, fail,
+    addBills: (rows) => must(sb().from('bills').insert(rows.map((b) => ({ ...b, home_id: home!.id })))),
+    removeBill: (id) => must(sb().from('bills').delete().eq('id', id)),
+    saveProfile: (data) => must(sb().from('usage_profiles').upsert({ home_id: home!.id, user_id: S.uid, data })),
+    removeProfile: () => must(sb().from('usage_profiles').delete().eq('home_id', home!.id)),
+    reload: () => reload('energy'),
+  });
+  return section('energy', 'Bills and energy', 'Twelve months is enough to see what goes to heating. Keep adding bills after an upgrade and we’ll check whether it worked.', EN.el);
+}
+
+function secMap() {
+  const home = currentHome();
+  return section('map', 'House map', 'Draw each floor roughly to scale and mark what’s wrong with each room.',
+    !home && !readonly ? h('p', { class: 'empty' }, h('a', { href: '#home' }, 'Add your home'), ' first.') : houseMap({
+      rooms: homeRows(S.rooms), readonly, hasHome: Boolean(home), fail: (e) => toast(friendlyError(e), 'err'),
+      insert: async (row) => { const { data, error } = await sb().from('rooms').insert({ ...row, home_id: home!.id }).select('*').single(); if (error) throw error; S.rooms.push(data as Row); return data as Row; },
+      update: async (id, row) => { const { error } = await sb().from('rooms').update(row).eq('id', id); if (error) throw error; Object.assign(S.rooms.find((x) => x.id === id) ?? {}, row); },
+      remove: async (id) => { const { error } = await sb().from('rooms').delete().eq('id', id); if (error) throw error; S.rooms = S.rooms.filter((x) => x.id !== id); },
+      changed: () => { void refresh(); },
+    }));
+}
+
 // ----- overview --------------------------------------------------------------
 
 function secOverview() {
@@ -373,12 +483,27 @@ function secOverview() {
   const next = S.reminders.filter((r) => !r.done && daysUntil(r.due_on) >= 0).sort((a, b) => a.due_on.localeCompare(b.due_on))[0];
   const req = S.requests[0];
   const alertsOn = ALERT_TYPES.filter((a) => S.prefs?.[a.key]).length;
+  const bills = homeRows(S.bills), rooms = homeRows(S.rooms), marked = rooms.filter((x) => x.issues?.length).length;
+  const spent = S.entries.filter((e) => needs.some((n) => n.id === e.need_id)).reduce((t, e) => t + (e.kind === 'cost' ? Number(e.amount) : e.kind === 'rebate' ? -Number(e.amount) : 0), 0);
   const month = new Date().getMonth() + 1;
   const checks = checksFor(month, home, S.audits).slice(0, 3);
   const pct = active.length ? Math.round((done / active.length) * 100) : 0;
 
   return section('overview', 'Overview', null,
+    h('h3', { class: 'ov-h' }, 'What to do next'),
+    h('div', { id: 'ov-next' }, h('p', { class: 'small' }, 'Working it out…')),
+    readonly ? null : h('p', { class: 'small' }, h('a', { href: '#next' }, 'The full list →')),
     h('div', { class: 'ov-grid' },
+      h('a', { class: 'card ov', href: '#energy' },
+        h('span', { class: 'ov-k' }, 'Bills and energy'),
+        h('span', { class: 'ov-v' }, bills.length ? `${bills.length} bills on file` : 'Add your bills'),
+        h('span', { class: 'ov-s' }, bills.length ? `Latest: ${fuelInfo([...bills].sort((a, b) => b.end_on.localeCompare(a.end_on))[0].fuel).label.toLowerCase()} →` : 'A year is enough →'),
+      ),
+      h('a', { class: 'card ov', href: '#map' },
+        h('span', { class: 'ov-k' }, 'House map'),
+        h('span', { class: 'ov-v' }, rooms.length ? `${rooms.length} rooms, ${marked} with a problem` : 'Map your rooms'),
+        h('span', { class: 'ov-s' }, rooms.length ? 'Open the map →' : 'About ten minutes →'),
+      ),
       h('a', { class: 'card ov', href: '#home' },
         h('span', { class: 'ov-k' }, 'Your home'),
         h('span', { class: 'ov-v' }, home ? homeSummary(home) || 'Add the details' : 'Add your home'),
@@ -388,6 +513,7 @@ function secOverview() {
         h('span', { class: 'ov-k' }, 'Upgrade plan'),
         h('span', { class: 'ov-v' }, active.length ? `${done} of ${active.length} done` : 'No upgrades yet'),
         active.length ? h('span', { class: 'bar', role: 'img', 'aria-label': `${pct}% done` }, h('span', { style: `width:${pct}%` })) : h('span', { class: 'ov-s' }, 'Save one from the planner →'),
+        spent > 0 ? h('span', { class: 'ov-s' }, `${money(spent)} spent so far, after rebates`) : null,
       ),
       h('a', { class: 'card ov', href: '#reminders' },
         h('span', { class: 'ov-k' }, 'Next deadline'),
@@ -404,7 +530,7 @@ function secOverview() {
         h('span', { class: 'ov-v' }, S.audits.length ? `${S.audits.length} on file` : 'None yet'),
         h('span', { class: 'ov-s' }, S.audits.length ? `Latest: ${auditLabel(S.audits[0].kind).replace(/ \(.*\)$/, '')} →` : 'Add an EnerGuide or test result →'),
       ),
-      h('a', { class: 'card ov', href: '#alerts' },
+      !ALERTS ? null : h('a', { class: 'card ov', href: '#alerts' },
         h('span', { class: 'ov-k' }, 'Alerts'),
         h('span', { class: 'ov-v' }, alertsOn ? `${alertsOn} of 3 on` : 'Off'),
         h('span', { class: 'ov-s' }, alertsOn ? 'Change →' : 'Turn on free alerts →'),
@@ -470,6 +596,9 @@ function secHome() {
           secondary: Array.isArray(f.secondary) ? f.secondary : f.secondary ? [f.secondary] : [],
         };
         for (const k of Object.keys(HOME_OPTIONS)) row[k] = String(f[k] || '') || null;
+        const sq = parseInt(String(f.area_sqft || '').replace(/[^0-9]/g, ''), 10), ppl = parseInt(String(f.occupants || ''), 10);
+        row.area_sqft = sq >= 200 && sq <= 20000 ? sq : null;
+        row.occupants = ppl >= 1 && ppl <= 20 ? ppl : null;
         busy(saveBtn, true, 'Saving…');
         const { error } = home
           ? await sb().from('homes').update(row).eq('id', home.id)
@@ -482,7 +611,7 @@ function secHome() {
     },
   },
     S.homes.length > 1 ? field('Which home', h('select', {
-      on: { change: (e: Event) => { S.homeId = (e.target as HTMLSelectElement).value; render(); document.getElementById('home')?.scrollIntoView(); } },
+      on: { change: (e: Event) => { S.homeId = (e.target as HTMLSelectElement).value; render(); } },
     }, S.homes.map((x) => h('option', { value: x.id, selected: x.id === S.homeId }, x.label || x.city_name || formatPostal(x.postal_code) || 'Home')))) : null,
     h('div', { class: 'grid-3' },
       field('Name for this home', input('label', v('label'), { placeholder: 'Our house', maxlength: 80 })),
@@ -498,6 +627,10 @@ function secHome() {
       field('Size (above the basement)', sel('size_band')),
       field('Main heating', sel('heating')),
       field('Heating system age', sel('heating_age')),
+    ),
+    h('div', { class: 'grid-3' },
+      field('Floor area with the basement (sq ft)', input('area_sqft', v('area_sqft'), { inputmode: 'numeric', placeholder: 'e.g. 2100' }), 'Count the basement, finished or not: the homes we compare you with do.'),
+      field('People living here', input('occupants', v('occupants'), { inputmode: 'numeric' })),
     ),
     h('div', { class: 'grid-3' },
       field('Water heater', sel('water_heater')),
@@ -523,7 +656,7 @@ function secHome() {
       } } }, '+ Add another home') : null,
     ),
   );
-  return section('home', 'My home', 'The basics of your house. They tailor your plan, your monthly checks and the programs we show you.', form);
+  return section('home', 'Home details', 'The basics of your house. Your city sets the weather and prices we use, and the age sets the homes we compare you with.', form);
 }
 
 // ----- records ----------------------------------------------------------------
@@ -641,6 +774,8 @@ function secPlan() {
           n.source === 'planner' ? chip('From the planner', 'neutral') : null,
         ),
         n.notes ? h('p', { class: 'small' }, n.notes) : null,
+        n.status === 'done' ? h('div', { dataset: { verify: n.title } }) : null,
+        ledger(n),
       ),
       h('div', { class: 'need-side' },
         st,
@@ -689,7 +824,44 @@ function secPlan() {
     list.length ? h('ul', { class: 'need-list' }, rows) : h('p', { class: 'empty' }, 'No upgrades yet. ', h('a', { href: plannerLink(home) }, 'Run the planner'), ' and choose “Save this plan” at the end.'),
     sav ? h('p', { class: 'meta' }, 'Savings overlap (once the attic is done there is less heat left to save elsewhere), so the total is trimmed by 20%.') : null,
     readonly ? null : h('details', { class: 'card card-pad add' }, h('summary', null, 'Add an upgrade'), addForm),
+    readonly ? null : h('div', { class: 'row-actions plan-foot' }, S.entries.length ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', on: { click: ledgerCsv } }, 'Download my costs (CSV)') : null, h('span', { class: 'small' }, 'Renovating at the same time? ', h('a', { href: 'https://jobsiteaudit.ca/estimate/', target: '_blank', rel: 'noopener' }, 'Price the rest of the job on JobsiteAudit →'))),
   );
+}
+
+/** What an upgrade really cost: quotes, payments, rebates and notes (JobsiteAudit's room record, for upgrades). */
+function ledger(n: Row) {
+  const es = S.entries.filter((e) => e.need_id === n.id), sum = (k: string) => es.filter((e) => e.kind === k).reduce((t, e) => t + Number(e.amount), 0);
+  const cost = sum('cost'), back = sum('rebate'), quotes = es.filter((e) => e.kind === 'quote').map((e) => Number(e.amount));
+  const LABEL: Record<string, string> = { quote: 'Quote', cost: 'Paid', rebate: 'Rebate received', note: 'Note' };
+  const bits = [quotes.length ? `${quotes.length} ${quotes.length === 1 ? 'quote' : 'quotes'}, ${money(Math.min(...quotes))}${quotes.length > 1 ? ` to ${money(Math.max(...quotes))}` : ''}` : '', cost ? `paid ${money(cost)}` : '', back ? `${money(back)} back` : ''].filter(Boolean);
+  if (readonly && !es.length) return null;
+  const btn = h('button', { class: 'btn btn-primary btn-sm', type: 'submit' }, 'Add');
+  return h('details', { class: 'led' },
+    h('summary', null, bits.length ? bits.join(', ') : 'Quotes, costs and rebates'),
+    es.length ? h('ul', { class: 'led-list' }, es.map((e) => h('li', null,
+      h('span', null, h('strong', null, LABEL[e.kind]), e.amount != null ? ` ${money(Number(e.amount))}` : '', e.company ? `, ${e.company}` : '', e.note ? `: ${e.note}` : ''), h('span', { class: 'meta' }, fmtDate(e.on_date)),
+      readonly ? null : h('button', { type: 'button', class: 'linkish danger', 'aria-label': `Delete this ${LABEL[e.kind].toLowerCase()}`, on: { click: async () => { if (!confirm('Delete this line?')) return; const { error } = await sb().from('need_entries').delete().eq('id', e.id); if (error) toast(friendlyError(error), 'err'); else await reload('plan'); } } }, 'Delete')))) : null,
+    cost ? h('p', { class: 'small' }, h('strong', null, `${money(cost - back)} after rebates`), n.cost_low && n.cost_high ? `. The planner’s range was ${money(n.cost_low)} to ${money(n.cost_high)} before rebates.` : '.') : null,
+    readonly ? null : h('form', { class: 'led-form', on: { submit: async (ev: Event) => {
+      ev.preventDefault();
+      const f = formData(ev.target as HTMLFormElement), a = parseFloat(String(f.amount || '').replace(/[^0-9.]/g, '')), amount = Number.isFinite(a) ? a : null;
+      if (f.kind !== 'note' && amount === null) { toast('Add the amount.', 'err'); return; }
+      if (f.kind === 'note' && !String(f.note || '').trim()) { toast('Write the note first.', 'err'); return; }
+      busy(btn, true, 'Saving…');
+      const { error } = await sb().from('need_entries').insert({ need_id: n.id, kind: f.kind, amount, company: String(f.company || '').trim() || null, on_date: f.on_date || new Date().toLocaleDateString('en-CA'), note: String(f.note || '').trim() || null });
+      if (error) { toast(friendlyError(error), 'err'); busy(btn, false); } else await reload('plan');
+    } } },
+      field('What', select('kind', Object.entries(LABEL).map(([value, label]) => ({ value, label })), n.status === 'done' ? 'cost' : 'quote')), field('Amount ($)', input('amount', '', { inputmode: 'decimal' })),
+      field('Company', input('company', '', { maxlength: 120 })), field('Date', h('input', { type: 'date', name: 'on_date', value: new Date().toLocaleDateString('en-CA') })),
+      field('Note', input('note', '', { maxlength: 1000 }), undefined, 'led-note'), btn),
+  );
+}
+
+function ledgerCsv() {
+  const q = (v: unknown) => { let t = String(v ?? ''); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
+  const rows = S.entries.map((e) => [e.on_date, S.needs.find((n) => n.id === e.need_id)?.title, e.kind, e.amount, e.company, e.note].map(q).join(','));
+  const a = h('a', { href: URL.createObjectURL(new Blob([`\uFEFF${['Date', 'Upgrade', 'Type', 'Amount', 'Company', 'Note'].join(',')}\n${rows.join('\n')}`], { type: 'text/csv' })), download: 'home-upgrade-costs.csv' });
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 // ----- reminders ----------------------------------------------------------------
@@ -702,7 +874,7 @@ function prefillReminder(title: string, kind: string) {
   const k = d.querySelector<HTMLSelectElement>('select[name=kind]');
   if (t) t.value = title;
   if (k) k.value = kind;
-  document.getElementById('reminders')?.scrollIntoView({ block: 'start' });
+  goTo('reminders');
   d.querySelector<HTMLInputElement>('input[name=due_on]')?.focus();
 }
 
@@ -732,6 +904,7 @@ function secReminders() {
   );
   return section('reminders', 'Reminders', on
     ? 'We’ll email you 30, 7 and 1 day before each date.'
+    : !ALERTS ? 'Keep rebate and evaluation deadlines where you’ll see them: the next one shows on your overview.'
     : h('p', { class: 'small sec-intro' }, 'Keep track of rebate and evaluation deadlines. ', h('a', { href: '#alerts' }, 'Turn on deadline emails'), ' and we’ll remind you 30, 7 and 1 day before.'),
     list.length ? h('ul', { class: 'rem-list' }, list.map((r) => {
       const n = daysUntil(r.due_on);
@@ -868,6 +1041,12 @@ function secMatch() {
         err.textContent = '';
         busy(btn, true, 'Sending…');
         try {
+          if (REQUEST_FORM) {
+            // the same form every request on the site uses, so the reply and the routing to one company stay the same
+            const body = new URLSearchParams({ 'form-name': REQUEST_FORM, 'bot-field': '', subject: `Audit request (my-home ${f.service})`, context: `my-home-${f.service}`, name: S.profile.full_name || '', email: S.email, postal: home?.postal_code || '', region: '', building: String(f.building || ''), phone: String(f.phone || '').trim(), message: [String(f.details || '').trim(), `When: ${TIMELINES.find((t) => t.value === f.timeline)?.label ?? ''}`, homeSummary(home) && `Home: ${homeSummary(home)}`].filter(Boolean).join('\n') });
+            const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+            if (!r.ok) throw new Error('We couldn’t send your request. Please try again in a minute.');
+          }
           await rpc('create_match_request', { p: {
             service: f.service, timeline: f.timeline, building: f.building, details: String(f.details || '').trim(),
             contact_pref: f.contact_pref, phone: String(f.phone || '').trim(), name: S.profile.full_name || '',

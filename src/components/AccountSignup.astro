@@ -5,6 +5,7 @@
  * Render only when ACCOUNTS_ENABLED.
  */
 import { ALERT_TYPES } from '../lib/account/catalog';
+import { ALERTS_LIVE } from '../config/site';
 
 interface Props {
   mode: 'plan' | 'alerts';
@@ -15,7 +16,7 @@ interface Props {
 const { mode, id = `signup-${mode}` } = Astro.props;
 const heading = Astro.props.heading ?? (mode === 'plan' ? 'Save this plan to My Home (free)' : 'Get free home alerts');
 const sub = Astro.props.sub ?? (mode === 'plan'
-  ? 'Keep your plan, tick off upgrades as you go, add your EnerGuide results and get reminders before rebate deadlines.'
+  ? 'Keep your plan, tick off upgrades as you go, add your bills and EnerGuide results, and see what to do next.'
   : 'Choose what you want to hear about. Free, no password, and every email has a one-click unsubscribe link.');
 const kinds = mode === 'plan' ? ALERT_TYPES.filter((a) => a.key !== 'deadline_reminders') : ALERT_TYPES;
 ---
@@ -37,7 +38,7 @@ const kinds = mode === 'plan' ? ALERT_TYPES.filter((a) => a.key !== 'deadline_re
         <p class="hint">So we only send changes for your province.</p>
       </div>
     )}
-    <fieldset class="su-kinds">
+    {(ALERTS_LIVE || mode === 'alerts') && <fieldset class="su-kinds">
       <legend>{mode === 'plan' ? 'Also email me (optional)' : 'Email me'}</legend>
       {kinds.map((k) => (
         <label class="su-check">
@@ -45,7 +46,7 @@ const kinds = mode === 'plan' ? ALERT_TYPES.filter((a) => a.key !== 'deadline_re
           <span><strong>{k.label}</strong> <span class="small">{k.hint}</span></span>
         </label>
       ))}
-    </fieldset>
+    </fieldset>}
     <div class="su-row">
       <div class="field su-email">
         <label for={`${id}-email`}>Email</label>
@@ -58,7 +59,7 @@ const kinds = mode === 'plan' ? ALERT_TYPES.filter((a) => a.key !== 'deadline_re
   </form>
 
   <form class="su-code" hidden novalidate>
-    <p>We sent a 6-digit code to <strong class="su-addr"></strong>. Enter it here, or tap the link in the email on any device.</p>
+    <p>We sent a code to <strong class="su-addr"></strong>. Enter it here.</p>
     <div class="su-row">
       <div class="field">
         <label for={`${id}-code`}>Code</label>

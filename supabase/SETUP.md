@@ -1,5 +1,15 @@
 # Switching on accounts, alerts and matching
 
+> **2026-12-22:** two migrations now, run in order: `20261012120000_accounts.sql`, then
+> `20261222180000_home_energy.sql` (bills, hourly sums, house map, spending record). The Supabase organization is on
+> Pro, so the project has a monthly charge: Dave's yes first. Sign-in is by emailed code only (paste both templates in
+> `templates/`; mail scanners used up links on JobsiteAudit). SMTP sender: `signin@audityourhome.com` through Resend,
+> whose domain is verified; Dave pastes the key. Step 3 (alerts) is separate and can wait: leave `alertsLive` false
+> until the hourly job has its secrets. Leave `leadsViaAccounts` false: true would take the request forms off Netlify
+> Forms, and with them the auto-reply and the routing to Energy Werx and Energie3R.
+> Tests: `npm run test:home` (the sums), `sh tools/account/test-db.sh` (who can see what), `python3 tools/account/test-app.py`
+> (the pages, in a browser).
+
 Everything is built and tested. Until the steps below are done, the site shows an
 example of My Home and the lead form keeps its email fallback. About 30 minutes,
 all on free plans.

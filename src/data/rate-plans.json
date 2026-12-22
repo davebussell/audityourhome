@@ -1,0 +1,13 @@
+{
+  "_about": "Electricity price plans a household can choose between. Prices are before tax and before delivery, per kWh. Re-read at each OEB change (November 1 and, when announced, May 1).",
+  "ON": {
+    "checked": "2026-12-22",
+    "effective": "2026-11-01",
+    "source": "https://www.oeb.ca/newsroom/2026/ontario-energy-board-announces-changes-electricity-prices-households-small-businesses",
+    "netFactor": 0.973,
+    "netFactorNote": "1 + 13% HST - 15.7% Ontario Electricity Rebate, as in calc/prices.json",
+    "tou": { "off": 0.091, "mid": 0.146, "on": 0.189 },
+    "ulo": { "overnight": 0.037, "off": 0.091, "mid": 0.146, "on": 0.377 },
+    "tiered": { "t1": 0.112, "t2": 0.132, "winterKwh": 1000, "summerKwh": 600 }
+  }
+}

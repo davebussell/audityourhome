@@ -119,7 +119,7 @@ const sectionActive = (item: (typeof NAV)[number]) =>
         <a class="m-link" href={item.href}>{item.label}</a>
       )
     )}
-    {ACCOUNTS_ENABLED && <a class="m-link" href="/account/" data-acct-link><span data-acct-text>Sign in</span> <span class="m-sub">My Home: your plan, records and alerts</span></a>}
+    {ACCOUNTS_ENABLED && <a class="m-link" href="/account/" data-acct-link><span data-acct-text>Sign in</span> <span class="m-sub">My Home: your bills, house map and plan</span></a>}
     {country && <a href={`${home}plan/`} class="btn btn-primary m-cta">Check my home</a>}
   </div>
 </header>

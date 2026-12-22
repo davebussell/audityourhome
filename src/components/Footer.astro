@@ -1,5 +1,5 @@
 ---
-import { SITE, ACCOUNTS_ENABLED, siteFor } from '../config/site';
+import { SITE, ACCOUNTS_ENABLED, ALERTS_LIVE, siteFor } from '../config/site';
 import Logo from './Logo.astro';
 import { countryOf, COUNTRIES, switchUrl } from '../lib/country';
 import { BUILDING } from '../config/building';
@@ -59,7 +59,7 @@ import { PROGRAMS_CHECKED_EN } from '../lib/program-dates';
             <li><a href="/find/">Find an auditor</a></li>
             <li><a href="/programs/">Rebates &amp; programs</a></li>
             <li><a href="/updates/">Rebate &amp; program changes</a></li>
-            {ACCOUNTS_ENABLED && <li><a href="/alerts/">Free home alerts</a></li>}
+            {ALERTS_LIVE && <li><a href="/alerts/">Free home alerts</a></li>}
             {ACCOUNTS_ENABLED && <li><a href="/account/">My Home (sign in)</a></li>}
             <li><a href="/tests/">The complete testing guide</a></li>
             <li><a href="/tests/screener/">Specialty test screener</a></li>

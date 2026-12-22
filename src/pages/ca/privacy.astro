@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE, ACCOUNTS, ACCOUNTS_ENABLED } from '../../config/site';
+import { SITE, ACCOUNTS, ACCOUNTS_ENABLED, ALERTS_LIVE, LEADS_VIA_ACCOUNTS } from '../../config/site';
 
 const title = 'Privacy | AuditYourHome';
 const description = 'What AuditYourHome collects, why, where it is stored, who sees it, and how to download or delete it. Plain language, updated October 29, 2026.';
@@ -37,30 +37,36 @@ const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
           <h2>Free accounts (My Home)</h2>
           <p>
             If you create an account we keep: your email address; your name and phone number if you add them;
-            the home details, audit and test records, upgrade plan and reminders you enter; your alert choices
-            with the wording and time of your consent; and any match requests. We use them only to run your
+            the home details, energy bills, house map, audit and test records, upgrade plan, costs and reminders you
+            enter; your alert choices with the wording and time of your consent; and any match requests. We use them only to run your
             account, send the alerts you chose and handle the requests you make.
           </p>
           <p>
-            Signing in uses a code or link sent to your email: we never store a password. Your account data is
+            Signing in uses a code sent to your email: we never store a password. Your account data is
             stored with Supabase in its Canada (Central) region, in Montréal. Database rules let only you read
             and change your own records.
           </p>
           <p>
+            A usage file from your utility (Green Button or CSV) is read on your device and never uploaded: we save
+            the monthly totals and your average use by hour of the day, not the hourly readings. To take the weather
+            out of your bills, your browser asks Environment and Climate Change Canada for the temperatures at the
+            weather station nearest your city. That request carries the station, never your name, address or bills.
+          </p>
+          <p>
             Our admins (Dave and anyone he designates to arrange matches) can see match requests and, for people
             who ask to be matched, the home details and records needed to find the right company. They can’t see
-            the homes of people who never asked for a match.
+            anyone’s bills, house map or costs, or the homes of people who never asked for a match.
           </p>
-
-          <h2>Match requests</h2>
           <p>
-            When you ask to be matched, and tick the box to agree, we share your request, contact details and
-            home details with one company that serves your area, so it can contact you about that request. We
-            never share it with more than one company per request and never sell contact lists. Introductions
-            are free for you and for the company, and they never affect the directory. We confirm your
-            email address with a code first; a request that isn’t confirmed within 7 days is deleted.
+            Emails, including sign-in codes, are sent through Resend, an email delivery service that processes
+            your email address and the message in the United States. We send it only what’s needed to deliver
+            each email.
           </p>
+        </Fragment>
+      ) : null}
 
+      {ALERTS_LIVE && (
+        <Fragment>
           <h2>Email alerts</h2>
           <p>
             Alerts are off until you turn them on, and you choose which ones: rebate and program changes for your
@@ -68,10 +74,18 @@ const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
             and has a one-click unsubscribe link that works without signing in; you can also change alerts in My Home.
             We also email you about requests you make, such as when you’ve been matched.
           </p>
+        </Fragment>
+      )}
+
+      {LEADS_VIA_ACCOUNTS ? (
+        <Fragment>
+          <h2>Match requests</h2>
           <p>
-            Emails, including sign-in codes, are sent through Resend, an email delivery service that processes
-            your email address and the message in the United States. We send it only what’s needed to deliver
-            each email.
+            When you ask to be matched, and tick the box to agree, we share your request, contact details and
+            home details with one company that serves your area, so it can contact you about that request. We
+            never share it with more than one company per request and never sell contact lists. Introductions
+            are free for you and for the company, and they never affect the directory. We confirm your
+            email address with a code first; a request that isn’t confirmed within 7 days is deleted.
           </p>
         </Fragment>
       ) : (

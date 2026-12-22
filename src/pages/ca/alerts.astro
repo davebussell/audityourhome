@@ -2,7 +2,7 @@
 /** Free alerts landing page: what each alert is, an example of each, and the sign-up. */
 import Base from '../../layouts/Base.astro';
 import AccountSignup from '../../components/AccountSignup.astro';
-import { SITE, ACCOUNTS, ACCOUNTS_ENABLED } from '../../config/site';
+import { SITE, ACCOUNTS, ALERTS_LIVE } from '../../config/site';
 import { breadcrumbSchema, faqSchema } from '../../lib/schema';
 import { ogFor } from '../../lib/photos';
 import { ALERT_TYPES, provinceName } from '../../lib/account/catalog';
@@ -39,7 +39,7 @@ const examples: Record<string, { label: string; title: string; body: string; foo
 };
 ---
 
-<Base title={title} description={description} schema={schema} indexable={ACCOUNTS_ENABLED} ogImage={ogFor('energy-bill-analysis')}>
+<Base title={title} description={description} schema={schema} indexable={ALERTS_LIVE} ogImage={ogFor('energy-bill-analysis')}>
   <div class="container">
     <div class="page-hero">
       <p class="eyebrow">Free · no password · unsubscribe any time</p>
@@ -69,7 +69,7 @@ const examples: Record<string, { label: string; title: string; body: string; foo
       })}
     </div>
 
-    {ACCOUNTS_ENABLED ? (
+    {ALERTS_LIVE ? (
       <AccountSignup mode="alerts" id="get-alerts" />
     ) : (
       <div class="card card-pad al-soon" id="get-alerts">

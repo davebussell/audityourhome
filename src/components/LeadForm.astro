@@ -1,5 +1,5 @@
 ---
-import { SITE, ACCOUNTS_ENABLED } from '../config/site';
+import { SITE, LEADS_VIA_ACCOUNTS } from '../config/site';
 import { NETLIFY_FORMS, FORM_NAMES } from '../config/forms';
 import { regions } from '../lib/data';
 import { buildingUrl } from '../config/building';
@@ -65,7 +65,7 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
   <h3>{heading}</h3>
   <p class="small">{sub}</p>
 
-  {ACCOUNTS_ENABLED ? (
+  {LEADS_VIA_ACCOUNTS ? (
     <div class="lf-acct-wrap">
       <form class="lf-acct" data-context={context} novalidate>
         <div class="grid-2">

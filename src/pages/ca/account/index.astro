@@ -1,20 +1,29 @@
 ---
 /** My Home: sign-in and the homeowner dashboard (client-rendered; noindex). */
 import Base from '../../../layouts/Base.astro';
-import { ACCOUNTS_ENABLED } from '../../../config/site';
+import { ACCOUNTS_ENABLED, ALERTS_LIVE, LEADS_VIA_ACCOUNTS } from '../../../config/site';
+import { NETLIFY_FORMS, FORM_NAMES } from '../../../config/forms';
+import { CALC_CITIES, resolvePrices } from '../../../lib/calc/data';
+import stations from '../../../data/weather-stations.json';
 import localIndex from '../../../data/local/index.json';
 import updates from '../../../data/program-updates.json';
 import '../../../styles/account.css';
 
 const cities = (localIndex.cities as { slug: string; name: string; prov: string }[])
-  .map((c) => ({ slug: c.slug, name: c.name, prov: c.prov }))
+  .map((c) => {
+    // what the bill analysis needs for the city: its live weather station, coldest design day and the price of one more unit
+    const k = CALC_CITIES.find((x) => x.slug === c.slug);
+    if (!k) return { slug: c.slug, name: c.name, prov: c.prov };
+    const p = resolvePrices(k), s = (stations.cities as Record<string, { id: string; name: string } | null>)[c.slug];
+    return { slug: c.slug, name: c.name, prov: c.prov, station: s ? { id: s.id, name: s.name } : null, design: k.hot2000.designHeat, price: { electricity: p.elec.variable, gas: p.gas?.variable ?? null, oil: p.oil?.perL ?? null, propane: p.propane?.perL ?? null } };
+  })
   .sort((a, b) => a.name.localeCompare(b.name, 'en-CA'));
-const boot = JSON.stringify({ enabled: ACCOUNTS_ENABLED, cities, updates: updates.items }).replace(/</g, '\\u003c');
+const boot = JSON.stringify({ enabled: ACCOUNTS_ENABLED, alerts: ALERTS_LIVE, requestForm: !LEADS_VIA_ACCOUNTS && NETLIFY_FORMS ? FORM_NAMES.auditRequest : null, cities, updates: updates.items }).replace(/</g, '\\u003c');
 ---
 
 <Base
-  title="My Home: your home, records, plan and alerts | AuditYourHome"
-  description="A free account for your home: keep audit results and test records, track your upgrade plan and deadlines, get rebate alerts and ask to be matched with an advisor or contractor."
+  title="My Home: your bills, house map and upgrade plan | AuditYourHome"
+  description="A free account for your home: see what your energy bills say, map your rooms, get a list of what to do next, and track what each upgrade cost and saved."
   indexable={false}
   analytics={false}
 >

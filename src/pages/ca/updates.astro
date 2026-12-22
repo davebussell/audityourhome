@@ -1,7 +1,7 @@
 ---
 /** Rebate and program changes across Canada, newest first (also feeds the alert emails). */
 import Base from '../../layouts/Base.astro';
-import { SITE, ACCOUNTS_ENABLED } from '../../config/site';
+import { SITE, ALERTS_LIVE } from '../../config/site';
 import { breadcrumbSchema } from '../../lib/schema';
 import { ogFor } from '../../lib/photos';
 import { PROVINCES, provinceName } from '../../lib/account/catalog';
@@ -46,7 +46,7 @@ const schema = [
         Home energy programs change often, and rarely with much notice. This is what changed recently,
         province by province, with a link to our full guide and to the official page for each one.
       </p>
-      {ACCOUNTS_ENABLED && (
+      {ALERTS_LIVE && (
         <p><a class="btn btn-primary" href="/alerts/">Email me when my province changes</a></p>
       )}
     </div>
