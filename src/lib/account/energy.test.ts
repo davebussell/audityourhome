@@ -154,3 +154,16 @@ test('CSV: dates written other ways, periods before billing dates, price periods
   const pge = ['Date,Start Time,End Time,Usage (kWh)', ...Array.from({ length: 744 }, (_, i) => `2026-01-${String(Math.floor(i / 24) + 1).padStart(2, '0')},${String(i % 24).padStart(2, '0')}:00,${String(i % 24).padStart(2, '0')}:59,1`)].join('\n');
   const q = parseCsv(pge); assert.equal(q.hours.length, 744); assert.equal(q.bills[0].usage, 744);
 });
+test('more electricity with no other fuel on file is not called a failure, and solar is never credited to insulation', () => {
+  const cut = '2025-06-15', up = set('electricity', 34, cut, () => 20, (T) => 20 + 1.6 * Math.max(0, 16 - T)), heat = (T: number) => 20 + 2 * Math.max(0, 16 - T);
+  assert.deepEqual(checkUpgrades([did('heat-pump', cut)], 'heatpump', up, daily), []);
+  assert.deepEqual(checkUpgrades([did('attic-insulation', cut)], 'heatpump', up, daily), []);
+  const pv = set('electricity', 34, cut, heat, (T) => heat(T) * 0.7);
+  assert.deepEqual(checkUpgrades([did('attic-insulation', '2025-06-10'), did('solar', cut)], 'electric', pv, daily), []);
+  assert.equal(checkUpgrades([did('attic-insulation', cut)], 'electric', pv, daily).length, 1);
+  assert.equal(checkUpgrades([did('attic-insulation', cut), did('solar', '2023-01-01')], 'electric', pv, daily).length, 1, 'old panels are on both sides');
+});
+test('CSV: meter readings are not use, and repeated rows count once', () => {
+  assert.throws(() => parseCsv('Date,Meter Reading (kWh)\n2026-01-01,45950\n2026-02-01,46900'));
+  assert.equal(parseCsv('Date,kWh\n2026-01-01,900\n2026-02-01,800\n2026-02-01,800').bills[1].usage, 800);
+});

@@ -232,17 +232,28 @@ export function checkUpgrades(needs: { title: string; category: string; status: 
     if (g && toDay(n.done_on!) - toDay(g.last) < 300 * DAY) { g.last = n.done_on!; g.jobs.push(n); } else groups.push({ first: n.done_on!, last: n.done_on!, jobs: [n] });
   }
   const now = HEATS_WITH[heating ?? ''];
+  // panels cut what the meter shows, so electricity bills from one side of a solar job are never set against the other
+  const solar = needs.filter((n) => n.status === 'done' && n.done_on && n.category === 'solar').map((n) => n.done_on!).sort();
   return groups.flatMap((g, i) => {
     const o = { lastOn: g.last, since: groups[i - 1]?.last, until: groups[i + 1]?.first }, titles = g.jobs.map((n) => n.title);
     const had = BILL_FUELS.map((f) => f.value).filter((f) => bills.some((b) => b.fuel === f && b.end_on < g.first && (!o.since || b.start_on > o.since)));
     const switched = had.some((f) => f !== 'electricity' && f !== now) && (now !== undefined);
-    if (!g.jobs.some((n) => MACHINE.includes(n.category)) && !switched) {
-      const v = now ? verify(now, bills, daily, g.first, o) : null;
-      return v ? [{ titles, v, unit: fuelInfo(now).unit }] : [];
+    const check = (f: BillFuel) => {
+      if (f !== 'electricity' || !solar.length) return verify(f, bills, daily, g.first, o);
+      if (solar.some((d) => d >= g.first && d <= g.last)) return null;
+      const lo = [o.since, ...solar.filter((d) => d < g.first)].filter(Boolean).sort().pop(), hi = [o.until, ...solar.filter((d) => d > g.last)].filter(Boolean).sort()[0];
+      return verify(f, bills, daily, g.first, { ...o, since: lo, until: hi });
+    };
+    const machine = g.jobs.some((n) => MACHINE.includes(n.category));
+    // more electricity with no other fuel on file may only mean the old furnace is gone: that's not a job gone wrong
+    const maybeMoved = (v: Verified) => v.pct < 0 && had.every((f) => f === 'electricity') && (machine || heating === 'heatpump' || heating === 'geothermal');
+    if (!machine && !switched) {
+      const v = now ? check(now) : null;
+      return v && !maybeMoved(v) ? [{ titles, v, unit: fuelInfo(now).unit }] : [];
     }
     const needs2: BillFuel = g.jobs.some((n) => n.category === 'heat-pump' || n.category === 'water-heating') ? 'electricity' : now ?? 'electricity';
-    const fuels = [...new Set<BillFuel>([needs2, ...had])], each = fuels.map((f) => ({ k: fuelInfo(f).gj * 277.78, v: verify(f, bills, daily, g.first, o) }));
-    if (each.some((x) => !x.v)) return [];
+    const fuels = [...new Set<BillFuel>([needs2, ...had])], each = fuels.map((f) => ({ k: fuelInfo(f).gj * 277.78, v: check(f) }));
+    if (each.some((x) => !x.v) || (each.length === 1 && maybeMoved(each[0].v!))) return [];
     // the fuels must cover the same stretch, or one season is set against another
     const D = each.map((x) => x.v!.days);
     if (Math.max(...D) - Math.min(...D) > 45) return [];

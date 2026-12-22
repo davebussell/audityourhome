@@ -62,6 +62,9 @@ export function friendlyError(e: unknown): string {
   if (/invalid.*email|valid email|email.*invalid/i.test(msg)) return 'Please enter a valid email address.';
   if (/failed to fetch|network|load failed/i.test(msg)) return 'We couldn’t reach the server. Check your connection and try again.';
   if (/JWT|not signed in|sign in first|42501/i.test(msg)) return 'Please sign in again.';
+  // our own database messages (code P0001) are written for people; the rest are for programmers
+  const code = (e as { code?: string })?.code;
+  if (code && /^[0-9A-Z]{5}$/.test(code) && code !== 'P0001') return 'Something went wrong on our side. Please try again in a minute.';
   return msg.length < 200 && msg ? msg : 'Something went wrong. Please try again.';
 }
 

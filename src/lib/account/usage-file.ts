@@ -163,7 +163,7 @@ export function parseCsv(csv: string): UsageFile {
   const end = cols(END).find(dated) ?? -1, hourCol = H.findIndex((c, i) => i !== start && /^(hour|time|start time|heure)$/i.test(c));
 
   // use: one column, or on-peak, mid-peak and off-peak columns that add up
-  const unitCols = cols(UNITS.reduce((a, u) => new RegExp(`${a.source}|${u.re.source}`, 'i'), /kwh/i), /cost|\$|price|prix|coût|export|generat|received|unit/i), wordCols = cols(/usage|consumption|consommation|quantity/i, NOT_USE);
+  const unitCols = cols(UNITS.reduce((a, u) => new RegExp(`${a.source}|${u.re.source}`, 'i'), /kwh/i), /cost|\$|price|prix|coût|export|generat|received|unit|reading|relev|lecture|index/i), wordCols = cols(/usage|consumption|consommation|quantity/i, NOT_USE);
   let use = unitCols.length ? unitCols : wordCols.slice(0, 1);
   if (use.length > 1) { const total = use.filter((i) => /total/i.test(H[i])), parts = use.filter((i) => /peak|\bon\b|\boff\b|\bmid\b|overnight|tier|pointe|tranche/i.test(H[i])); use = total.length === 1 ? total : parts.length === use.length ? parts : []; if (!use.length) throw new Error(`This file has several usage columns and we can’t tell which is the total. ${HAND}`); }
   if (start < 0 || !use.length) throw new Error(`We couldn’t find a date column and a usage column in this file. ${HAND}`);
@@ -183,28 +183,30 @@ export function parseCsv(csv: string): UsageFile {
   const num = (v?: string) => { let q = String(v ?? '').replace(/[\s\u00a0\u202f$]/g, ''); q = euro || /^-?\d+,\d{1,2}$/.test(q) ? q.replace(',', '.') : q.replace(/,(?=\d{3})/g, ''); return /^-?\d*\.?\d+/.test(q) ? parseFloat(q) : null; };
   // rows with the same start (one per price period, or the repeated hour in November) are parts of one reading
   const pt = new Map<number, { t: number; e: number | null; v: number; c: number | null }>();
+  const seen = new Set<string>(); let negative = false;
   for (const r of body) {
+    const raw = r.join('|'); if (seen.has(raw)) continue; seen.add(raw); // two exports pasted together
     const joined = hourCol >= 0 && !/\d[:h]\d\d/.test(r[start] ?? '') ? `${r[start]} ${/^\d{1,2}$/.test(r[hourCol] ?? '') ? `${r[hourCol]}:00` : r[hourCol] ?? ''}` : r[start] ?? '';
     const t = when(joined.trim(), dayFirst), vs = use.map((i) => num(r[i]));
-    if (t === null || vs.every((v) => v === null) || vs.some((v) => v !== null && v < 0)) continue;
+    if (t === null || vs.every((v) => v === null) || vs.some((v) => v !== null && v < 0)) { negative ||= vs.some((v) => v !== null && v < 0); continue; }
     const v = vs.reduce<number>((a, q) => a + (q ?? 0), 0) * unit[0].k, c = cost >= 0 ? num(r[cost]) : null, was = pt.get(t);
     if (was) { was.v += v; if (c !== null) was.c = (was.c ?? 0) + c; } else pt.set(t, { t, e: end >= 0 ? when(r[end] ?? '', dayFirst) : null, v, c });
   }
   const pts = [...pt.values()].sort((a, b) => a.t - b.t);
   if (pts.length < 2) throw new Error('This file has too few readings to use.');
   const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t).sort((a, b) => a - b), step = gaps[Math.floor(gaps.length / 2)];
-  const DAY = 86400000;
+  const DAY = 86400000, note = negative ? 'We left out rows where you sent more power to the grid than you used.' : undefined;
   if (step > 20 * DAY) {
     const firsts = pts.every((p) => new Date(p.t).getUTCDate() === 1);
     // one date a bill, and not the first of the month: that is the reading or billing date, which closes the period
-    if (end < 0 && !firsts && (READ.test(H[start]) || !/start|from|début|debut/i.test(H[start]))) return { kind: 'bills', fuel, hours: [], bills: pts.slice(1).map((p, i) => ({ fuel, start_on: fromDay(pts[i].t + DAY), end_on: fromDay(p.t), usage: round(p.v), cost: p.c })) };
+    if (end < 0 && !firsts && (READ.test(H[start]) || !/start|from|début|debut/i.test(H[start]))) return { kind: 'bills', fuel, note, hours: [], bills: pts.slice(1).map((p, i) => ({ fuel, start_on: fromDay(pts[i].t + DAY), end_on: fromDay(p.t), usage: round(p.v), cost: p.c })) };
     const monthEnd = (t: number) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0); };
     const bills = pts.map((p, i) => ({ fuel, start_on: fromDay(p.t), end_on: fromDay(p.e !== null && p.e > p.t ? p.e : firsts ? monthEnd(p.t) : (pts[i + 1]?.t ?? p.t + step) - DAY), usage: round(p.v), cost: p.c }));
     // bill files often end one period on the day the next begins: count that day once
     bills.forEach((b, i) => { const n = bills[i + 1]; if (n && b.end_on >= n.start_on) b.end_on = fromDay(Date.parse(`${n.start_on}T00:00:00Z`) - DAY); });
-    return { kind: 'bills', fuel, hours: [], bills };
+    return { kind: 'bills', fuel, note, hours: [], bills };
   }
-  return collect(pts.map((p) => ({ start: p.t, len: Math.min(step, DAY), v: p.v })), fuel, true);
+  return { ...collect(pts.map((p) => ({ start: p.t, len: Math.min(step, DAY), v: p.v })), fuel, true), note };
 }
 
 export function parseUsageFile(content: string): UsageFile {

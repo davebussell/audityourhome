@@ -100,8 +100,14 @@ const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
             introduction is free for you and for the company. We never sell contact lists and never send a request to
             more than one company. General questions sent by email are answered by us and shared with nobody.
           </p>
+          {ACCOUNTS_ENABLED && (
+            <p>
+              A request sent from My Home also carries your name, email, postal code and a one-line summary of your
+              home, such as city, house type, years built and heating, so the company arrives prepared. It goes
+              through the same form, and never includes your bills, house map or costs.
+            </p>
+          )}
           <p>
-            {ACCOUNTS_ENABLED ? 'A request sent from My Home also carries your name, email, postal code and a one-line summary of your home (city, years built, heating), so the company arrives prepared. It goes through the same form, and never includes your bills, house map or costs. ' : ''}
             Our US site, <a href="https://audityourhome.com/privacy/">audityourhome.com</a>, has its own privacy page.
           </p>
           <p>
