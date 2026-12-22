@@ -1,7 +1,7 @@
 /** Bills and energy: entering bills, reading usage files, and showing what they say. */
 import { h, mount, field, select, input, toast, formData, busy, chip } from './dom';
 import { fmtDate, money } from './catalog';
-import { BILL_FUELS, fuelInfo, billDays, fitBills, typicalYear, heatLoss, verify, benchFor, comparePlans, profile as makeProfile, place, heatPerM2, PLAN_NAME, fromDay, type Bill, type BillFuel, type BenchData, type Daily, type UsageProfile, type OntarioPlans } from './energy';
+import { BILL_FUELS, fuelInfo, billDays, fitBills, typicalYear, heatLoss, checkUpgrades, benchFor, comparePlans, profile as makeProfile, place, heatPerM2, PLAN_NAME, fromDay, type Bill, type BillFuel, type BenchData, type Daily, type UsageProfile, type OntarioPlans } from './energy';
 import { findings, benchWhere, type FindingInput } from './findings';
 import { parseUsageFile } from './usage-file';
 import { mappedArea } from './map-ui';
@@ -55,10 +55,7 @@ export async function analyse(o: { home: Row | null; city: CityInfo | null; bill
   const main = fits.find((f) => f.fit.fuel === (HOME_FUEL[home?.heating ?? ''] ?? 'electricity'));
   const loss = main && city?.design != null ? heatLoss(main.fit, home?.heating, home?.heating_age, city.design, home?.secondary ?? []) : null;
   const m2 = areaM2(home, o.rooms);
-  const verified = o.needs.filter((n) => n.status === 'done' && n.done_on && !['health', 'other', 'solar'].includes(n.category)).flatMap((n) => {
-    for (const f of new Set<BillFuel>([HOME_FUEL[home?.heating ?? ''] ?? 'electricity', 'electricity'])) { const v = daily.size ? verify(f, bills, daily, n.done_on) : null; if (v) return [{ title: n.title as string, v, unit: fuelInfo(f).unit }]; }
-    return [];
-  });
+  const verified = checkUpgrades(o.needs as never, home?.heating, bills, daily);
   const plans = home?.province === 'ON' && o.profile ? comparePlans(o.profile, ratePlans.ON as OntarioPlans) : null;
   return { home, audits: o.audits, needs: o.needs, rooms: o.rooms as never, fits, loss, bench: benchFor(bench as unknown as BenchData, home?.postal_code, home?.province, home?.era), heatM2: loss && main?.year && m2 ? heatPerM2(loss, main.year, main.fit.fuel, m2) : null, noArea: !m2, plans: plans?.costs ?? null, plansDays: plans?.days, hourly: o.profile, elecPrice: city?.price?.electricity ?? null, verified, daily, station: city?.station?.name ?? null, problem };
 }
@@ -173,7 +170,7 @@ export function energyView(ctx: EnergyCtx): { el: HTMLElement; show(a: Analysis 
       if (!fresh.length && !p) { said.textContent = 'Nothing new in this file: you already have bills for those dates, or it covers less than a full month.'; return; }
       if (fresh.length) await ctx.addBills(fresh.map((b) => ({ ...b, cost: b.cost ?? null, source: 'file' })));
       if (p) await ctx.saveProfile(p);
-      toast(`Added ${fresh.length} ${fresh.length === 1 ? 'month' : 'months'}${p ? ' and your hourly pattern' : ''}.`);
+      toast(`Added ${fresh.length} ${fresh.length === 1 ? 'month' : 'months'}${p ? ' and your hourly pattern' : ''}.${u.note ? ` ${u.note}` : ''}`);
       await ctx.reload();
     } catch (ex) { said.textContent = (ex as Error)?.message || 'We couldn’t read that file.'; } finally { drop.value = ''; }
   });

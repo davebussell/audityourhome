@@ -2,7 +2,7 @@
  * "What we'd do next": turns what an account holds into a short, ordered list. Pure and tested.
  * Every finding says what it rests on. Nothing here is an inspection: it points to the test or the trade that settles it.
  */
-import { fuelInfo, place, PLAN_NAME, type Bench, type Fit, type HeatLoss, type PlanCost, type UsageProfile, type Verified, type Year } from './energy';
+import { fuelInfo, place, PLAN_NAME, type Bench, type Fit, type HeatLoss, type PlanCost, type UsageProfile, type Checked, type Year } from './energy';
 
 export interface Finding {
   id: string; title: string; why: string; basis: string; weight: number;
@@ -16,11 +16,14 @@ export interface FindingInput {
   fits: { fit: Fit; year: Year | null; price: number | null }[];
   loss: HeatLoss | null; heatM2: number | null; bench: Bench | null; 
   plans: PlanCost[] | null; plansDays?: number; hourly: UsageProfile | null; elecPrice: number | null;
-  verified: { title: string; v: Verified; unit: string }[];
+  verified: Checked[];
 }
 const dollars = (n: number) => `$${(Math.round(n / 10) * 10).toLocaleString('en-CA')}`;
 const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 export const benchWhere = (b: Bench) => (b.where === 'area' ? `postal codes starting ${b.key}` : b.where === 'prov' ? 'your province' : 'Canada');
+
+/** The saving in words: a year's figure only once a year of bills backs it. */
+export const savedWords = (v: Checked['v'], unit: string) => (v.perYear !== null ? `That’s about ${Math.round(v.perYear).toLocaleString('en-CA')} ${unit} in an average year.` : `That’s about ${Math.round(v.saved).toLocaleString('en-CA')} ${unit} so far.`);
 
 export function findings(x: FindingInput): Finding[] {
   const out: Finding[] = [];
@@ -43,7 +46,7 @@ export function findings(x: FindingInput): Finding[] {
     else if (p === 'low') add({ id: 'envelope-good', weight: 12, title: 'Your house needs less heat than most like it', why: `It takes about ${Math.round(v)} kWh of heat a year for each square metre of floor; the middle half of similar homes in ${benchWhere(x.bench)} takes ${x.bench.heatM2[0]} to ${x.bench.heatM2[2]}. That could be a tight house or a thrifty thermostat. Either way big insulation jobs will save you less than they save most people, so ask for a savings estimate before you buy one.`, basis: 'Your bills and NRCan’s evaluations' });
   }
   const oldHeat = x.home?.heating_age === 'old' && ['gas', 'gasboiler', 'oil', 'propane'].includes(x.home?.heating);
-  if (x.loss) add({ id: 'sizing', weight: oldHeat ? 66 : 30, title: 'Know your size before anyone quotes a furnace or heat pump', why: `On a ${Math.round(x.loss.designT)}°C day your heating averages about ${Math.round(x.loss.btuh / 1000)},000 BTU/h, going by your bills. A proper CSA F280 calculation comes out higher, because it leaves out sun, people and appliances. But if a quote is for more than twice your figure, ask to see that calculation before you sign.`, basis: 'Your bills', link: { href: '/heat-pumps/buying-guide/', label: 'How sizing works' } });
+  if (x.loss) add({ id: 'sizing', weight: oldHeat ? 66 : 30, title: 'Know your size before anyone quotes a furnace or heat pump', why: `On a ${Math.round(x.loss.designT)}°C day your heating averages about ${Math.round(x.loss.btuh / 1000)},000 BTU/h, going by your bills. A proper CSA F280 calculation comes out higher, because it leaves out sun, people and appliances. But if a quote is for more than two and a half times your figure, ask to see that calculation before you sign.`, basis: 'Your bills', link: { href: '/heat-pumps/buying-guide/', label: 'How sizing works' } });
 
   // comfort, from the map
   const cold = [...new Set([...rooms('cold'), ...rooms('drafty')])];
@@ -65,9 +68,10 @@ export function findings(x: FindingInput): Finding[] {
     const yr = x.hourly.always * 8766;
     add({ id: 'always-on', weight: x.hourly.always >= 0.4 ? 56 : 28, title: 'Hunt down what never switches off', why: `Even in your quietest hours the house draws about ${Math.round(x.hourly.always * 1000)} watts. That adds up to ${Math.round(yr / 10) * 10} kWh, about ${dollars(yr * x.elecPrice)} a year. Some of it is your fridge; old freezers, dehumidifiers, pumps and set-top boxes are the usual rest.`, basis: 'Your hourly data', link: { href: '/calculators/appliance-energy/', label: 'What each appliance costs' } });
   }
-  for (const { v, title, unit } of x.verified) {
-    if (v.clear && v.pct > 0) add({ id: `ok-${title}`, weight: 50, title: `${title}: it’s working`, why: `Since you finished, you’ve used ${Math.round(v.pct)}% less than your old pattern would have in the same weather (give or take ${Math.round(v.plusMinus)} points). That’s about ${Math.round(v.perYear).toLocaleString('en-CA')} ${unit} a year at this pace.`, basis: `${v.bills} bills since the work` });
-    else if (v.clear) add({ id: `up-${title}`, weight: 76, title: `${title}: use went up, not down`, why: `You’ve used ${Math.round(-v.pct)}% more than your old pattern would have in the same weather. New people, a new appliance or a changed thermostat can do that. If nothing changed, ask the installer to come back and check the work.`, basis: `${v.bills} bills since the work` });
+  for (const { v, titles, unit } of x.verified) {
+    const title = list(titles.map((t, i) => (i ? t.charAt(0).toLowerCase() + t.slice(1) : t))), many = titles.length > 1;
+    if (v.clear && v.pct > 0) add({ id: `ok-${title}`, weight: 50, title: `${title}: ${many ? 'they’re' : 'it’s'} working`, why: `Since you finished, you’ve used ${Math.round(v.pct)}% less than your old pattern would have in the same weather (give or take ${Math.round(v.plusMinus)} points). ${savedWords(v, unit)}${many ? ' They were done too close together to tell apart.' : ''}`, basis: `${v.bills} bills since the work` });
+    else if (v.clear) add({ id: `up-${title}`, weight: 76, title: `${title}: use went up, not down`, why: `You’ve used ${Math.round(-v.pct)}% more than your old pattern would have in the same weather. More people at home, a new appliance or a changed thermostat can do that. If nothing changed, ask whoever did the work to check it.`, basis: `${v.bills} bills since the work` });
   }
 
   // what's missing

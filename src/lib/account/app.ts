@@ -15,6 +15,7 @@ import { demoData, demoWeather } from './demo';
 import { energyView, findingsView, analyse, type Analysis, type CityInfo } from './energy-ui';
 import { houseMap } from './map-ui';
 import { fuelInfo } from './energy';
+import { savedWords } from './findings';
 
 type City = CityInfo;
 type SiteUpdate = { slug: string; date: string; provinces: string[]; title: string; summary: string; url: string };
@@ -139,6 +140,8 @@ function activate(id = location.hash.slice(1)) {
   if (readonly) return;
   const secs = [...root.querySelectorAll<HTMLElement>('.acct-sec')];
   if (!secs.length) return;
+  // a link to another part of the page (the skip link's #main) leaves the open section alone
+  if (id && !secs.some((x) => x.id === id) && secs.some((x) => x.hidden)) return;
   const on = secs.find((x) => x.id === id) ?? secs[0];
   secs.forEach((x) => { x.hidden = x !== on; });
   root.querySelectorAll<HTMLAnchorElement>('.acct-nav a').forEach((a) => {
@@ -377,9 +380,9 @@ async function refresh() {
     const o = { readonly, addNeed: (n: { title: string; category: string; item_key: string }) => void addNeed(n) };
     mount(document.getElementById('next-out'), findingsView(a, o));
     mount(document.getElementById('ov-next'), findingsView(a, { ...o, limit: 3 }));
-    for (const { title, v, unit } of a.verified) {
-      const el = [...root.querySelectorAll<HTMLElement>('[data-verify]')].find((x) => x.dataset.verify === title);
-      if (el) mount(el, h('p', { class: `insight ${v.clear ? (v.pct > 0 ? 'ok' : 'warn') : ''}` }, v.clear ? (v.pct > 0 ? `On your bills: ${Math.round(v.pct)}% less than before in the same weather, about ${Math.round(v.perYear).toLocaleString('en-CA')} ${unit} a year.` : `On your bills: ${Math.round(-v.pct)}% more than before in the same weather.`) : `Too early to say: ${v.bills} bills since the work, and any change is within the usual wobble. Keep adding bills.`));
+    for (const { titles, v, unit } of a.verified) for (const title of titles) {
+      const el = [...root.querySelectorAll<HTMLElement>('[data-verify]')].find((x) => x.dataset.verify === title), more = titles.length > 1 ? ` Counted together with ${titles.filter((t) => t !== title).join(', ')}.` : '';
+      if (el) mount(el, h('p', { class: `insight ${v.clear ? (v.pct > 0 ? 'ok' : 'warn') : ''}` }, (v.clear ? (v.pct > 0 ? `On your bills: ${Math.round(v.pct)}% less than before in the same weather. ${savedWords(v, unit)}` : `On your bills: ${Math.round(-v.pct)}% more than before in the same weather.`) : `Too early to say: ${v.bills} bills since the work, and any change is within the usual wobble. Keep adding bills.`) + more));
     }
   } catch (e) {
     console.warn(e);
@@ -1026,6 +1029,7 @@ function secMatch() {
   };
   svc.addEventListener('change', syncHint);
   syncHint();
+  let posted = '';
   const phone = input('phone', S.profile.phone ?? '', { type: 'tel', autocomplete: 'tel', maxlength: 40 });
   const btn = h('button', { class: 'btn btn-primary', type: 'submit' }, 'Send my request');
   const err = h('p', { class: 'form-err', role: 'alert' });
@@ -1043,9 +1047,13 @@ function secMatch() {
         try {
           if (REQUEST_FORM) {
             // the same form every request on the site uses, so the reply and the routing to one company stay the same
-            const body = new URLSearchParams({ 'form-name': REQUEST_FORM, 'bot-field': '', subject: `Audit request (my-home ${f.service})`, context: `my-home-${f.service}`, name: S.profile.full_name || '', email: S.email, postal: home?.postal_code || '', region: '', building: String(f.building || ''), phone: String(f.phone || '').trim(), message: [String(f.details || '').trim(), `When: ${TIMELINES.find((t) => t.value === f.timeline)?.label ?? ''}`, homeSummary(home) && `Home: ${homeSummary(home)}`].filter(Boolean).join('\n') });
-            const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-            if (!r.ok) throw new Error('We couldn’t send your request. Please try again in a minute.');
+            const body = new URLSearchParams({ 'form-name': REQUEST_FORM, 'bot-field': '', subject: `Audit request (my-home ${f.service})`, context: `my-home-${f.service}`, name: S.profile.full_name || '', email: S.email, postal: home?.postal_code || '', region: '', building: String(f.building || ''), phone: String(f.phone || '').trim(), message: [String(f.details || '').trim(), `Prefers: ${f.contact_pref === 'phone' ? 'phone' : 'email'}`, `When: ${TIMELINES.find((t) => t.value === f.timeline)?.label ?? ''}`, homeSummary(home) && `Home: ${homeSummary(home)}`].filter(Boolean).join('\n') });
+            // if saving to the account fails after this, pressing the button again must not send the company a second copy
+            if (posted !== String(body)) {
+              const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+              if (!r.ok) throw new Error('We couldn’t send your request. Please try again in a minute.');
+              posted = String(body);
+            }
           }
           await rpc('create_match_request', { p: {
             service: f.service, timeline: f.timeline, building: f.building, details: String(f.details || '').trim(),

@@ -16,35 +16,66 @@ const UOM: Record<string, { fuel: BillFuel; k: number }> = {
   '169': { fuel: 'gas', k: 2.8128 }, // therm = 105.48 MJ, at 37.5 MJ/m³
 };
 
+const RAN = 'Download it again as hourly electricity use, or add the bills by hand.';
 export function parseGreenButton(xml: string): UsageFile {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) throw new Error('This file isn’t readable as Green Button data.');
-  const types = [...doc.getElementsByTagNameNS('*', 'ReadingType')].map((r) => ({
-    uom: text(r, 'uom'), mult: Number(text(r, 'powerOfTenMultiplier') || 0), flow: text(r, 'flowDirection'), len: Number(text(r, 'intervalLength') || 0), entry: r.closest('entry') ?? r.parentElement?.parentElement ?? null,
-  }));
-  const blocks = [...doc.getElementsByTagNameNS('*', 'IntervalBlock')];
+  const all = (tag: string) => [...doc.getElementsByTagNameNS('*', tag)];
+  const entry = (el: Element) => { let e: Element | null = el; while (e && e.localName !== 'entry') e = e.parentElement; return e; };
+  const links = (e: Element | null, rel: string) => (e ? [...e.children].filter((c) => c.localName === 'link' && c.getAttribute('rel') === rel).map((c) => (c.getAttribute('href') ?? '').replace(/\/+$/, '')).filter(Boolean) : []);
+  const types = all('ReadingType').map((r) => {
+    const e = entry(r);
+    return { uom: text(r, 'uom'), mult: Number(text(r, 'powerOfTenMultiplier') || 0), flow: text(r, 'flowDirection'), len: Number(text(r, 'intervalLength') || 0), el: r as Element, self: links(e, 'self')[0] ?? '' };
+  });
+  type Type = (typeof types)[number];
+  const blocks = all('IntervalBlock');
   if (!blocks.length) throw new Error('This file has no usage readings in it.');
-  // each meter reading lists its reading type, then its blocks; with one type (the usual file) every block uses it
-  const usable = types.filter((t) => UOM[t.uom] && t.flow !== '19');
-  const pick = usable[0] ?? { uom: '72', mult: 0, flow: '', len: 0, entry: null };
-  const typeOf = (b: Element) => {
-    if (usable.length < 2 && types.length < 2) return pick;
-    let last: (typeof types)[number] | null = null;
-    for (const t of types) if (t.entry && b.compareDocumentPosition(t.entry) & Node.DOCUMENT_POSITION_PRECEDING) last = t;
-    return last ?? pick;
+  if (!types.length) throw new Error(`This file doesn’t say what its readings measure. ${RAN}`);
+  // The standard ties a block to its meter reading by link, and the meter reading to its reading type.
+  const meters = all('MeterReading').map((m) => { const e = entry(m), rel = links(e, 'related'); return { self: links(e, 'self')[0] ?? '', rel, type: types.find((t) => t.self && rel.includes(t.self)) ?? null }; });
+  const before = (b: Element): Type | null => { let last: Type | null = null; for (const t of types) if (b.compareDocumentPosition(t.el) & Node.DOCUMENT_POSITION_PRECEDING) last = t; return last; };
+  // Without links, order can be trusted only when every reading type is followed by blocks of its own.
+  const inOrder = types.every((t) => blocks.some((b) => before(b) === t)) && blocks.every((b) => before(b));
+  const owner = (b: Element): { type: Type; meter: string; point: string } => {
+    const up = links(entry(b), 'up')[0] ?? '', self = links(entry(b), 'self')[0] ?? '';
+    const m = up ? meters.find((x) => x.rel.includes(up) || (x.self && up.startsWith(`${x.self}/`))) : undefined;
+    const type = m?.type ?? (types.length === 1 ? types[0] : inOrder ? before(b) : null);
+    if (!type) throw new Error(`We couldn’t match this file’s readings to what they measure. ${RAN}`);
+    const where = m?.self || up || self;
+    return { type, meter: where || `t${types.indexOf(type)}`, point: /^(.*\/UsagePoint\/[^/]+)/.exec(where)?.[1] ?? '' };
   };
-  const u = UOM[pick.uom] ?? UOM['72'];
-  const map = new Map<number, { len: number; v: number }>();
+  // readings by meter and by length: an hourly set and a daily set of the same use must never be added up
+  const sets = new Map<string, { type: Type; point: string; len: number; v: Map<number, { len: number; v: number }> }>();
+  const size = (s: number) => (s <= 3600 ? s : s >= 82800 && s <= 90000 ? 86400 : s >= 20 * 86400 ? 2592000 : s);
+  let skipped = false;
   for (const b of blocks) {
-    const t = typeOf(b);
-    if (t.uom !== pick.uom || t.flow === '19') continue;
+    const o = owner(b), u = UOM[o.type.uom];
+    if (!u || o.type.flow === '19') { skipped = true; continue; }
     for (const r of b.getElementsByTagNameNS('*', 'IntervalReading')) {
-      const start = Number(text(r, 'start')), len = Number(text(r, 'duration')) || t.len, v = Number(text(r, 'value'));
+      const start = Number(text(r, 'start')), len = Number(text(r, 'duration')) || o.type.len, v = Number(text(r, 'value'));
       if (!start || !Number.isFinite(v) || !len) continue;
-      map.set(start, { len, v: v * 10 ** t.mult * u.k });
+      const k = `${o.meter}|${types.indexOf(o.type)}|${size(len)}`;
+      let x = sets.get(k); if (!x) sets.set(k, (x = { type: o.type, point: o.point, len: size(len), v: new Map() }));
+      x.v.set(start, { len, v: v * 10 ** o.type.mult * u.k });
     }
   }
-  return collect([...map].map(([s, x]) => ({ start: s * 1000, len: x.len * 1000, v: x.v })), u.fuel);
+  if (!sets.size) throw new Error(skipped ? `This file holds no electricity or gas use we can read: only power sent to the grid, or a unit we don’t know. ${RAN}` : 'This file has no usage readings in it.');
+  const S = [...sets.values()], fuel = S.some((x) => UOM[x.type.uom].fuel === 'electricity') ? 'electricity' as const : 'gas' as const;
+  let mine = S.filter((x) => UOM[x.type.uom].fuel === fuel);
+  if (mine.some((x) => x.type.flow !== '4')) mine = mine.filter((x) => x.type.flow !== '4'); // net readings only when there is nothing better
+  const cover = (n: number) => mine.filter((x) => x.len === n).reduce((a, x) => a + [...x.v.values()].reduce((q, r) => q + r.len, 0), 0);
+  const lens = [...new Set(mine.map((x) => x.len))].sort((a, b) => a - b), most = Math.max(...lens.map(cover)), len = lens.find((n) => cover(n) >= most * 0.6)!;
+  const map = new Map<number, { len: number; v: number; point: string }>();
+  for (const x of mine.filter((q) => q.len === len)) for (const [t, r] of x.v) {
+    const was = map.get(t);
+    if (!was) map.set(t, { ...r, point: x.point });
+    else if (Math.abs(was.v - r.v) < 1e-9 && was.point === x.point && x.point) continue; // the same reading twice
+    else if (x.point && was.point && x.point !== was.point) was.v += r.v; // a second meter
+    else throw new Error(`This file holds two sets of readings for the same hours, and doesn’t say how they add up. ${RAN}`);
+  }
+  const out = collect([...map].map(([s, x]) => ({ start: s * 1000, len: x.len * 1000, v: x.v })), fuel);
+  if (S.some((x) => UOM[x.type.uom].fuel !== fuel)) out.note = 'This file also holds natural gas readings. We read the electricity; add the gas bills by hand.';
+  return out;
 }
 
 function collect(rows: { start: number; len: number; v: number }[], fuel: BillFuel, local = false): UsageFile {
@@ -74,60 +105,101 @@ export function monthly(rows: { t: number; v: number }[], fuel: BillFuel, local 
   return out;
 }
 
-export function splitCsv(line: string): string[] {
+export function splitCsv(line: string, sep = /[,;\t]/): string[] {
   const out: string[] = []; let cur = '', q = false;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"') q = true; else if (c === ',' || c === ';' || c === '\t') { out.push(cur.trim()); cur = ''; } else cur += c;
+    else if (c === '"') q = true; else if (sep.test(c)) { out.push(cur.trim()); cur = ''; } else cur += c;
   }
   out.push(cur.trim());
   return out;
 }
-/** Date-time as UTC milliseconds of the local clock. Year-first dates, or month names; a bare 03/04/2026 is refused as ambiguous unless the file settles it. */
+const MON: [RegExp, number][] = [[/^jan/, 1], [/^f[eé]v|^feb/, 2], [/^mar/, 3], [/^avr|^apr/, 4], [/^mai|^may/, 5], [/^juin|^jun/, 6], [/^juil|^jul/, 7], [/^ao[uû]|^aug/, 8], [/^sep/, 9], [/^oct/, 10], [/^nov/, 11], [/^d[eé]c/, 12]];
+const monthNo = (w: string) => MON.find(([re]) => re.test(w.toLowerCase()))?.[1] ?? 0;
+const TIME = /^[T ,]*(\d{1,2})(?:[:h](\d{2}))?(?::\d{2})?(?:\.\d+)?\s*([AaPp]\.?[Mm]\.?)?/;
+/** Date-time as UTC milliseconds of the local clock. Year first, month names, or slashes once the file has settled which comes first. */
 function when(s: string, dayFirst: boolean | null): number | null {
-  let m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ]+(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([AaPp][Mm])?)?/.exec(s);
-  let y: number, mo: number, d: number;
-  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } else {
-    m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[T ]+(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([AaPp][Mm])?)?/.exec(s);
-    if (!m || dayFirst === null) return null;
-    y = +m[3]; mo = dayFirst ? +m[2] : +m[1]; d = dayFirst ? +m[1] : +m[2];
-  }
-  let h = m[4] ? +m[4] : 0;
-  if (m[6]) h = (h % 12) + (/p/i.test(m[6]) ? 12 : 0);
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  return Date.UTC(y, mo - 1, d, h, m[5] ? +m[5] : 0);
+  let y = 0, mo = 0, d = 1, rest = '', m: RegExpExecArray | null;
+  if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(.*)$/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
+  else if ((m = /^(\d{4})(\d{2})(\d{2})(?!\d)(.*)$/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
+  else if ((m = /^(\d{4})[-/.](\d{1,2})$/.exec(s))) { y = +m[1]; mo = +m[2]; }
+  else if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(.*)$/.exec(s))) { if (dayFirst === null) return null; y = +m[3]; mo = dayFirst ? +m[2] : +m[1]; d = dayFirst ? +m[1] : +m[2]; rest = m[4]; }
+  else if ((m = /^([a-zà-ÿ]{3,})\.?[ -]+(\d{1,2})(?:st|nd|rd|th)?,?[ -]+(\d{4})(.*)$/i.exec(s))) { mo = monthNo(m[1]); d = +m[2]; y = +m[3]; rest = m[4]; }
+  else if ((m = /^(\d{1,2})[ -]+([a-zà-ÿ]{3,})\.?,?[ -]+(\d{4})(.*)$/i.exec(s))) { d = +m[1]; mo = monthNo(m[2]); y = +m[3]; rest = m[4]; }
+  else if ((m = /^([a-zà-ÿ]{3,})\.?,?[ -]+(\d{4})$/i.exec(s))) { mo = monthNo(m[1]); y = +m[2]; }
+  else return null;
+  const c = TIME.exec(rest);
+  let hr = c ? +c[1] : 0;
+  if (c?.[3]) hr = (hr % 12) + (/p/i.test(c[3]) ? 12 : 0);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || hr > 24) return null;
+  return Date.UTC(y, mo - 1, d, hr, c?.[2] ? +c[2] : 0);
 }
+
+/** Units a column can be in. Anything else is refused: a guess here would put a wrong number in someone's file. */
+const UNITS: { re: RegExp; fuel: BillFuel | null; k: number }[] = [
+  { re: /kwh|kilowatt-?\s?(hour|heure)/i, fuel: 'electricity', k: 1 },
+  { re: /\bm3\b|m³|cubic met|mètres? cubes?/i, fuel: 'gas', k: 1 },
+  { re: /\bgj\b|gigajoule/i, fuel: 'gas', k: 1 / 0.0375 },
+  { re: /\btherms?\b/i, fuel: 'gas', k: 2.8128 },
+  { re: /lit(re|er)s?\b|\(l\)/i, fuel: null, k: 1 },
+];
+const HAND = 'Add the bills by hand instead.';
 
 export function parseCsv(csv: string): UsageFile {
   const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  const rows = lines.map(splitCsv);
-  const hi = rows.findIndex((r) => r.length > 1 && r.some((c) => /date|time|start|period|month/i.test(c)) && r.some((c) => /kwh|m3|m³|usage|consumption|consommation|cubic|litre/i.test(c)));
-  if (hi < 0) throw new Error('We couldn’t find a date column and a usage column in this file. Add the bills by hand instead.');
-  const H = rows[hi], body = rows.slice(hi + 1);
-  const find = (re: RegExp, not?: RegExp) => H.findIndex((c) => re.test(c) && !(not && not.test(c)));
-  const start = find(/start|from|interval|date|time|period|month/i, /end|to$|cost|amount/i), end = find(/\bend|\bto\b|until/i);
-  const use = find(/kwh|m3|m³|cubic/i, /cost|\$|price/i) >= 0 ? find(/kwh|m3|m³|cubic/i, /cost|\$|price/i) : find(/usage|consumption|consommation|litre/i, /cost|\$|price|date|type/i);
-  const cost = find(/cost|amount|charge|\$/i), hourCol = find(/^(hour|time|start time|heure)$/i);
-  if (start < 0 || use < 0) throw new Error('We couldn’t find a date column and a usage column in this file. Add the bills by hand instead.');
-  const fuel: BillFuel = /m3|m³|cubic|gas/i.test(H.join(' ')) && !/kwh/i.test(H.join(' ')) ? 'gas' : 'electricity';
-  const slash = body.map((r) => /^(\d{1,2})[-/](\d{1,2})[-/]\d{4}/.exec(r[start] ?? '')).filter(Boolean) as RegExpExecArray[];
+  const headLike = (r: string[]) => r.length > 1 && r.some((c) => /date|time|start|period|month|mois|heure/i.test(c)) && r.some((c) => /kwh|m3|m³|\bgj\b|therm|usage|consumption|consommation|cubic|litre|quantity/i.test(c));
+  const at = lines.findIndex((l) => headLike(splitCsv(l)));
+  if (at < 0) throw new Error(`We couldn’t find a date column and a usage column in this file. ${HAND}`);
+  const sep = [';', '\t', ','].map((c) => ({ c, n: splitCsv(lines[at], new RegExp(c === '\t' ? '\t' : c)).length })).sort((a, b) => b.n - a.n)[0].c;
+  const re = new RegExp(sep === '\t' ? '\t' : sep), rows = lines.slice(at).map((l) => splitCsv(l, re)), H = rows[0], body = rows.slice(1).filter((r) => r.length > 1), top = lines.slice(0, at).join(' ');
+  const cols = (yes: RegExp, no?: RegExp) => H.map((c, i) => (yes.test(c) && !no?.test(c) ? i : -1)).filter((i) => i >= 0);
+  const NOT_USE = /cost|\$|price|prix|coût|montant|amount|charge|date|type|unit|start|end|period/i;
+
+  // dates: the column that holds dates, a period's start before anything else
+  const dated = (i: number) => body.slice(0, 5).some((r) => /\d{4}[-/.]\d|^\d{8}|\d[-/.]\d{1,2}[-/.]\d{4}|[a-zà-ÿ]{3,}\.?[ ,-]+(\d{1,2}[a-z]*,?[ -]+)?\d{4}/i.test(r[i] ?? ''));
+  const END = /\bend|\bto\b|until|\bfin\b/i, READ = /bill|invoice|statement|factur|relev|read/i;
+  const start = [...cols(/start|from|début|debut/i, END), ...cols(/interval|period|période/i, END), ...cols(/date|time|month|mois|heure/i, END)].find(dated) ?? -1;
+  const end = cols(END).find(dated) ?? -1, hourCol = H.findIndex((c, i) => i !== start && /^(hour|time|start time|heure)$/i.test(c));
+
+  // use: one column, or on-peak, mid-peak and off-peak columns that add up
+  const unitCols = cols(UNITS.reduce((a, u) => new RegExp(`${a.source}|${u.re.source}`, 'i'), /kwh/i), /cost|\$|price|prix|coût|export|generat|received|unit/i), wordCols = cols(/usage|consumption|consommation|quantity/i, NOT_USE);
+  let use = unitCols.length ? unitCols : wordCols.slice(0, 1);
+  if (use.length > 1) { const total = use.filter((i) => /total/i.test(H[i])), parts = use.filter((i) => /peak|\bon\b|\boff\b|\bmid\b|overnight|tier|pointe|tranche/i.test(H[i])); use = total.length === 1 ? total : parts.length === use.length ? parts : []; if (!use.length) throw new Error(`This file has several usage columns and we can’t tell which is the total. ${HAND}`); }
+  if (start < 0 || !use.length) throw new Error(`We couldn’t find a date column and a usage column in this file. ${HAND}`);
+  const unitCol = H.findIndex((c) => /^(unit|units|uom|unité|unités|unit of measure)$/i.test(c));
+  const saidIn = (t: string) => UNITS.filter((u) => u.re.test(t));
+  const unit = [use.map((i) => H[i]).join(' '), unitCol >= 0 ? [...new Set(body.map((r) => r[unitCol]))].join(' ') : '', H.join(' '), top].map(saidIn).find((x) => x.length);
+  if (!unit || unit.length > 1) throw new Error(`We couldn’t tell what unit this file’s use is in. ${HAND}`);
+  const all = `${H.join(' ')} ${top}`, fuel: BillFuel | null = unit[0].fuel ?? (/propane/i.test(all) ? 'propane' : /oil|mazout/i.test(all) ? 'oil' : null);
+  if (!fuel) throw new Error(`We couldn’t tell whether this is heating oil or propane. ${HAND}`);
+  const costCols = cols(/cost|amount|charge|\$|coût|montant/i, /kwh|m3|m³/i), cost = costCols.find((i) => /total/i.test(H[i])) ?? (costCols.length === 1 ? costCols[0] : -1);
+
+  const slash = body.map((r) => /^(\d{1,2})[-/.](\d{1,2})[-/.]\d{4}/.exec(r[start] ?? '')).filter(Boolean) as RegExpExecArray[];
   const dayFirst = !slash.length ? false : slash.some((m) => +m[1] > 12) ? true : slash.some((m) => +m[2] > 12) ? false : null;
   if (dayFirst === null) throw new Error('The dates in this file could be read two ways (day first or month first). Add the bills by hand, or download the Green Button XML file.');
-  const num = (s?: string) => { const n = parseFloat(String(s ?? '').replace(/[^0-9.-]/g, '')); return Number.isFinite(n) ? n : null; };
-  const pts: { t: number; e: number | null; v: number; c: number | null }[] = [];
+  // "2,85" is a decimal in a semicolon or tab file and "1,234" a thousand in a comma file
+  const euro = sep !== ',' && body.some((r) => use.some((i) => /^-?[\d\s\u00a0\u202f]*\d,\d+$/.test(r[i] ?? ''))) && !body.some((r) => use.some((i) => /\d\.\d/.test(r[i] ?? '')));
+  const num = (v?: string) => { let q = String(v ?? '').replace(/[\s\u00a0\u202f$]/g, ''); q = euro || /^-?\d+,\d{1,2}$/.test(q) ? q.replace(',', '.') : q.replace(/,(?=\d{3})/g, ''); return /^-?\d*\.?\d+/.test(q) ? parseFloat(q) : null; };
+  // rows with the same start (one per price period, or the repeated hour in November) are parts of one reading
+  const pt = new Map<number, { t: number; e: number | null; v: number; c: number | null }>();
   for (const r of body) {
-    const joined = hourCol >= 0 && hourCol !== start && !/\d:\d\d/.test(r[start] ?? '') ? `${r[start]} ${/^\d{1,2}$/.test(r[hourCol] ?? '') ? `${r[hourCol]}:00` : r[hourCol] ?? ''}` : r[start] ?? '';
-    const t = when(joined, dayFirst), v = num(r[use]);
-    if (t === null || v === null || v < 0) continue;
-    pts.push({ t, e: end >= 0 ? when(r[end] ?? '', dayFirst) : null, v, c: cost >= 0 ? num(r[cost]) : null });
+    const joined = hourCol >= 0 && !/\d[:h]\d\d/.test(r[start] ?? '') ? `${r[start]} ${/^\d{1,2}$/.test(r[hourCol] ?? '') ? `${r[hourCol]}:00` : r[hourCol] ?? ''}` : r[start] ?? '';
+    const t = when(joined.trim(), dayFirst), vs = use.map((i) => num(r[i]));
+    if (t === null || vs.every((v) => v === null) || vs.some((v) => v !== null && v < 0)) continue;
+    const v = vs.reduce<number>((a, q) => a + (q ?? 0), 0) * unit[0].k, c = cost >= 0 ? num(r[cost]) : null, was = pt.get(t);
+    if (was) { was.v += v; if (c !== null) was.c = (was.c ?? 0) + c; } else pt.set(t, { t, e: end >= 0 ? when(r[end] ?? '', dayFirst) : null, v, c });
   }
+  const pts = [...pt.values()].sort((a, b) => a.t - b.t);
   if (pts.length < 2) throw new Error('This file has too few readings to use.');
-  pts.sort((a, b) => a.t - b.t);
   const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t).sort((a, b) => a - b), step = gaps[Math.floor(gaps.length / 2)];
   const DAY = 86400000;
   if (step > 20 * DAY) {
-    const bills = pts.map((p, i) => ({ fuel, start_on: fromDay(p.t), end_on: fromDay(p.e !== null && p.e > p.t ? p.e : (pts[i + 1]?.t ?? p.t + step) - DAY), usage: round(p.v), cost: p.c }));
+    const firsts = pts.every((p) => new Date(p.t).getUTCDate() === 1);
+    // one date a bill, and not the first of the month: that is the reading or billing date, which closes the period
+    if (end < 0 && !firsts && (READ.test(H[start]) || !/start|from|début|debut/i.test(H[start]))) return { kind: 'bills', fuel, hours: [], bills: pts.slice(1).map((p, i) => ({ fuel, start_on: fromDay(pts[i].t + DAY), end_on: fromDay(p.t), usage: round(p.v), cost: p.c })) };
+    const monthEnd = (t: number) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0); };
+    const bills = pts.map((p, i) => ({ fuel, start_on: fromDay(p.t), end_on: fromDay(p.e !== null && p.e > p.t ? p.e : firsts ? monthEnd(p.t) : (pts[i + 1]?.t ?? p.t + step) - DAY), usage: round(p.v), cost: p.c }));
     // bill files often end one period on the day the next begins: count that day once
     bills.forEach((b, i) => { const n = bills[i + 1]; if (n && b.end_on >= n.start_on) b.end_on = fromDay(Date.parse(`${n.start_on}T00:00:00Z`) - DAY); });
     return { kind: 'bills', fuel, hours: [], bills };

@@ -94,6 +94,21 @@ def run(p, width):
     sec('map'); g.click('text=+ Bedroom'); g.wait_for_selector('.hm-room'); g.click('text=+ Kitchen'); g.wait_for_function("document.querySelectorAll('.hm-room').length===2")
     g.check('.hm-side [name=issues][value=drafty]'); g.click('.hm-side button[type=submit]'); g.wait_for_function("document.querySelector('.hm-room.t-cold')"); ok(db['rooms'][1]['issues'] == ['drafty'], 'a problem is saved on the room')
     g.evaluate("document.querySelector('.hm-canvas').scrollIntoView({block:'center',behavior:'instant'})"); b = g.locator('.hm-room').first.locator('rect').first.bounding_box(); x0 = db['rooms'][0]['x'], db['rooms'][0]['y']; g.mouse.move(b['x'] + 8, b['y'] + 8); g.mouse.down(); g.mouse.move(b['x'] + 12, b['y'] + 60, steps=5); g.mouse.move(b['x'] + 10, b['y'] + b['height'] * 1.8, steps=6); g.mouse.up(); g.wait_for_timeout(200); ok((db['rooms'][0]['x'], db['rooms'][0]['y']) != x0, 'dragging a room moves it')
+    if width < 500:
+        # a swipe that starts on a room nobody has picked scrolls the page and leaves the room alone
+        g.locator('.hm-tab').first.click(); g.locator('.hm-tab.is-on').wait_for(); g.locator('.hm-tab', has_text='Main floor').click(); g.wait_for_timeout(150)
+        g.evaluate("document.querySelector('.hm-canvas').scrollIntoView({block:'center',behavior:'instant'})"); b = g.locator('.hm-room').first.bounding_box(); x0 = db['rooms'][0]['x'], db['rooms'][0]['y']; y0 = g.evaluate('scrollY')
+        cdp = c.new_cdp_session(g); cx, cy = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; T = lambda t, y: cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': cx, 'y': y}]})
+        T('touchStart', cy)
+        for d in range(10, 160, 15): T('touchMove', cy - d); g.wait_for_timeout(16)
+        T('touchEnd', 0); g.wait_for_timeout(700)
+        ok(g.evaluate('scrollY') > y0 + 40, 'a swipe over a room scrolls the page'); ok((db['rooms'][0]['x'], db['rooms'][0]['y']) == x0, 'and does not move the room')
+        g.evaluate("document.querySelector('.hm-canvas').scrollIntoView({block:'center',behavior:'instant'})"); b = g.locator('.hm-room').first.bounding_box(); cx, cy = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        T('touchStart', cy); T('touchEnd', 0); g.wait_for_timeout(300); ok(g.locator('.hm-room.is-on').count() == 1, 'a tap picks a room')
+        b = g.locator('.hm-room.is-on rect').first.bounding_box(); cx, cy = b['x'] + b['width'] / 3, b['y'] + b['height'] / 3; T('touchStart', cy)
+        for d in range(8, 60, 8): T('touchMove', cy + d); g.wait_for_timeout(16)
+        T('touchEnd', 0); g.wait_for_timeout(300); ok((db['rooms'][0]['x'], db['rooms'][0]['y']) != x0, 'a picked room can be dragged with a finger')
+    g.evaluate("location.hash = 'main'"); g.wait_for_timeout(200); ok(g.locator('#map').is_visible(), 'the skip link leaves the open section alone'); g.evaluate("location.hash = 'map'"); g.wait_for_timeout(100)
     g.locator('.hm-room').first.focus(); w0 = db['rooms'][0]['w']; g.keyboard.press('Shift+ArrowRight'); g.wait_for_timeout(700); ok(db['rooms'][0]['w'] == w0 + 1, 'Shift and an arrow resize it'); snap('map'); wide('map')
     # next, add to plan, spending, verified
     sec('next'); g.wait_for_selector('#next-out .fd'); nx = g.inner_text('#next'); snap('next'); wide('next'); ok('Ultra-Low Overnight is your cheapest electricity plan' in nx, 'the plan finding'); ok('Air sealing' not in [x['title'] for x in db['needs'][1:]], 'not added twice')

@@ -77,6 +77,8 @@ export interface Fit {
   r2: number;
   /** typical miss on one bill, as a share of the average bill */
   cv: number;
+  /** average units a day over the bills, and how many numbers the model fitted */
+  mean: number; k: number;
   bills: number; days: number; from: string; to: string;
   /** good: a year or more of bills and a close fit; early: usable, not settled */
   quality: 'good' | 'early';
@@ -110,14 +112,14 @@ export function fitBills(fuel: BillFuel, bills: Bill[], daily: Daily): Fit | nul
   });
   if (fuel === 'electricity') CB.forEach((cb, j) => { const C = P.map((p) => p.cdd[j]); if (enough(C)) consider(C.map((x) => [1, x]), null, cb); });
   const f = best as null | { b: number; h: number; hb: number | null; c: number; cb: number | null; r2: number; sse: number; k: number };
-  const meta = { fuel, bills: P.length, days, from: fromDay(P[0].start), to: fromDay(P[P.length - 1].end) };
+  const meta = { fuel, mean, bills: P.length, days, from: fromDay(P[0].start), to: fromDay(P[P.length - 1].end) };
   const year = days >= 330 && (P[P.length - 1].end - P[0].start) / DAY >= 330;
   if (!f || f.r2 < 0.3) {
     const cv = mean > 0 ? Math.sqrt((sst / W) * (P.length / (P.length - 1))) / mean : 0;
-    return { ...meta, base: mean, heat: 0, hb: null, cool: 0, cb: null, r2: 0, cv, quality: year ? 'good' : 'early' };
+    return { ...meta, base: mean, heat: 0, hb: null, cool: 0, cb: null, r2: 0, cv, k: 1, quality: year ? 'good' : 'early' };
   }
   const cv = mean > 0 ? Math.sqrt((f.sse / W) * (P.length / (P.length - f.k))) / mean : 0;
-  return { ...meta, base: f.b, heat: f.h, hb: f.hb, cool: f.c, cb: f.cb, r2: f.r2, cv, quality: year && f.r2 >= 0.75 && cv <= 0.25 ? 'good' : 'early' };
+  return { ...meta, base: f.b, heat: f.h, hb: f.hb, cool: f.c, cb: f.cb, r2: f.r2, cv, k: f.k + (f.k > 1 ? 1 : 0), quality: year && f.r2 >= 0.75 && cv <= 0.25 ? 'good' : 'early' };
 }
 
 const dayUse = (f: Fit, T: number) => ({ heat: f.hb === null ? 0 : f.heat * Math.max(0, f.hb - T), cool: f.cb === null ? 0 : f.cool * Math.max(0, T - f.cb) });
@@ -151,8 +153,8 @@ export const HEAT_EFF: Record<string, { fuel: BillFuel; eff: number | null; old?
 
 export interface HeatLoss { wPerC: number; designW: number; designT: number; btuh: number; eff: number }
 /**
- * Heat loss measured from the bills: the heating slope in W per °C, then at the design temperature with
- * the house at 21 °C (as EnerGuide's design heat loss is). Null for heat pumps (their efficiency moves with
+ * Heat loss measured from the bills: the heating slope in W per °C, then at the design temperature, counted
+ * from the balance point the bills show (below it the furnace starts to work). Null for heat pumps (their efficiency moves with
  * the weather) and for homes that also heat with wood or another fuel we can't see. This is what the furnace really
  * averages on such a day: a CSA F280 design load comes out higher, because it leaves out sun, people and appliances.
  */
@@ -161,7 +163,7 @@ export function heatLoss(f: Fit, heating: string | null | undefined, age: string
   if (!h || h.eff === null || h.fuel !== f.fuel || !(f.heat > 0) || f.r2 < 0.75 || secondary.includes('woodstove')) return null;
   const eff = age === 'old' && h.old ? h.old : h.eff;
   const wPerC = (f.heat * fuelInfo(f.fuel).gj * 1e9 * eff) / 86400;
-  const designW = wPerC * (21 - designT);
+  const designW = wPerC * ((f.hb ?? 18) - designT);
   const btuh = designW * 3.412;
   return { wPerC, designW, designT, btuh, eff };
 }
@@ -171,19 +173,30 @@ export const heatPerM2 = (l: HeatLoss, y: Year, fuel: BillFuel, areaM2: number) 
 
 export interface Verified {
   /** units used against what the "before" pattern would have used in the same weather */
-  expected: number; actual: number; saved: number; pct: number; days: number; bills: number; perYear: number;
+  expected: number; actual: number; saved: number; pct: number; days: number; bills: number;
+  /** a year's saving in average weather; null until the bills after the work cover a full year, because a winter's saving isn't a year's */
+  perYear: number | null;
   /** half-width of the uncertainty, as a percentage of expected */
   plusMinus: number; clear: boolean;
 }
-/** Did it work? Compares bills after a finished upgrade with what the pattern before it predicts for the same weather. */
-export function verify(fuel: BillFuel, bills: Bill[], daily: Daily, doneOn: string): Verified | null {
-  const mine = bills.filter((b) => b.fuel === fuel);
-  const before = mine.filter((b) => b.end_on < doneOn), after = mine.filter((b) => b.start_on > doneOn);
+/** Two-sided 95% Student's t. */
+const T95 = [12.71, 4.3, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.2, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.1, 2.09, 2.09];
+const t95 = (df: number) => T95[Math.max(1, Math.round(df)) - 1] ?? 2;
+/** Three bills and 80 days at least: one or two are too easily thrown off by an estimated reading. */
+const MIN_AFTER = { bills: 3, days: 80 };
+
+/**
+ * Did it work? Compares bills after the work with what the pattern before it predicts for the same weather.
+ * `since` and `until` bound the bills used when other work was done close by.
+ */
+export function verify(fuel: BillFuel, bills: Bill[], daily: Daily, doneOn: string, o: { lastOn?: string; since?: string; until?: string } = {}): Verified | null {
+  const last = o.lastOn ?? doneOn, mine = bills.filter((b) => b.fuel === fuel && (!o.since || b.start_on > o.since) && (!o.until || b.end_on < o.until));
+  const before = mine.filter((b) => b.end_on < doneOn), after = mine.filter((b) => b.start_on > last);
   const f = fitBills(fuel, before, daily);
   if (!f || f.days < 270) return null;
   const P = periods(after, daily);
   const days = P.reduce((s, p) => s + p.days, 0);
-  if (P.length < 2 || days < 55) return null;
+  if (P.length < MIN_AFTER.bills || days < MIN_AFTER.days) return null;
   let expected = 0, actual = 0;
   for (const p of P) {
     const i = f.hb === null ? -1 : HB.indexOf(f.hb), j = f.cb === null ? -1 : CB.indexOf(f.cb);
@@ -192,9 +205,51 @@ export function verify(fuel: BillFuel, bills: Bill[], daily: Daily, doneOn: stri
   }
   if (!(expected > 0)) return null;
   const saved = expected - actual, pct = (saved / expected) * 100;
-  // after ASHRAE Guideline 14's savings uncertainty: 1.26 x t x CV x sqrt((1 + 2/n) / m), 95%, never under 3%
-  const plusMinus = Math.max(3, 1.26 * 1.96 * f.cv * 100 * Math.sqrt((1 + 2 / f.bills) / P.length));
-  return { expected, actual, saved, pct, days, bills: P.length, perYear: (saved / days) * 365.25, plusMinus, clear: Math.abs(pct) > plusMinus };
+  // After ASHRAE Guideline 14's savings uncertainty: 1.26 x t x CV x sqrt((1 + 2/n) / m), 95%, never under 5%.
+  // The miss on a bill is a number of units, so it weighs more against a small summer bill: scale it up there, and never down.
+  const scale = Math.max(1, (f.mean * days) / expected);
+  const plusMinus = Math.max(5, 1.26 * t95(f.bills - f.k) * f.cv * 100 * scale * Math.sqrt((1 + 2 / f.bills) / P.length));
+  const span = (P[P.length - 1].end - P[0].start) / DAY, y = days >= 330 && span >= 330 ? typicalYear(f, daily) : null;
+  return { expected, actual, saved, pct, days, bills: P.length, perYear: y ? (y.total * pct) / 100 : null, plusMinus, clear: Math.abs(pct) > plusMinus };
+}
+
+/** Work that changes how much heat the house needs, against work that changes the machine (and so maybe the fuel). */
+const SHELL = ['air-sealing', 'attic-insulation', 'wall-insulation', 'basement-insulation', 'windows-doors', 'controls', 'ventilation'];
+const MACHINE = ['heat-pump', 'heating', 'water-heating'];
+const HEATS_WITH: Record<string, BillFuel> = { gas: 'gas', gasboiler: 'gas', oil: 'oil', propane: 'propane', electric: 'electricity', elecfurnace: 'electricity', heatpump: 'electricity', geothermal: 'electricity' };
+export interface Checked { titles: string[]; v: Verified; unit: string }
+/**
+ * Every finished upgrade that the bills can judge. Jobs done within ten months of each other are judged together, because
+ * no set of bills can tell them apart. New equipment can move use from one fuel to another, so it is judged on all the
+ * home's fuels added up in kWh, and not at all while one of them is missing.
+ */
+export function checkUpgrades(needs: { title: string; category: string; status: string; done_on?: string | null }[], heating: string | null | undefined, bills: Bill[], daily: Daily): Checked[] {
+  if (!daily.size) return [];
+  const done = needs.filter((n) => n.status === 'done' && n.done_on && (SHELL.includes(n.category) || MACHINE.includes(n.category))).sort((a, b) => a.done_on!.localeCompare(b.done_on!));
+  const groups: { first: string; last: string; jobs: typeof done }[] = [];
+  for (const n of done) {
+    const g = groups[groups.length - 1];
+    if (g && toDay(n.done_on!) - toDay(g.last) < 300 * DAY) { g.last = n.done_on!; g.jobs.push(n); } else groups.push({ first: n.done_on!, last: n.done_on!, jobs: [n] });
+  }
+  const now = HEATS_WITH[heating ?? ''];
+  return groups.flatMap((g, i) => {
+    const o = { lastOn: g.last, since: groups[i - 1]?.last, until: groups[i + 1]?.first }, titles = g.jobs.map((n) => n.title);
+    const had = BILL_FUELS.map((f) => f.value).filter((f) => bills.some((b) => b.fuel === f && b.end_on < g.first && (!o.since || b.start_on > o.since)));
+    const switched = had.some((f) => f !== 'electricity' && f !== now) && (now !== undefined);
+    if (!g.jobs.some((n) => MACHINE.includes(n.category)) && !switched) {
+      const v = now ? verify(now, bills, daily, g.first, o) : null;
+      return v ? [{ titles, v, unit: fuelInfo(now).unit }] : [];
+    }
+    const needs2: BillFuel = g.jobs.some((n) => n.category === 'heat-pump' || n.category === 'water-heating') ? 'electricity' : now ?? 'electricity';
+    const fuels = [...new Set<BillFuel>([needs2, ...had])], each = fuels.map((f) => ({ k: fuelInfo(f).gj * 277.78, v: verify(f, bills, daily, g.first, o) }));
+    if (each.some((x) => !x.v)) return [];
+    // the fuels must cover the same stretch, or one season is set against another
+    const D = each.map((x) => x.v!.days);
+    if (Math.max(...D) - Math.min(...D) > 45) return [];
+    const sum = (q: (v: Verified) => number) => each.reduce((s, x) => s + q(x.v!) * x.k, 0), expected = sum((v) => v.expected), saved = sum((v) => v.saved);
+    const plusMinus = (Math.sqrt(each.reduce((s, x) => s + ((x.v!.plusMinus / 100) * x.v!.expected * x.k) ** 2, 0)) / expected) * 100, pct = (saved / expected) * 100;
+    return [{ titles, unit: 'kWh of energy', v: { expected, actual: sum((v) => v.actual), saved, pct, days: Math.min(...D), bills: Math.max(...each.map((x) => x.v!.bills)), perYear: each.every((x) => x.v!.perYear !== null) ? sum((v) => v.perYear!) : null, plusMinus, clear: Math.abs(pct) > plusMinus } }];
+  });
 }
 
 /* ------------------------------------------------------------------ benchmarks: homes like yours */

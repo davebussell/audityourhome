@@ -59,18 +59,23 @@ export function houseMap(ctx: MapCtx): HTMLElement {
     const grid = s('pattern', { id: 'hm-g', width: 2, height: 2, patternUnits: 'userSpaceOnUse' }, s('path', { d: 'M2 0H0V2', fill: 'none', class: 'hm-grid' }));
     const svg = s('svg', { viewBox: `-1 -1 ${W + 1} ${D + 1}`, class: 'hm-svg', role: 'group', 'aria-label': `${LEVELS.find((l) => l.v === level)?.label}, ${rs.length} rooms` }, s('defs', {}, grid), s('rect', { x: -1, y: -1, width: W + 1, height: D + 1, fill: 'url(#hm-g)' })) as SVGSVGElement;
     for (const r of rs) {
-      const fs = Math.min(1.5, Math.max(0.8, r.w / Math.max(6, r.name.length * 0.62)));
+      const small = window.innerWidth < 600 ? 1.35 : 1, fs = small * Math.min(1.5, Math.max(0.8, r.w / Math.max(6, r.name.length * 0.62)));
       const box = s('rect', { x: r.x, y: r.y, width: r.w, height: r.d, rx: 0.25 });
       const name = s('text', { x: r.x + r.w / 2, y: r.y + r.d / 2 - (r.d > 5 ? 0.2 : -0.4), 'font-size': fs, class: 'hm-name' }, r.name);
-      const size = s('text', { x: r.x + r.w / 2, y: r.y + r.d / 2 + 1.35, 'font-size': 1, class: 'hm-size' }, `${r.w} × ${r.d} ft`);
-      const marks = s('text', { x: r.x + r.w / 2, y: r.y + r.d / 2 + 2.7, 'font-size': 1, class: 'hm-marks' }, (r.issues ?? []).map(issueLabel).join(', '));
+      const size = s('text', { x: r.x + r.w / 2, y: r.y + r.d / 2 + 1.35, 'font-size': small, class: 'hm-size' }, `${r.w} × ${r.d} ft`);
+      const marks = s('text', { x: r.x + r.w / 2, y: r.y + r.d / 2 + 2.7, 'font-size': small, class: 'hm-marks' }, (r.issues ?? []).map(issueLabel).join(', '));
       const g = s('g', { class: `hm-room t-${tone(r)}${picked === r.id ? ' is-on' : ''}`, tabindex: ctx.readonly ? -1 : 0, role: 'button', 'aria-label': `${r.name}, ${r.w} by ${r.d} feet${r.issues?.length ? `, ${r.issues.map(issueLabel).join(', ')}` : ''}` }, box, name, r.d > 5 ? size : '', r.d > 7 ? marks : '');
       svg.append(g);
       if (ctx.readonly) continue;
       const grip = s('rect', { x: r.x + r.w - 1.3, y: r.y + r.d - 1.3, width: 1.6, height: 1.6, rx: 0.3, class: 'hm-grip' });
-      if (picked === r.id) g.append(grip);
+      // a finger needs a bigger target than the square it sees
+      const pad = s('rect', { x: r.x + r.w - 2.6, y: r.y + r.d - 2.6, width: 4.6, height: 4.6, class: 'hm-pad' });
+      if (picked === r.id) g.append(pad, grip);
+      g.addEventListener('click', () => { if (picked !== r.id) { picked = r.id; draw(); } });
       const drag = (e: PointerEvent, size_: boolean) => {
         if (e.button) return;
+        // a finger on a room that isn't picked yet may be scrolling the page: a tap picks it, and only then can it be dragged
+        if (e.pointerType === 'touch' && picked !== r.id) return;
         e.preventDefault(); e.stopPropagation();
         const m = svg.getScreenCTM()!, sx = e.clientX, sy = e.clientY, o = { ...r };
         let moved = false;
@@ -89,15 +94,16 @@ export function houseMap(ctx: MapCtx): HTMLElement {
           name.setAttribute('x', String(cx)); name.setAttribute('y', String(cy - (r.d > 5 ? 0.2 : -0.4))); size.setAttribute('x', String(cx)); size.setAttribute('y', String(cy + 1.35)); size.textContent = `${r.w} × ${r.d} ft`; marks.setAttribute('x', String(cx)); marks.setAttribute('y', String(cy + 2.7));
           grip.setAttribute('x', String(r.x + r.w - 1.3)); grip.setAttribute('y', String(r.y + r.d - 1.3));
         };
-        const up = () => {
+        const up = (p: PointerEvent) => {
           window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          if (p.type === 'pointercancel') { Object.assign(r, { x: o.x, y: o.y, w: o.w, d: o.d }); draw(); return; }
           picked = r.id; draw();
           if (moved) void save(r, size_ ? ['w', 'd'] : ['x', 'y']);
         };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       };
       box.addEventListener('pointerdown', (e) => drag(e as PointerEvent, false)); [name, size, marks].forEach((t) => t.addEventListener('pointerdown', (e) => drag(e as PointerEvent, false)));
-      grip.addEventListener('pointerdown', (e) => drag(e as PointerEvent, true));
+      [grip, pad].forEach((t) => t.addEventListener('pointerdown', (e) => drag(e as PointerEvent, true)));
       g.addEventListener('keydown', (ev) => {
         const e = ev as KeyboardEvent, k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picked = r.id; draw(); side.querySelector<HTMLInputElement>('input')?.focus(); return; }

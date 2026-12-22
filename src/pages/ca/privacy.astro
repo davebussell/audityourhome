@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { SITE, ACCOUNTS, ACCOUNTS_ENABLED, ALERTS_LIVE, LEADS_VIA_ACCOUNTS } from '../../config/site';
 
 const title = 'Privacy | AuditYourHome';
-const description = 'What AuditYourHome collects, why, where it is stored, who sees it, and how to download or delete it. Plain language, updated October 29, 2026.';
-const updated = 'October 29, 2026';
+const updated = ACCOUNTS_ENABLED ? 'December 22, 2026' : 'October 29, 2026';
+const description = `What AuditYourHome collects, why, where it is stored, who sees it, and how to download or delete it. Plain language, updated ${updated}.`;
 const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
 ---
 
@@ -38,8 +38,8 @@ const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
           <p>
             If you create an account we keep: your email address; your name and phone number if you add them;
             the home details, energy bills, house map, audit and test records, upgrade plan, costs and reminders you
-            enter; your alert choices with the wording and time of your consent; and any match requests. We use them only to run your
-            account, send the alerts you chose and handle the requests you make.
+            enter; {ALERTS_LIVE ? 'your alert choices with the wording and time of your consent; ' : ''}and any match requests. We use them only to run your
+            account{ALERTS_LIVE ? ', send the alerts you chose' : ''} and handle the requests you make.
           </p>
           <p>
             Signing in uses a code sent to your email: we never store a password. Your account data is
@@ -101,6 +101,7 @@ const address = ACCOUNTS.mailingAddress || 'Wakefield, Quebec';
             more than one company. General questions sent by email are answered by us and shared with nobody.
           </p>
           <p>
+            {ACCOUNTS_ENABLED ? 'A request sent from My Home also carries your name, email, postal code and a one-line summary of your home (city, years built, heating), so the company arrives prepared. It goes through the same form, and never includes your bills, house map or costs. ' : ''}
             Our US site, <a href="https://audityourhome.com/privacy/">audityourhome.com</a>, has its own privacy page.
           </p>
           <p>

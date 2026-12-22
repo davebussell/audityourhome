@@ -260,7 +260,7 @@ details.add[open] > summary::before { content: '– '; }
 .hm-canvas { background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
 .hm-svg { display: block; width: 100%; height: auto; max-height: 560px; }
 .hm-grid { stroke: var(--line); stroke-width: 0.06; }
-.acct .hm-room { cursor: grab; } .acct .hm-room, .acct .hm-room:focus-visible { outline: none; } .hm-room rect:first-child, .hm-grip { touch-action: none; }
+.acct .hm-room { cursor: grab; } .acct .hm-room, .acct .hm-room:focus-visible { outline: none; } .hm-room.is-on, .hm-room.is-on * { touch-action: none; } .hm-pad { fill: transparent; cursor: nwse-resize; }
 .hm-room rect:first-child { fill: #F7FAFC; stroke: var(--ink); stroke-width: 0.22; }
 .hm-room.t-cold rect:first-child { fill: #DCEBF8; } .hm-room.t-wet rect:first-child { fill: #D8EEE6; } .hm-room.t-hot rect:first-child { fill: #FDE6D5; } .hm-room.t-other rect:first-child { fill: #EFEAF6; }
 .hm-room.is-on rect:first-child, .hm-room:focus-visible rect:first-child { stroke: var(--heat); stroke-width: 0.45; }
