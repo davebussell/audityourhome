@@ -1162,3 +1162,12 @@ Six commits, each passed a separate checker, pushed together as `df1bb61`. Git-l
   description says "ce que votre maison a besoin" (should be "ce dont").
 
 - 2026-12-21: Dave's personal Instagram link removed from all four footers ("pull my personal instagram off the site"), pushed as `0c009a6`; the Git-linked builds published .ca `6b29869517b4a789bb18a002`, .com `6b298695f0901dd68786667d`, building `6b29869598a34b13e8ebcf28`. Checked live: no instagram.com link on the .ca or .com home page. His LinkedIn stays.
+
+## Weekly growth run, 2026-12-22 (portfolio-hq `runs/growth/2026-12-22/`)
+Commits `0f793a7` and `daee9c7`, each order passed a separate checker (the tax credit page on round 2). Git-linked deploys, ready 2026-12-22 about 18:35 UTC:
+.ca `6b2ac1f8645bfc236c0e3946`, .com `6b2ac1f7d4610185e36e0f9f`, building `6b2ac1f7c0848f8efe870d53` (no building page changed).
+- .ca: program meta descriptions take the record's lastVerified through `{checked}` and `withCheckDate()` (src/lib/program-dates.ts), which stops the build on a typed check date; /fr/ reads "ce dont" (meta, intro, planner line). Live: /programs/logisvert/ says "Verified December 15, 2026".
+- .com: /programs/federal-tax-credits/ opens with "Filing a 2026 tax return" (25C and 25D give nothing for 2026 work; only an unused 25D carryforward reaches a 2026 return; a missed 2025 claim is fixed with Form 1040-X), first FAQ for the 2026 return, Article schema (David Bussell, dateModified 2026-12-22), title "Energy tax credits in 2026: 25C and 25D ended | AuditYourHome". IRS pages read 2026-12-22 with curl (WebFetch timed out in the unattended run); sources in the run folder. Indexing requested.
+- Search Console (first read in a run): .ca 1,352 impressions, 2 clicks (28 days to 2026-12-20); .com 1,214, 0 (cliff on 2026-11-22: 763 to 42 a day); building 3,321, 5 and growing (/reporting-rules/ 1,148 at position 6.6, 1 click).
+- Left: the territories program FAQ says "Verified October 8, 2026" against a record dated October 19 (in the follow-ups queue item).
+
