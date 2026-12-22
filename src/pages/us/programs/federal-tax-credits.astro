@@ -62,7 +62,7 @@ const credits = [
   },
 ];
 
-const title = 'Federal energy tax credits ended: 25C, 25D and 45L in 2026 | AuditYourHome';
+const title = 'Energy tax credits in 2026: 25C and 25D ended | AuditYourHome';
 const description = 'Nothing installed in 2026 qualifies for 25C or 25D: both ended after December 31, 2025. A 2026 return can claim only unused 25D credit carried forward.';
 
 const faqs = [
@@ -124,7 +124,7 @@ const schema = [
         <p class="lede measure">
           The 25C and 25D credits paid 30% of efficiency upgrades and clean-energy systems. Public Law 119-21,
           signed July 4, 2025, ended both for work after December 31, 2025, seven and nine years early. Work done
-          in 2026 gets no federal credit; work done in 2025 is claimed on your 2025 return with IRS Form 5695.
+          in 2026 gets no 25C or 25D credit; work done in 2025 is claimed on your 2025 return with IRS Form 5695.
         </p>
         <ProgramStatus chip={statusChip(C.status)} text={`25C: ${C.status}.`} />
         <ProgramStatus chip={statusChip(D.status)} text={`25D: ${D.status}.`} />
@@ -145,13 +145,13 @@ const schema = [
       </p>
       <div class="up-two r26">
         <article class="card card-pad">
-          <h3>Work done in 2026: no federal credit</h3>
+          <h3>Work done in 2026: no 25C or 25D credit</h3>
           <p>
             The IRS’s 2026 instructions for Form 5695 say the Residential Clean Energy Credit (25D) can’t be claimed
             for expenditures made after December 31, 2025, and the Energy Efficient Home Improvement Credit (25C)
             can’t be claimed for expenditures or property placed in service after that date. A heat pump, heat pump
-            water heater, insulation, windows, doors, an energy audit, solar panels or a battery installed in 2026
-            gets no federal credit. The heat pump credit, 30% up to $2,000 a year, was part of 25C and ended with it.
+            water heater, insulation, windows, doors, solar panels or a battery installed in 2026, or an energy audit
+            done in 2026, gets no 25C or 25D credit. The heat pump credit, 30% up to $2,000 a year, was part of 25C and ended with it.
           </p>
         </article>
         <article class="card card-pad">
@@ -230,8 +230,8 @@ const schema = [
             EIN or TIN, an attestation of certification and the program’s name (IRS Notice 2023-59).
           </p>
           <p>
-            It doesn’t apply to audits paid for or done after December 31, 2025. The IRS instructions for 2025 and
-            the draft 2026 Form 5695 say the credit can’t be claimed for expenditures or property placed in service
+            It doesn’t apply to audits paid for or done after December 31, 2025. The IRS instructions for the 2025 and
+            2026 Form 5695 say the credit can’t be claimed for expenditures or property placed in service
             after that date. An audit done in 2025 is claimed on the 2025 return.
           </p>
         </div>
@@ -257,7 +257,7 @@ const schema = [
         <li><p><strong>25C improvements placed in service on or before December 31, 2025.</strong> 30% of qualified costs, up to $1,200 a year plus up to $2,000 for heat pumps, heat pump water heaters, biomass stoves and boilers. Property placed in service in 2025 needed the manufacturer’s QMID on the return. The credit is nonrefundable.</p></li>
         <li><p><strong>A home energy audit done in 2025,</strong> up to $150, with the qualified auditor’s signed written report.</p></li>
         <li><p><strong>25D systems whose installation was completed by December 31, 2025.</strong> 30% of the cost, with no annual or lifetime dollar limit. Paying in 2025 for a system installed in 2026 doesn’t qualify. For new construction or reconstruction, the expenditure counts when original use of the structure begins.</p></li>
-        <li><p><strong>File with the 2025 IRS Form 5695.</strong> If your 2025 return is already filed, amend it with Form 1040-X (<a href="#return-2026">see above</a>). Check with a tax preparer for your situation.</p></li>
+        <li><p><strong>File with the 2025 IRS Form 5695.</strong> If your 2025 return is already filed without the credit, amend it with Form 1040-X (<a href="#return-2026">see above</a>). Check with a tax preparer for your situation.</p></li>
       </ol>
       <p class="up-meta">
         <a href={S.i5695y25.href} rel="noopener" target="_blank">IRS Form 5695 instructions (2025)&nbsp;↗</a> ·
@@ -308,7 +308,7 @@ const schema = [
       <LeadFormUS context="us-federal-tax-credits" />
     </div>
 
-    <ProgramSources sources={sources} verified={VERIFIED} />
+    <ProgramSources sources={sources} verified={VERIFIED} note={`The IRS 25C and 25D pages, FS-2025-05, Form 5695 for 2025 and 2026, its instructions, About Form 5695 and the amended-return FAQ were read again ${CHECKED}.`} />
 
     <p class="up-related">
       <a class="btn btn-ghost" href="/programs/">Full program tracker</a>
