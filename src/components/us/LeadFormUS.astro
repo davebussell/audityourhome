@@ -8,6 +8,7 @@
  */
 import { SITES } from '../../config/site';
 import { NETLIFY_FORMS, FORM_NAMES } from '../../config/forms';
+import { topicOf, thanksPath } from '../../../netlify/autoreply/topics.mjs';
 
 interface Props {
   heading?: string;
@@ -27,6 +28,21 @@ const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&bo
 // The default copy asks people to email; the form version asks them to fill it in.
 const subText = NETLIFY_FORMS ? sub.replace(/^Email us /, 'Tell us ') : sub;
 const uid = `lfu-${Math.random().toString(36).slice(2, 8)}`;
+
+// What this copy of the form is for. The key also picks the ending on /thanks/ and words the automatic reply.
+const topic = topicOf(FORM_NAMES.usQuestion, { context });
+const COPY: Record<string, { ask: string; example: string; button: string }> = {
+  quote: {
+    ask: 'What does the quote say?',
+    example: 'e.g. 3-ton heat pump, the model numbers, the price, and what it includes. Leave out account and payment details.',
+    button: 'Get a second opinion',
+  },
+  plan: { ask: 'What would you like us to look at?', example: 'e.g. Should I seal the ducts before replacing the AC?', button: 'Ask about my plan' },
+  tests: { ask: 'Which tests, and what are you planning?', example: 'e.g. Radon and lead paint: 1955 house, buying in March', button: 'Help me book the right tests' },
+};
+const copy = COPY[topic] ?? (topic
+  ? { ask: 'What are you planning or noticing?', example: 'e.g. The year the home was built, and what you have seen or measured so far', button: 'Send my question' }
+  : { ask: 'What are you planning?', example: 'e.g. Hot upstairs and high summer bills in a 1980s ranch, or a drafty older house with high heating bills', button: 'Connect me with one auditor' });
 ---
 
 <div class="card card-pad lf-us" id="us-lead-form" data-clarity-mask="true">
@@ -37,7 +53,7 @@ const uid = `lfu-${Math.random().toString(36).slice(2, 8)}`;
       class="lfu-form"
       name={FORM_NAMES.usQuestion}
       method="POST"
-      action="/thanks/?sent=1"
+      action={thanksPath(FORM_NAMES.usQuestion, { context })}
       data-netlify="true"
       netlify-honeypot="bot-field"
       data-context={context}
@@ -71,11 +87,11 @@ const uid = `lfu-${Math.random().toString(36).slice(2, 8)}`;
         </div>
       </div>
       <div class="field">
-        <label for={`${uid}-msg`}>What are you planning? <span class="optional">(optional)</span></label>
-        <textarea id={`${uid}-msg`} name="message" rows="3" maxlength="4000" placeholder="e.g. Hot upstairs and high summer bills in a 1980s ranch, or a drafty older house with high heating bills"></textarea>
+        <label for={`${uid}-msg`}>{copy.ask} <span class="optional">(optional)</span></label>
+        <textarea id={`${uid}-msg`} name="message" rows="3" maxlength="4000" placeholder={copy.example}></textarea>
       </div>
       <label class="lfu-check"><input type="checkbox" name="consent" value="yes" required /> <span>Share my request with one certified energy auditor or contractor who serves my ZIP code, and never with more than one company. The introduction is free for me, and I’m not obliged to buy.</span></label>
-      <button class="btn btn-primary" type="submit">Connect me with one auditor</button>
+      <button class="btn btn-primary" type="submit">{copy.button}</button>
       <p class="meta">We share your request only with the one company we introduce you to, and we never sell your details. See our <a href="/privacy/">privacy note</a>.</p>
     </form>
   ) : (

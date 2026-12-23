@@ -4,6 +4,7 @@ import { NETLIFY_FORMS, FORM_NAMES } from '../config/forms';
 import { regions } from '../lib/data';
 import { buildingUrl } from '../config/building';
 import { SERVICES, TIMELINES, BUILDINGS, MATCH_CONSENT } from '../lib/account/catalog';
+import { topicOf, thanksPath } from '../../netlify/autoreply/topics.mjs';
 
 interface Props {
   heading?: string;
@@ -44,6 +45,20 @@ function serviceFor(ctx: string): string {
   return rules.find(([re]) => re.test(c))?.[1] ?? 'energy-audit';
 }
 const defaultService = serviceFor(context);
+
+// What this copy of the form is for. The key also picks the ending on /thanks/ and words the automatic reply.
+const topic = topicOf(FORM_NAMES.auditRequest, { context });
+const wantsAdvisor = !topic || topic.startsWith('visit-');
+const EXAMPLES: Record<string, string> = {
+  radon: 'e.g. Finished basement we sleep in, never tested, or a result over 200 Bq/m³ and we want it fixed',
+  well: 'e.g. Drilled well from 1995, last tested three years ago, water smells after heavy rain',
+  lead: 'e.g. 1948 house, replacing the original painted windows, two kids under six',
+  asbestos: 'e.g. 1965 house, loose pebbly insulation in the attic, want to add more on top',
+  mould: 'e.g. Musty basement and dark patches behind the bed on an outside wall every winter',
+  co: 'e.g. Gas furnace and water heater in the basement, air sealing planned this fall',
+  wood: 'e.g. Buying a house with a 1990s wood stove, the insurer wants an inspection',
+};
+const example = EXAMPLES[topic.replace('visit-', '')] ?? 'e.g. Drafty 1968 backsplit, thinking insulation + heat pump, want to know which rebates apply';
 const otherAreas: [string, string][] = [
   ['other-ontario', 'Elsewhere in Ontario'],
   ['bc', 'British Columbia'],
@@ -150,7 +165,7 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
   ) : hasEndpoint ? (
     <form
       method="POST"
-      action={netlifyForm ? '/thanks/?sent=1' : SITE.formEndpoint}
+      action={netlifyForm ? thanksPath(FORM_NAMES.auditRequest, { context }) : SITE.formEndpoint}
       name={netlifyForm ? FORM_NAMES.auditRequest : undefined}
       data-netlify={netlifyForm ? 'true' : undefined}
       netlify-honeypot={netlifyForm ? 'bot-field' : undefined}
@@ -201,10 +216,10 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
         <input id={`${uid}-f-phone`} name="phone" type="tel" autocomplete="tel" maxlength="40" />
       </div>
       <div class="field">
-        <label for={`${uid}-f-message`}>What are you planning? <span class="optional">(optional)</span></label>
-        <textarea id={`${uid}-f-message`} name="message" rows="3" maxlength="4000" placeholder="e.g. Drafty 1968 backsplit, thinking insulation + heat pump, want to know which rebates apply"></textarea>
+        <label for={`${uid}-f-message`}>{wantsAdvisor ? 'What are you planning?' : 'What do you need checked?'} <span class="optional">(optional)</span></label>
+        <textarea id={`${uid}-f-message`} name="message" rows="3" maxlength="4000" placeholder={example}></textarea>
       </div>
-      <button class="btn btn-primary" type="submit">Request my match</button>
+      <button class="btn btn-primary" type="submit">{wantsAdvisor ? 'Request my match' : 'Find me the right professional'}</button>
       <p class="meta consent">By submitting you agree we may share your request with one registered service organization serving your area. Introductions are free for you and for the advisor, and they never affect the directory. See our <a href="/privacy/">privacy note</a>.</p>
     </form>
   ) : (

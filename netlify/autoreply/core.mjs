@@ -2,6 +2,7 @@
 // netlify/functions/submission-created.mjs calls plan() and sends what it returns through Resend.
 
 import { PARTNERS } from './partners.mjs';
+import { topicOf, TOPIC_NAMES, TOPIC_GUIDES } from './topics.mjs';
 
 // Dave, 2026-11-28: "use the .com to reply to all three sites". Every acknowledgement and partner forward goes out
 // from contact@audityourhome.com, and replies come back to it (a Google Group that reaches Dave and team@clickshift.ca).
@@ -135,34 +136,128 @@ function homeownerMessage(site, form, data, partner) {
   }
 
   const opener = hi ? `Hi ${hi},` : 'Hi,';
-  if (form === 'us-question' && !partner) {
-    const p = [
-      opener,
-      `Thanks for your request through ${site.brand}. We read every one ourselves. Within one business day we'll introduce you to one certified energy auditor or contractor who serves your area (that's the only company that sees your request) and tell you which utility programs apply.`,
-      `In the meantime, your free plan is here: ${site.url}/plan/`,
-      `${SIGNOFF}\n${site.brand}`,
-    ];
-    return { subject: 'We got your question', ...render(p, site.brand, site.url) };
-  }
+  const topic = topicOf(form, data);
+  const reply = (subject, paragraphs) => ({
+    subject,
+    ...render([opener, ...paragraphs.filter(Boolean), `${SIGNOFF}\n${site.brand}`], site.brand, site.url),
+  });
+  if (form === 'us-question' && !partner) return usReply(site, topic, reply);
+  if (form === 'building-audit-request' && !partner) return buildingReply(site, topic, reply);
 
+  // The wording follows what the page the person used promised: a test guide promises a registered energy advisor with that
+  // test on the list, a local test page promises the right professional, and every other page promises an energy advisor.
+  // serviceOf() stays the routing key and is only the wording key when the form itself names a service.
   const svc = serviceOf(form, data);
-  const company = svc === 'building' ? 'commercial energy auditing firm' : WHO[svc] || 'company that does this kind of work';
+  const named = form === 'audit-request' && !clean(data.service);
+  const visit = named && topic.startsWith('visit-') ? topic.slice('visit-'.length) : '';
+  const about = named ? TOPIC_NAMES[visit || topic] || 'a home energy audit' : '';
+  const advisor = named && (!topic || visit !== '');
+  const company =
+    svc === 'building' ? 'engineering firm or energy consultant'
+      : advisor ? WHO['energy-audit']
+        : named ? SPECIALIST[topic]
+          : form === 'heat-pump-quote' && site.key === 'us' ? 'heat pump installer'
+            : WHO[svc] || 'company that does this kind of work';
   const fsa = where.replace(/\s+/g, '').slice(0, 3);
   const area = fsa ? ` near ${fsa}` : ' in your area';
-  const p = [
-    opener,
-    `Thanks for your request through ${site.brand}. It reached us, and here's what happens next.`,
+  const guide = named ? TOPIC_GUIDES[visit || topic] : '';
+  return reply(named && (visit || topic) ? `We got your request about ${about}` : 'We got your request', [
+    `Thanks for your request${about ? ` about ${about}` : form === 'heat-pump-quote' ? ' about a heat pump' : ''} through ${site.brand}. It reached us, and here's what happens next.`,
     partner
       ? `We've passed it to ${partner.name}, a ${company} who serves your area${fsa ? ` (${fsa})` : ''}. They're the only company that sees it. They'll contact you to book, usually within one business day.`
       : `We pass it to one ${company}${area}. That's the only company that sees it. We do this by hand, usually within one business day, and we'll email you to say who it is.`,
-    svc === 'energy-audit'
+    advisor || svc === 'energy-audit'
       ? `The visit: the advisor walks through the house, runs a blower-door test and leaves you with an EnerGuide report: your home's rating and the upgrades worth doing, which is what most rebates ask for.`
       : '',
-    form !== 'building-audit-request' ? `While you wait, your free plan is here: ${site.url}/plan/` : '',
+    visit ? `If ${about} is all you want, without the energy audit, reply to this email and say so.` : '',
+    guide ? `While you wait, our guide covers what to do before anyone visits: ${site.url}${guide}` : `While you wait, your free plan is here: ${site.url}/plan/`,
     'If anything changes, just reply to this email.',
-    `${SIGNOFF}\n${site.brand}`,
-  ].filter(Boolean);
-  return { subject: 'We got your request', ...render(p, site.brand, site.url) };
+  ]);
+}
+
+/** The company a local test page promises, by topic (the audit-request form has no service field). */
+const SPECIALIST = {
+  radon: WHO.radon,
+  well: 'water testing lab or treatment specialist',
+  lead: WHO['asbestos-lead'],
+  asbestos: WHO['asbestos-lead'],
+  mould: WHO['mould-air'],
+  co: 'certified professional who does carbon monoxide testing',
+  wood: WHO['wood-stove'],
+};
+
+/** audityourhome.com's question form. What each reply promises is what the page with the form says. */
+function usReply(site, topic, reply) {
+  const read = 'We read every one ourselves.';
+  const one = `one certified energy auditor or contractor who serves your area (that's the only company that sees your request)`;
+  const plan = `In the meantime, your free plan is here: ${site.url}/plan/`;
+  if (topic === 'quote') {
+    return reply('We got your question about your quote', [
+      `Thanks for asking about your quote through ${site.brand}. ${read} Within one business day we'll introduce you to ${one}, so you can go over the quote with someone who didn't write it, and tell you which utility programs apply.`,
+      `If you haven't sent them yet, reply with the price, what it includes and any model numbers. Please leave out account and payment details.`,
+      `If the quote is for an audit, compare it with the prices we found by metro: ${site.url}/cost/`,
+    ]);
+  }
+  if (topic === 'plan') {
+    return reply('We got your question about your plan', [
+      `Thanks for sending your question about your plan through ${site.brand}. ${read} Within one business day we'll introduce you to ${one} and tell you which utility programs apply.`,
+      `Keep the link to your plan: it's what to show the auditor. If you lost it, you can redo it here: ${site.url}/plan/`,
+    ]);
+  }
+  if (topic === 'tests') {
+    return reply('We got your question about home tests', [
+      `Thanks for your question about home tests through ${site.brand}. ${read} Within one business day we'll reply with the certified pros and programs that serve your area. If we introduce you to a company, it's one company only.`,
+      `In the meantime, what each test involves is here: ${site.url}/tests/`,
+    ]);
+  }
+  if (TOPIC_NAMES[topic]) {
+    const name = topic === 'mould' ? 'mold or indoor air quality' : TOPIC_NAMES[topic];
+    return reply(`We got your question about ${name}`, [
+      `Thanks for your question about ${name} through ${site.brand}. ${read} Within one business day we'll reply with where to find certified help for it in your area. If we introduce you to a company, it's one company only.`,
+      `In the meantime, our guide is here: ${site.url}${TOPIC_GUIDES[topic]}`,
+    ]);
+  }
+  return reply('We got your question', [
+    `Thanks for your request through ${site.brand}. ${read} Within one business day we'll introduce you to ${one} and tell you which utility programs apply.`,
+    plan,
+  ]);
+}
+
+/** audityourbuilding.com's request form, by what the person said they need. */
+function buildingReply(site, topic, reply) {
+  const firm = 'one engineering firm or energy consultant that serves your area';
+  const hand = `That's the only firm that sees it. We do this by hand, usually within one business day, and we'll email you to say who it is.`;
+  const changes = 'If anything changes, just reply to this email.';
+  if (topic === 'reporting') {
+    return reply('We got your request about energy reporting', [
+      `Thanks for asking about energy reporting through ${site.brand}. It reached us, and here's what happens next.`,
+      `We pass it to ${firm} and say that reporting is what you need help with. ${hand}`,
+      `While you wait, look up the rule and the deadline for your building: ${site.url}/reporting-rules/`,
+      'If you have had a notice, reply with the deadline on it so we can pass that on.',
+    ]);
+  }
+  if (topic === 'incentive') {
+    return reply('We got your request about an incentive', [
+      `Thanks for asking about an incentive or loan application through ${site.brand}. It reached us, and here's what happens next.`,
+      `We pass it to ${firm} and say that the application is what you need help with. ${hand}`,
+      `Many programs only pay for work approved before it starts, so hold off on signing for an audit or an upgrade until you have checked. The programs we know of, by province: ${site.url}/incentives/`,
+      changes,
+    ]);
+  }
+  if (topic === 'looking') {
+    return reply('We got your request', [
+      `Thanks for writing to ${site.brand}. You said you're just looking for now, so there's no rush.`,
+      `The next step is usually an introduction to ${firm}. If you'd rather not hear from a firm yet, reply to this email and say so.`,
+      `Until then, what each audit level covers: ${site.url}/audit-levels/`,
+      `And the programs that pay for part of it: ${site.url}/incentives/`,
+    ]);
+  }
+  return reply('We got your request', [
+    `Thanks for your building audit request through ${site.brand}. It reached us, and here's what happens next.`,
+    `We pass it to ${firm}. ${hand}`,
+    `While you wait, this is what each of the three audit levels covers: ${site.url}/audit-levels/`,
+    changes,
+  ]);
 }
 
 function partnerMessage(site, form, data, partner) {

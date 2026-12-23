@@ -3,73 +3,80 @@
  * Where the Canadian audit-request form lands after a Netlify submission (the form posts to
  * /thanks/?sent=1). Without the flag (a bookmark, a reload, a direct visit) the page doesn't
  * claim anything was sent. Not indexed.
+ * A specific ask (?for=<key>) gets its own ending from ThanksEndings.astro; this page's own content is the general one.
  */
 import Base from '../../layouts/Base.astro';
 import JourneyBar from '../../components/JourneyBar.astro';
+import ThanksEndings from '../../components/ThanksEndings.astro';
+import { CA_ENDINGS } from '../../lib/thanks-endings';
 import { SITE } from '../../config/site';
 ---
 
 <Base title="Your request | AuditYourHome" description="What happens after you ask to be matched with a registered energy advisor." indexable={false} altPath="/fr/merci/">
   <div class="container thanks">
-    <JourneyBar country="ca" current={2} ticks={false} />
+    <div data-ending="">
+      <JourneyBar country="ca" current={2} ticks={false} />
 
-    <div class="page-hero">
-      <div class="hero-text" data-sent="yes" hidden>
-        <p class="eyebrow">Request received</p>
-        <h1>Thanks. Your request reached us.</h1>
-        <p class="lede measure">A person reads every request, usually within one business day. Here’s what happens next.</p>
+      <div class="page-hero">
+        <div class="hero-text" data-sent="yes" hidden>
+          <p class="eyebrow">Request received</p>
+          <h1>Thanks. Your home energy audit request reached us.</h1>
+          <p class="lede measure">A person reads every request, usually within one business day. Here’s what happens next.</p>
+        </div>
+        <div class="hero-text" data-sent="no">
+          <p class="eyebrow">Your request</p>
+          <h1>What happens after you ask to be matched</h1>
+          <p class="lede measure">
+            If you sent a request from one of our forms, a person reads it and replies by email, usually within one
+            business day. If you landed here another way, nothing has been sent yet: you can ask from any
+            <a href="/find/">city’s advisor list</a>, or <a href="/plan/">start with your free plan</a>.
+          </p>
+        </div>
       </div>
-      <div class="hero-text" data-sent="no">
-        <p class="eyebrow">Your request</p>
-        <h1>What happens after you ask to be matched</h1>
-        <p class="lede measure">
-          If you sent a request from one of our forms, a person reads it and replies by email, usually within one
-          business day. If you landed here another way, nothing has been sent yet: you can ask from any
-          <a href="/find/">city’s advisor list</a>, or <a href="/plan/">start with your free plan</a>.
+
+      <section class="next" aria-labelledby="h-next">
+        <h2 id="h-next">What happens next</h2>
+        <ol class="nsteps">
+          <li class="card">
+            <h3>We read your request</h3>
+            <p>A person, not a bot, usually within one business day.</p>
+          </li>
+          <li class="card">
+            <h3>You get a reply from Dave Bussell</h3>
+            <p>
+              Dave runs AuditYourHome and replies from {SITE.contactEmail}, so watch for it (and check your spam folder).
+              We introduce you to one licensed service organization that serves your area; one of its registered energy
+              advisors does the visit. Where your province or territory runs the bookings (Nova Scotia, New Brunswick, PEI,
+              Yukon, the NWT), we point you to its program instead.
+            </p>
+          </li>
+          <li class="card">
+            <h3>You book the EnerGuide evaluation</h3>
+            <p>The visit takes about 2–3 hours. Ask whether the price includes the follow-up visit that most rebates need.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wait card card-pad" aria-labelledby="h-wait">
+        <h2 id="h-wait">While you wait</h2>
+        <ul class="checklist">
+          <li>Find your last 12 months of energy bills: gas, oil or propane, and electricity.</li>
+          <li>Note the rooms that run hot or cold, drafty or damp, and when it happens.</li>
+          <li>Make sure the advisor can reach the attic hatch, the basement and the furnace or boiler room.</li>
+          <li>
+            Have your questions ready: Is the blower door test included? Does the price cover the follow-up visit? Which
+            rebates need the evaluation before I start any work? Will you check combustion safety?
+          </li>
+        </ul>
+        <p class="links small">
+          <a href="/how-it-works/#visit">What happens at the visit</a> ·
+          <a href="/find/">How booking works in your province</a> ·
+          <a href="/programs/">Rebates and programs</a>
         </p>
-      </div>
+      </section>
     </div>
 
-    <section class="next" aria-labelledby="h-next">
-      <h2 id="h-next">What happens next</h2>
-      <ol class="nsteps">
-        <li class="card">
-          <h3>We read your request</h3>
-          <p>A person, not a bot, usually within one business day.</p>
-        </li>
-        <li class="card">
-          <h3>You get a reply from Dave Bussell</h3>
-          <p>
-            Dave runs AuditYourHome and replies from {SITE.contactEmail}, so watch for it (and check your spam folder).
-            We introduce you to one licensed service organization that serves your area; one of its registered energy
-            advisors does the visit. Where your province or territory runs the bookings (Nova Scotia, New Brunswick, PEI,
-            Yukon, the NWT), we point you to its program instead.
-          </p>
-        </li>
-        <li class="card">
-          <h3>You book the EnerGuide evaluation</h3>
-          <p>The visit takes about 2–3 hours. Ask whether the price includes the follow-up visit that most rebates need.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="wait card card-pad" aria-labelledby="h-wait">
-      <h2 id="h-wait">While you wait</h2>
-      <ul class="checklist">
-        <li>Find your last 12 months of energy bills: gas, oil or propane, and electricity.</li>
-        <li>Note the rooms that run hot or cold, drafty or damp, and when it happens.</li>
-        <li>Make sure the advisor can reach the attic hatch, the basement and the furnace or boiler room.</li>
-        <li>
-          Have your questions ready: Is the blower door test included? Does the price cover the follow-up visit? Which
-          rebates need the evaluation before I start any work? Will you check combustion safety?
-        </li>
-      </ul>
-      <p class="links small">
-        <a href="/how-it-works/#visit">What happens at the visit</a> ·
-        <a href="/find/">How booking works in your province</a> ·
-        <a href="/programs/">Rebates and programs</a>
-      </p>
-    </section>
+    <ThanksEndings endings={CA_ENDINGS} />
 
     <p class="back"><a class="btn btn-ghost" href="/">Back to the home page</a></p>
   </div>

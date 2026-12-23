@@ -3,69 +3,76 @@
  * Where the US question form lands after a Netlify submission (the form posts to
  * /us/thanks/?sent=1). Without the flag (a bookmark, a reload, a direct visit) the page doesn't
  * claim anything was sent. Not indexed.
+ * A specific ask (?for=<key>) gets its own ending from ThanksEndings.astro; this page's own content is the general one.
  */
 import Base from '../../layouts/Base.astro';
 import JourneyBar from '../../components/JourneyBar.astro';
+import ThanksEndings from '../../components/ThanksEndings.astro';
+import { US_ENDINGS } from '../../lib/thanks-endings';
 import { SITES } from '../../config/site';
 ---
 
 <Base title="Your question | AuditYourHome" description="What happens after you send us a question about a home energy audit." indexable={false}>
   <div class="container thanks">
-    <JourneyBar country="us" current={2} ticks={false} />
+    <div data-ending="">
+      <JourneyBar country="us" current={2} ticks={false} />
 
-    <div class="page-hero">
-      <div class="hero-text" data-sent="yes" hidden>
-        <p class="eyebrow">Message received</p>
-        <h1>Thanks. Your message reached us.</h1>
-        <p class="lede measure">A person reads every message, usually within one business day. Here’s what happens next.</p>
+      <div class="page-hero">
+        <div class="hero-text" data-sent="yes" hidden>
+          <p class="eyebrow">Message received</p>
+          <h1>Thanks. Your home energy audit question reached us.</h1>
+          <p class="lede measure">A person reads every message, usually within one business day. Here’s what happens next.</p>
+        </div>
+        <div class="hero-text" data-sent="no">
+          <p class="eyebrow">Your question</p>
+          <h1>What happens after you send a question</h1>
+          <p class="lede measure">
+            If you sent a question from one of our forms, a person reads it and replies by email, usually within one
+            business day. If you landed here another way, nothing has been sent yet: your
+            <a href="/cities/">metro guide</a> lists the programs near you, or you can
+            <a href="/plan/">start with your free plan</a>.
+          </p>
+        </div>
       </div>
-      <div class="hero-text" data-sent="no">
-        <p class="eyebrow">Your question</p>
-        <h1>What happens after you send a question</h1>
-        <p class="lede measure">
-          If you sent a question from one of our forms, a person reads it and replies by email, usually within one
-          business day. If you landed here another way, nothing has been sent yet: your
-          <a href="/cities/">metro guide</a> lists the programs near you, or you can
-          <a href="/plan/">start with your free plan</a>.
+
+      <section class="next" aria-labelledby="h-next">
+        <h2 id="h-next">What happens next</h2>
+        <ol class="nsteps">
+          <li class="card">
+            <h3>We read your message</h3>
+            <p>A person, not a bot, usually within one business day.</p>
+          </li>
+          <li class="card">
+            <h3>You get a reply from Dave Bussell</h3>
+            <p>Dave runs AuditYourHome and replies from {SITES.us.contactEmail} (check your spam folder too), introducing you to one certified energy auditor or contractor who serves your ZIP code, with the utility programs that apply. Your request goes to that one company only.</p>
+          </li>
+          <li class="card">
+            <h3>You book the home energy audit</h3>
+            <p>Often through your utility, sometimes free. Ask what the visit includes before you book.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wait card card-pad" aria-labelledby="h-wait">
+        <h2 id="h-wait">While you wait</h2>
+        <ul class="checklist">
+          <li>Find your last 12 months of energy bills: electricity, and gas, oil or propane if you use them.</li>
+          <li>Note the rooms that run hot or cold, drafty, humid or damp, and in which season.</li>
+          <li>Make sure the auditor can reach the attic, any crawlspace or basement, and the furnace, air handler and water heater.</li>
+          <li>
+            Have your questions ready: Is it free or discounted through my utility? Does it include a blower door test and
+            combustion safety testing? Will the report rank the upgrades and list the rebates I qualify for?
+          </li>
+        </ul>
+        <p class="links small">
+          <a href="/how-it-works/#visit">What happens at the visit</a> ·
+          <a href="/cities/">Programs by metro</a> ·
+          <a href="/programs/">Rebates and programs</a>
         </p>
-      </div>
+      </section>
     </div>
 
-    <section class="next" aria-labelledby="h-next">
-      <h2 id="h-next">What happens next</h2>
-      <ol class="nsteps">
-        <li class="card">
-          <h3>We read your message</h3>
-          <p>A person, not a bot, usually within one business day.</p>
-        </li>
-        <li class="card">
-          <h3>You get a reply from Dave Bussell</h3>
-          <p>Dave runs AuditYourHome and replies from {SITES.us.contactEmail} (check your spam folder too), introducing you to one certified energy auditor or contractor who serves your ZIP code, with the utility programs that apply. Your request goes to that one company only.</p>
-        </li>
-        <li class="card">
-          <h3>You book the home energy audit</h3>
-          <p>Often through your utility, sometimes free. Ask what the visit includes before you book.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="wait card card-pad" aria-labelledby="h-wait">
-      <h2 id="h-wait">While you wait</h2>
-      <ul class="checklist">
-        <li>Find your last 12 months of energy bills: electricity, and gas, oil or propane if you use them.</li>
-        <li>Note the rooms that run hot or cold, drafty, humid or damp, and in which season.</li>
-        <li>Make sure the auditor can reach the attic, any crawlspace or basement, and the furnace, air handler and water heater.</li>
-        <li>
-          Have your questions ready: Is it free or discounted through my utility? Does it include a blower door test and
-          combustion safety testing? Will the report rank the upgrades and list the rebates I qualify for?
-        </li>
-      </ul>
-      <p class="links small">
-        <a href="/how-it-works/#visit">What happens at the visit</a> ·
-        <a href="/cities/">Programs by metro</a> ·
-        <a href="/programs/">Rebates and programs</a>
-      </p>
-    </section>
+    <ThanksEndings endings={US_ENDINGS} />
 
     <p class="back"><a class="btn btn-ghost" href="/">Back to the home page</a></p>
   </div>

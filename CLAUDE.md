@@ -137,6 +137,18 @@ condo units; the building site is for owners and managers of commercial, institu
   `RESEND_API_KEY` in the Netlify project; without it it logs "skipped" and sends nothing. Dave creates and pastes keys; never handle one.
 - Test without sending: stub `globalThis.fetch` and call `handler({ body: JSON.stringify({ payload }) })`, or call `plan()` directly.
 
+## One ending per ask (2026-12-23, Dave: different forms, buttons and thank-yous by what people are looking for)
+- `netlify/autoreply/topics.mjs` reads what a visitor asked for (`topicOf(form, data)`): radon, well, lead, asbestos, mould, co and wood
+  from the page the form sits on (`visit-…` = a test guide, which promises a registered energy advisor; the plain key = a local test page,
+  which promises the right professional or lab), quote, plan and tests on the US site, reporting, incentive and looking on the building site
+  (its `need` and `timeline` fields). No key = the general home energy audit or building audit.
+- The forms use it for their thank-you address (`/thanks/?sent=1&for=<key>`), button and message prompt; `src/lib/thanks-endings.ts` +
+  `ThanksEndings.astro` hold the endings; `core.mjs` words the reply. A new key needs all three. French forms only ask for an advisor, so
+  they have one ending.
+- **Wording only.** `serviceOf()`, `matchPartner()` and `partners.mjs` are unchanged, so who receives a request is the same as before.
+  Open question for Dave: general requests (home, city, province, planner, cost, directory pages) read as `other` in `serviceOf()`, so
+  they are never forwarded to Energy Werx or Energie3R; only French pages, the home energy audit local pages and provider pages are.
+
 ## The quiet sky (2026-11-11; replaced the 2026-11-04 "sky look" after feedback that it looked kitschy)
 On 2026-11-04 Dave asked for "the floating in the clouds and flying to a better place kind of feeling": drifting clouds, a sun, a paper
 plane, the audit steps as a flight path, a lift-off when a plan was ready and a cloud edge on every footer. On 2026-11-11 he passed on

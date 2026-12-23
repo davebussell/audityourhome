@@ -2,6 +2,7 @@
 import { BUILDING } from '../../config/building';
 import { NETLIFY_FORMS, FORM_NAMES } from '../../config/forms';
 import { BUILDING_TYPES } from '../../lib/building';
+import { thanksPath } from '../../../netlify/autoreply/topics.mjs';
 
 interface Props {
   heading?: string;
@@ -13,6 +14,8 @@ interface Props {
   province?: string;
   /** Pre-select a building type (a value from BUILDING_TYPES) */
   type?: string;
+  /** Pre-select what they need (a value from NEEDS), e.g. on the reporting rules page */
+  need?: string;
   id?: string;
 }
 const {
@@ -22,6 +25,7 @@ const {
   city = '',
   province = '',
   type = '',
+  need = 'not-sure',
   id = 'request',
 } = Astro.props;
 
@@ -53,7 +57,7 @@ const TIMELINES = [['asap', 'As soon as possible'], ['3-months', 'Within 3 month
   {netlifyForm ? (
     <form
       method="POST"
-      action="/thanks/?sent=1"
+      action={thanksPath(FORM_NAMES.buildingAudit, { need })}
       name={FORM_NAMES.buildingAudit}
       data-netlify="true"
       netlify-honeypot="bot-field"
@@ -131,7 +135,7 @@ const TIMELINES = [['asap', 'As soon as possible'], ['3-months', 'Within 3 month
       <div class="field">
         <label for={`${uid}-need`}>What do you need?</label>
         <select id={`${uid}-need`} name="need">
-          {NEEDS.map(([v, l]) => <option value={v}>{l}</option>)}
+          {NEEDS.map(([v, l]) => <option value={v} selected={v === need}>{l}</option>)}
         </select>
       </div>
       <div class="field">
@@ -168,9 +172,14 @@ const TIMELINES = [['asap', 'As soon as possible'], ['3-months', 'Within 3 month
 </style>
 
 <script>
-  // Netlify form: record the lead in analytics without any personal details.
+  import { thanksPath } from '../../../netlify/autoreply/topics.mjs';
+
   document.querySelectorAll<HTMLFormElement>('form.rf-netlify').forEach((f) => {
     f.addEventListener('submit', () => {
+      // The ending follows what they need and when (the server-rendered address is the fallback).
+      const v = (name: string) => (f.elements.namedItem(name) as HTMLSelectElement | null)?.value ?? '';
+      f.setAttribute('action', thanksPath('building-audit-request', { need: v('need'), timeline: v('timeline') }));
+      // Netlify form: record the lead in analytics without any personal details.
       const w = window as unknown as { gtag?: (...a: unknown[]) => void };
       try {
         w.gtag?.('event', 'generate_lead', { form_name: 'building_audit_request', page_context: f.dataset.context });
