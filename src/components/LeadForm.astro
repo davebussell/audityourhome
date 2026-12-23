@@ -220,7 +220,7 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
         <textarea id={`${uid}-f-message`} name="message" rows="3" maxlength="4000" placeholder={example}></textarea>
       </div>
       <button class="btn btn-primary" type="submit">{wantsAdvisor ? 'Request my match' : 'Find me the right professional'}</button>
-      <p class="meta consent">By submitting you agree we may share your request with one registered service organization serving your area. Introductions are free for you and for the advisor, and they never affect the directory. See our <a href="/privacy/">privacy note</a>.</p>
+      <p class="meta consent">By submitting you agree we may share your request with one {wantsAdvisor ? 'registered service organization' : 'company'} serving your area. Introductions are free for you and for the advisor, and they never affect the directory. See our <a href="/privacy/">privacy note</a>.</p>
     </form>
   ) : (
     <div class="fallback">
