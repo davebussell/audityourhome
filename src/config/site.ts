@@ -99,13 +99,13 @@ export const ACCOUNTS_ENABLED = Boolean(ACCOUNTS.supabaseUrl && ACCOUNTS.supabas
  * amazonTagUS: Dave's account-wide Associates (US) tracking ID. To report this
  * site's earnings separately, create an audityourhome-specific tracking ID in
  * Associates Central and swap it here.
- * amazonTagCA: null until the separate amazon.ca Associates application is
- * approved — .ca links render untagged in the meantime and pick up the tag
- * the moment it's filled in.
+ * amazonTagCA: Dave's Amazon.ca Associates store ID (account opened
+ * 2026-09-11). Its sales count toward the three qualifying purchases Amazon
+ * needs before it reviews the account, so .ca links must carry it.
  */
 export const AFFILIATE = {
   amazonTagUS: 'clickshift-20' as string | null,
-  amazonTagCA: null as string | null,
+  amazonTagCA: 'clickshift05-20' as string | null,
 };
 
 export const HAS_AFFILIATE = Boolean(AFFILIATE.amazonTagUS || AFFILIATE.amazonTagCA);
