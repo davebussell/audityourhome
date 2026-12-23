@@ -1171,3 +1171,7 @@ Commits `0f793a7` and `daee9c7`, each order passed a separate checker (the tax c
 - Search Console (first read in a run): .ca 1,352 impressions, 2 clicks (28 days to 2026-12-20); .com 1,214, 0 (cliff on 2026-11-22: 763 to 42 a day); building 3,321, 5 and growing (/reporting-rules/ 1,148 at position 6.6, 1 click).
 - Left: the territories program FAQ says "Verified October 8, 2026" against a record dated October 19 (in the follow-ups queue item).
 
+
+## Amazon.ca store ID (2026-12-23, `244bb14`; Dave: "Fix the links")
+- `AFFILIATE.amazonTagCA` in `src/config/site.ts` is now the Amazon.ca Associates store ID (`clickshift05-20`). The .ca gear guides and gear picks had linked to Amazon.ca with no tag, so no sale counted. Both the US (`clickshift-20`) and Canada accounts were warned by Amazon on 2026-12-11 that they need three qualifying purchases by about 2027-03-10.
+- Git-linked deploys: .ca `6b2bdce99abeab3c67c6c218` (ready). Live check: audityourhome.ca/products/radon-monitors/ Amazon.ca links carry the tag; audityourhome.com/products/radon-monitors/ still carries the US tag.
