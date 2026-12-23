@@ -8,9 +8,9 @@ import {
   citiesByProvince, cityLabel, provinceRules, cityRules, allRules, isMandatory, portfolioManager, nrcanDirectory, dataChecked,
 } from '../../lib/building';
 
-const title = 'Building energy reporting rules in Canada | AuditYourBuilding';
+const title = 'Which buildings must report energy use in Canada, and when';
 const description =
-  `Which provinces and cities require buildings to report energy use, at what size and by when, each with its official page. Checked ${dataChecked}.`;
+  'Who must report building energy use in Ontario, Quebec, Toronto, Montreal, Vancouver, Victoria and Saanich: size limits, yearly deadlines and official pages.';
 
 const groups = citiesByProvince().map((g) => {
   const provRules = provinceRules(g.prov);
