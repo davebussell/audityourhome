@@ -1,7 +1,7 @@
 {
   "_about": "Free homeowner accounts (Supabase). Both values are public by design: the publishable key only allows what the database's row-level security allows. Leave either empty to keep every account feature switched off. mailingAddress is required by CASL in alert emails and sign-up wording.",
-  "supabaseUrl": "",
-  "supabaseKey": "",
+  "supabaseUrl": "https://oxuckmykvtivzroycyvj.supabase.co",
+  "supabaseKey": "sb_publishable_b-cpvqWH0H09g46H7WyDcg_uZ2ZULxj",
   "mailingAddress": "",
   "_switches": "leadsViaAccounts: request forms go through accounts (they then skip Netlify Forms, so the auto-reply and the partner routing stop). alertsLive: the hourly alert job has its secrets and really sends. Both stay false until each is true.",
   "leadsViaAccounts": false,

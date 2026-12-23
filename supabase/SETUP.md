@@ -7,6 +7,9 @@
 > whose domain is verified; Dave pastes the key. Step 3 (alerts) is separate and can wait: leave `alertsLive` false
 > until the hourly job has its secrets. Leave `leadsViaAccounts` false: true would take the request forms off Netlify
 > Forms, and with them the auto-reply and the routing to Energy Werx and Energie3R.
+> **2026-12-22, evening:** project `oxuckmykvtivzroycyvj` (Canada Central) created with both migrations; access rules tested on it. Its address and
+> publishable key are in `accounts.json` on the branch. Still to do before merging: in Supabase, the site URL and redirect, both email templates,
+> and SMTP (Dave pastes the Resend key). Merging first would show a sign-up that cannot send its code.
 > Tests: `npm run test:home` (the sums), `sh tools/account/test-db.sh` (who can see what), `python3 tools/account/test-app.py`
 > (the pages, in a browser).
 
