@@ -996,6 +996,12 @@ Two portfolio-hq work orders (rebates; heat pump facts), every item read at its 
 - GitHub Pages is no longer the host (`.github/workflows/deploy.yml` removed 2026-10-29). `.github/workflows/alerts.yml` still runs hourly
   and does nothing until its Supabase and Resend secrets are set. `PUSH-TO-GITHUB.bat` was the old laptop publishing loop (Pages era).
 
+## Page not found fixes (2026-12-25)
+- Page not found fixes, Dave by voice 2026-12-25, separate checker. The three 404 pages run a small script that drops what a mail app glued onto a link (`/x/&source=gmail...`) and tries the
+  real page once; `/contact` goes to `/about/` on all three sites (postbuild.mjs).
+- Deploys (Git-linked build of `fb473b7`): .ca `6b2eb6caf9eaff3f5a716c51`, .com `6b2eb6ca72f341212b6fb5a4`, building
+  `6b2eb6cace1f638d45ff56ff`. Checked live on .ca and the building site.
+
 ## How to deploy (needs Dave's OK in the chat)
 Build locally first (`npm ci && FORMS=netlify npm run build`, then `npm run -s test:calc`, `node tools/us/test-plan.mjs`) so a broken
 build never reaches Netlify. Then, for each site, from source only:
