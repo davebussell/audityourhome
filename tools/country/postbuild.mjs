@@ -630,6 +630,7 @@ for (const c of SITE_KEYS) {
       ...twins.flatMap((p) => [`${p}  ${p}  200!  Cookie=${CHOICE_COOKIE}`, `${p}  https://audityourhome.ca${p}  302!  Country=ca`]),
     );
   }
+  lines.push('# People try /contact; the email address is on the about page.', '/contact  /about/  301');
   writeFileSync(join(out, '_redirects'), lines.join('\n') + '\n');
 
   summary.push(`${c}: ${paths.length} indexable pages${COUNTRIES.includes(c) ? `, ${linked} with hreflang` : ''}, ${lines.length} redirect lines → ${out.slice(ROOT.length + 1)}/`);

@@ -24,3 +24,11 @@ const description = 'That page has gone missing — like cooled air through a le
     </div>
   </div>
 </Base>
+
+<script is:inline>
+  // Mail and chat apps sometimes run the rest of a message into the link (/services/x/&source=gmail...). Drop it and try the real page once.
+  (function () {
+    var clean = location.pathname.replace(/\/?(&|%26|\)|%29|,).*$/i, '/').replace(/^\/+/, '/');
+    if (clean !== location.pathname && clean !== '/') location.replace(clean);
+  })();
+</script>
