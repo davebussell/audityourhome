@@ -2412,7 +2412,7 @@ const privacyLine = ACCOUNTS_ENABLED
       if (s.dollars !== null && s.dollars !== undefined && s.dollars >= 15 && cost) {
         const before = yearsRange(cost, 0, s.dollars);
         const after = reb ? yearsRange(cost, reb.amount, s.dollars) : '';
-        if (before) payTxt = `payback: ${before} before rebates${after ? `, ${after} after a rebate of at least ${money(reb!.amount)}` : ''}`;
+        if (before) payTxt = `payback: ${before} before rebates${after ? `, ${after} after a rebate of ${reb!.sure === 'confirmed' ? '' : 'about '}${money(reb!.amount)}` : ''}`;
         const lowYears = years(payback(cost[0], reb?.amount ?? 0, s.dollars));
         if (lowYears !== null && lowYears > 15) {
           if (NEUTRAL_WHY[item.category] && /cheap win|best payback|Highest return|Cheap, fast/i.test(why)) why = NEUTRAL_WHY[item.category];
@@ -2433,7 +2433,7 @@ const privacyLine = ACCOUNTS_ENABLED
             ${why ? `<p class="why">${esc(why)}</p>` : ''}
             <div class="nums">
               ${cost ? `<span class="cost">typical cost ${money(cost[0])}–${money(cost[1])}</span>` : ''}
-              ${reb ? `<span class="chip chip-active">rebate: at least ${money(reb.amount)} (${esc(shortLabel(reb.program))})</span>` : ''}
+              ${reb ? `<span class="chip chip-active">${reb.sure === 'confirmed' ? `rebate: ${money(reb.amount)}` : `rebate: about ${money(reb.amount)} for ${esc(reb.basis)}`} (${esc(shortLabel(reb.program))})</span>` : ''}
               <a class="chip chip-info" href="/programs/national-heat-pump-rebate/">+ federal rebate, opens early 2027</a>
             </div>
           </div>`);
