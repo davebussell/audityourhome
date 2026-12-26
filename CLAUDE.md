@@ -1193,3 +1193,6 @@ Commits `0f793a7` and `daee9c7`, each order passed a separate checker (the tax c
 ## Amazon.ca store ID (2026-12-23, `244bb14`; Dave: "Fix the links")
 - `AFFILIATE.amazonTagCA` in `src/config/site.ts` is now the Amazon.ca Associates store ID (`clickshift05-20`). The .ca gear guides and gear picks had linked to Amazon.ca with no tag, so no sale counted. Both the US (`clickshift-20`) and Canada accounts were warned by Amazon on 2026-12-11 that they need three qualifying purchases by about 2027-03-10.
 - Git-linked deploys: .ca `6b2bdce99abeab3c67c6c218` (ready). Live check: audityourhome.ca/products/radon-monitors/ Amazon.ca links carry the tag; audityourhome.com/products/radon-monitors/ still carries the US tag.
+
+## Dec 26 2026 core-review fixes
+- 2026-12-26 core-review fixes: `0452da5` live as Git deploys `6b3052616537289f1f5d4b22` (.ca) and `6b30526166a12f054b63eb79` (.com): US planner privacy lines, .ca rebate chip and payback say "about" when the rebate is not confirmed, Ottawa FAQ when no provider publishes a price.
