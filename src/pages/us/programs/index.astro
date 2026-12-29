@@ -13,7 +13,7 @@ import { ogFor } from '../../../lib/photos';
 import { breadcrumbSchema } from '../../../lib/schema';
 import { statusChip, METROS } from '../../../lib/us/data';
 import {
-  STATES, COUNTS, TAX, otherFederal, src, stateByCode, takingPhrase, metroName, metroStates, STATES_CHECKED, statesCheckedLine, VERIFIED,
+  STATES, COUNTS, TAX, otherFederal, src, stateByCode, takingPhrase, metroName, metroStates, STATES_CHECKED, statesCheckedLine, rowsReadAgain, VERIFIED,
 } from '../../../lib/us/programs';
 
 const taking = takingPhrase();
@@ -109,7 +109,7 @@ const schema = [
         <p class="lede measure">
           The federal tax credits most guides still quote ended with 2025. The new Home Energy Rebates
           run state by state, and most states haven’t opened them. Every program below links to its
-          official source, checked on {VERIFIED}; the state rebate rows were read again on {STATES_CHECKED}.
+          official source, checked on {VERIFIED}; {rowsReadAgain()}.
         </p>
         <div class="up-cta">
           <a class="btn btn-primary" href="#states">Check your state</a>
@@ -349,7 +349,7 @@ const schema = [
     <div class="card card-pad up-note">
       <h3>How this tracker works</h3>
       <p>
-        Every program here links to its official source, checked on {VERIFIED}; the state rebate rows were read again on {STATES_CHECKED}. DOE no longer publishes a
+        Every program here links to its official source, checked on {VERIFIED}; {rowsReadAgain()}. DOE no longer publishes a
         current state-by-state list, so we checked each state’s own program page and compared it with the
         Building Performance Association’s June 2026 map, a trade-group source. Where they disagree, we report
         the state’s page and say so on that state’s page. Some state pages are out of date themselves; the

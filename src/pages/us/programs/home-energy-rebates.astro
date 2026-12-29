@@ -367,7 +367,7 @@ const schema = [
       <LeadFormUS context="us-home-energy-rebates" />
     </div>
 
-    <ProgramSources sources={sources} verified={VERIFIED} note={`DOE’s program page and resources page and the state rows were read again on ${STATES_CHECKED}. The state-by-state status comes from each state’s page; see the state pages for those sources.`} />
+    <ProgramSources sources={sources} verified={VERIFIED} note={`DOE’s program page and resources page were read again on ${STATES_CHECKED}; ${statesCheckedLine().replace(/^E/, "e")} The state-by-state status comes from each state’s page; see the state pages for those sources.`} />
 
     <p class="up-related">
       <a class="btn btn-ghost" href="/programs/">Full program tracker</a>

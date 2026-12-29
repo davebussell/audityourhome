@@ -306,6 +306,12 @@ export function statesCheckedLine(): string {
   return old ? `Each state’s row was checked on ${STATES_CHECKED}, except ${old}.` : `Each state’s row was checked on ${STATES_CHECKED}.`;
 }
 
+/** For a sentence that says when the state rows were read: "the state rebate rows were read again on December 29, 2026, except ..." */
+export function rowsReadAgain(): string {
+  const old = olderRows();
+  return old ? `the state rebate rows were read again on ${STATES_CHECKED}, except ${old}` : `the state rebate rows were read again on ${STATES_CHECKED}`;
+}
+
 /** Short form for a small card: "Most rows checked December 29, 2026" or "Checked December 29, 2026". */
 export const statesCheckedShort = () => (OLDER.length ? `Most rows checked ${STATES_CHECKED}` : `Checked ${STATES_CHECKED}`);
 
