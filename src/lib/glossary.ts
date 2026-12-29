@@ -44,6 +44,8 @@ export interface GlossaryEntry {
   short: string;
   shortCa?: string;
   shortUs?: string;
+  /** Optional dated answer that opens the entry's page in place of the short lede (opt-in; short still serves tooltips and the meta description). */
+  answer?: string;
   body: string;
   bodyCa?: string;
   bodyUs?: string;
@@ -244,6 +246,7 @@ export interface GlossaryView {
   path: string;
   term: string;
   short: string;
+  answer: string | null;
   body: string;
   why: string;
   note: string | null;
@@ -273,6 +276,7 @@ export function viewFor(e: GlossaryEntry, c: Country): GlossaryView {
     path: hrefFor(e, c),
     term,
     short: shortFor(e, c),
+    answer: e.answer ? localize(e.answer, c) : null,
     body: bodyFor(e, c),
     why: whyFor(e, c),
     note: (c === 'us' ? e.usNote : e.caNote) ?? null,

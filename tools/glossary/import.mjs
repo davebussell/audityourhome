@@ -10,6 +10,8 @@
 //   category         testing | envelope | hvac | water | bills | health | programs | climate
 //   countries        ["ca"], ["us"] or both
 //   short            one sentence, ≤ 160 characters (tooltip); shortCa / shortUs override
+//   answer           optional: a dated answer (one or two sentences, "As of <date>, ...") that opens the
+//                    entry's page in place of the short lede; short still serves tooltips and the meta description
 //   body             2–4 plain sentences; bodyCa / bodyUs override
 //   whyItMatters     1–2 sentences on its role in an audit; whyCa / whyUs override
 //   values           [{ label, value, source, countries? }]  typical / good / poor numbers, with a source URL
@@ -139,6 +141,9 @@ for (const e0 of list) {
   if (!e.countries.length) fail(`${e.slug}: no countries`);
   if (!CATEGORIES.includes(e.category)) warnings.push(`${e.slug}: unknown category "${e.category}"`);
   for (const k of ['short', 'shortCa', 'shortUs']) if (e[k] && e[k].length > 160) warnings.push(`${e.slug}: ${k} is ${e[k].length} characters`);
+  if (e.answer !== undefined && (typeof e.answer !== 'string' || !/^As of [A-Z][a-z]+ \d{1,2}, \d{4}, /.test(e.answer))) {
+    fail(`${e.slug}: answer must be a string that starts with "As of <Month D, YYYY>, "`);
+  }
   e.aka = (e.aka ?? []).map(String);
   for (const k of ['akaCa', 'akaUs']) if (e[k] !== undefined) e[k] = (Array.isArray(e[k]) ? e[k] : [e[k]]).map(String);
   e.values = (e.values ?? []).filter((v) => v && v.label && v.value);

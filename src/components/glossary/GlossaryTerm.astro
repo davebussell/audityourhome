@@ -1,5 +1,9 @@
 ---
-/** One glossary entry for one country: what it means, why it matters in an audit, typical numbers, sources. */
+/**
+ * One glossary entry for one country: what it means, why it matters in an audit, typical numbers, sources.
+ * An entry with an `answer` (a dated status answer) opens with it right under the h1, in place of the short lede.
+ * The answer sits on the h1's line with no whitespace between, so entries without one render byte for byte as before.
+ */
 import Base from '../../layouts/Base.astro';
 import { breadcrumbSchema, definedTermSchema } from '../../lib/schema';
 import { viewFor, seoTitle, type Country, type GlossaryEntry } from '../../lib/glossary';
@@ -35,13 +39,13 @@ const who = c === 'us' ? 'auditor' : 'energy advisor';
 
     <header class="page-hero gt-hero">
       <p class="eyebrow">Glossary · {v.categoryLabel}</p>
-      <h1>{v.term}</h1>
+      <h1>{v.term}</h1>{v.answer && <p class="lede measure gt-answer">{v.answer}</p>}
       {v.aka.length > 0 && (
         <p class="gt-aka small" data-no-gloss>
           Also called: {v.aka.join(' · ')}
         </p>
       )}
-      <p class="lede measure">{v.short}</p>
+      {!v.answer && <p class="lede measure">{v.short}</p>}
     </header>
 
     <div class="gt-grid">

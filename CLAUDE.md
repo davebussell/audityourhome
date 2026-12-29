@@ -1026,6 +1026,10 @@ site: `building-audit-request`), then record every deploy ID here.
   validates it. `tools/glossary/link.mjs` (run by `npm run build`) links the first visible use of each term on every /ca/ and /us/ (build-path)
   page; `public/gl.js` shows the tooltip/tap popover and links browser-rendered results (`GlossaryRuntime.astro`). Province-only
   terms (HRSP) link only on that province's pages. Patterns are shared with gl.js via `src/lib/glossary-patterns.mjs`.
+  An entry may carry `answer` (opt-in, since 2026-12-29): a dated status answer, "As of <Month D, YYYY>, ...", that opens its page
+  right under the h1 in place of the short lede (`GlossaryTerm.astro`; the import check refuses one without the date). `short` still
+  feeds the tooltips, the meta description and the related lists. Only `canada-greener-homes-loan` has one (CMHC's page read
+  2026-12-29; NRCan's pages answered with an AWS WAF challenge that day, so its body's NRCan sentence rests on the 2026-10-26 reading).
 - **Climate profiles:** `src/data/climate/{us,ca}.json` (9 US / 7 CA profiles + every metro, city and province) via
   `src/lib/climate.ts`; `RegionalNeeds.astro` renders them (full on city/metro guides, service/compact/heatpump variants elsewhere).
   `tools/local-pages/gen_pages.py` reads the CA file for climate-aware service text.
