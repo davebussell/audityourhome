@@ -151,20 +151,12 @@ export const stateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]
 /**
  * Where a metro record checked a state's program more specifically than the state table did,
  * its finding is used and the page says so.
- *  - AZ: the state table could not reach Arizona's energy office; our Phoenix research reached
- *    Efficiency Arizona, the state's HEEHR program site, the same day.
- *  - CA: the state table quotes the CEC page (multifamily "open while funds last"); our California
- *    metro records quote TECH Clean California, which runs Phase I, saying multifamily has also
- *    been fully reserved since September 1, 2026 (the Los Angeles record notes the conflict).
+ *  - AZ HOMES: Arizona's energy office pages could not be read (October 12 or December 29, 2026); our Phoenix research
+ *    reached Efficiency Arizona, the state's program site, on October 12, 2026 and found no HOMES program there.
+ *    (Arizona's HEEHR row, and California's, now carry the state table's own December 29, 2026 reading.)
  */
 const FROM_METRO: Record<string, Partial<Record<ProgKey, { metro: string; all: boolean; sources: RegExp; note: string; status?: (metroStatus: string) => string | null }>>> = {
   AZ: {
-    hear: {
-      metro: 'phoenix',
-      all: true,
-      sources: /efficiencyarizona\.com\/(|eligibility\/|significant-changes[^/]*\/)$/,
-      note: "This status comes from Efficiency Arizona, the state's HEEHR program site, checked October 12, 2026.",
-    },
     homes: {
       metro: 'phoenix',
       all: false,
@@ -173,26 +165,15 @@ const FROM_METRO: Record<string, Partial<Record<ProgKey, { metro: string; all: b
       status: (s) => /No HOMES[^.]*\./.exec(s)?.[0] ?? null,
     },
   },
-  CA: {
-    hear: {
-      metro: 'los-angeles',
-      all: false,
-      sources: /techcleanca\.com\/incentives\/(heehrarebates\/)?$/,
-      note: "The California Energy Commission's Q&A still says multifamily HEEHRA rebates are available, but TECH Clean California, which runs Phase I for the state, says they were fully reserved as of September 1, 2026. This status follows TECH (checked October 12, 2026).",
-    },
-  },
 };
 
 /**
  * statusChip() reads the first clause of the wording. Where that clause hides the operative
- * limit, the chip is computed from a plain status instead (the full wording still shows).
- *  - MI: open, but new income-qualified applications are paused in several districts, all of metro Detroit among them.
- *  - WV: a pilot with select households; the public can only join the waitlist.
+ * limit, the chip can be computed from a plain status instead (the full wording still shows).
+ * None is needed since the December 29, 2026 re-check: Michigan's row now says paused and West Virginia's
+ * says open statewide, so their wording drives the chip again.
  */
-const CHIP_TEXT: Record<string, Partial<Record<ProgKey, string>>> = {
-  MI: { hear: 'open with restrictions', homes: 'open with restrictions' },
-  WV: { hear: 'waitlist', homes: 'waitlist' },
-};
+const CHIP_TEXT: Record<string, Partial<Record<ProgKey, string>>> = {};
 
 function progView(row: any, key: ProgKey): ProgView {
   const r = row[key] ?? {};
@@ -230,7 +211,7 @@ function progView(row: any, key: ProgKey): ProgView {
 /** taking applications: open, or open with limits (not paused or waitlist-only) */
 export const takesApplications = (c: Chip) => c.status === 'open' || (c.status === 'limited' && (c.label === 'Open · limits apply' || c.label === 'Partly open'));
 /** the state says it launched at some point (open, limited other than a pre-launch pause, or launched and closed) */
-const launchedPerState = (c: Chip) => c.status === 'open' || c.status === 'closed' || (c.status === 'limited' && c.label !== 'Paused');
+const launchedPerState = (c: Chip) => c.status === 'open' || (c.status === 'closed' && c.label !== 'Not participating') || (c.status === 'limited' && c.label !== 'Paused');
 
 function groupOf(a: Chip, b: Chip): GroupKey {
   const s = [a.status, b.status];
@@ -277,7 +258,7 @@ export const GROUPS: Record<GroupKey, { label: string; cls: string; desc: string
     anchor: 'limited',
     desc: 'Some households can apply, or the state has paused its program or opened only a waitlist.',
   },
-  closed: { label: 'Closed', cls: 'chip-closed', anchor: 'closed', desc: 'Launched, then closed to new applicants once the money was reserved.' },
+  closed: { label: 'Closed', cls: 'chip-closed', anchor: 'closed', desc: 'Closed to new applicants once the money was reserved, or not taking part in the programs.' },
   'not-open': {
     label: 'Not launched or no status posted',
     cls: 'chip-info',
@@ -297,6 +278,64 @@ export const COUNTS = {
 };
 /** "10 states plus DC" */
 export const takingPhrase = () => `${COUNTS.takingStates} ${COUNTS.takingStates === 1 ? 'state' : 'states'}${COUNTS.takingDC ? ' plus DC' : ''}`;
+
+// ---------------------------------------------------------------- when the state rows were checked
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+/** The newest check date among the state rows (HEEHR and HOMES for every state), as an ISO date: the date the pages answer "as of". */
+export const STATES_CHECKED_ISO: string = STATES.flatMap((s) => [s.hear.checked, s.homes.checked]).sort().at(-1)!;
+/** "December 29, 2026" */
+export const STATES_CHECKED = fmtISO(STATES_CHECKED_ISO);
+
+/** Rows not checked on STATES_CHECKED_ISO: a whole state ("Massachusetts"), or one program ("Arizona’s HOMES row"). */
+const OLDER: { iso: string; label: string }[] = STATES.flatMap((s) => {
+  const old = [s.hear, s.homes].filter((p) => p.checked !== STATES_CHECKED_ISO);
+  if (old.length === 2 && old[0].checked === old[1].checked) return [{ iso: old[0].checked, label: s.name }];
+  return old.map((p) => ({ iso: p.checked, label: `${s.name}’s ${p.short} row` }));
+});
+
+/** "Arizona’s HOMES row, Massachusetts, Minnesota and South Dakota, last checked October 12, 2026" ('' when every row has the newest date). */
+export function olderRows(): string {
+  const dates = [...new Set(OLDER.map((o) => o.iso))].sort().reverse();
+  return dates.map((iso) => `${andList(OLDER.filter((o) => o.iso === iso).map((o) => o.label))}, last checked ${fmtISO(iso)}`).join('; ');
+}
+
+/** One sentence for a page that prints the state table's date: "Rows checked December 29, 2026, except ..." */
+export function statesCheckedLine(): string {
+  const old = olderRows();
+  return old ? `Each state’s row was checked on ${STATES_CHECKED}, except ${old}.` : `Each state’s row was checked on ${STATES_CHECKED}.`;
+}
+
+/** Short form for a small card: "Most rows checked December 29, 2026" or "Checked December 29, 2026". */
+export const statesCheckedShort = () => (OLDER.length ? `Most rows checked ${STATES_CHECKED}` : `Checked ${STATES_CHECKED}`);
+
+/** A state's own check dates: "on December 29, 2026", or "between October 12 and December 29, 2026" when its two rows differ. */
+export function stateChecked(s: StateView): string {
+  const ds = [...new Set([s.hear.checked, s.homes.checked])].sort();
+  return ds.length === 1 ? `on ${fmtISO(ds[0])}` : `between ${fmtISO(ds[0]).replace(/, \d{4}$/, ds[0].slice(0, 4) === ds[1].slice(0, 4) ? '' : '$&')} and ${fmtISO(ds[1])}`;
+}
+
+// ---------------------------------------------------------------- the dated answer both rebate pages open with
+/** "Arizona, California, ..., West Virginia and Wisconsin" (DC as "DC"): the states taking applications, in the table's order. */
+export const takingNames = () => andList(COUNTS.taking.map((s) => (s.code === 'DC' ? 'DC' : s.name)));
+
+/** The states (and DC) where neither program is taking applications: "the other 37 states". */
+export function othersPhrase(): string {
+  const others = STATES.filter((s) => !s.taking);
+  const n = others.filter((s) => s.code !== 'DC').length;
+  const dc = others.some((s) => s.code === 'DC');
+  return `the other ${n} ${n === 1 ? 'state' : 'states'}${dc ? ' and DC' : ''}`;
+}
+
+/** The answer to "Which states have Home Energy Rebates open right now?", with the count, the list and the date. */
+export function openNowAnswer(): string {
+  const old = olderRows();
+  return (
+    `As of ${STATES_CHECKED}, ${takingPhrase()} ${COUNTS.taking.length === 1 ? 'is' : 'are'} taking applications for at least one of the two federal Home Energy Rebates programs, HOMES or HEEHR: ${takingNames()}. ` +
+    `Many limit who can apply, by income, building type or the upgrades covered. In ${othersPhrase()}, neither program is taking applications, or the state posts no status. ` +
+    `We read each state’s own program page on ${STATES_CHECKED}${old ? `, except ${old}` : ''}.`
+  );
+}
 
 /** "the District of Columbia" mid-sentence, the plain name for states */
 export const nameIn = (s: { code: string; name: string }) => (s.code === 'DC' ? `the ${s.name}` : s.name);

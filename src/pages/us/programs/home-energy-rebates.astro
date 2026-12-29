@@ -9,20 +9,47 @@ import ProgramFaq from '../../../components/us/ProgramFaq.astro';
 import ProgramSources from '../../../components/us/ProgramSources.astro';
 import AuditFirst from './_AuditFirst.astro';
 import { ogFor } from '../../../lib/photos';
-import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../lib/schema';
 import { statusChip } from '../../../lib/us/data';
 import {
-  REBATES, COUNTS, GROUPS, statesIn, stateByCode, takingPhrase, takesApplications, src, dedupe, clean, fmtISO, VERIFIED,
+  REBATES, COUNTS, GROUPS, statesIn, stateByCode, takingPhrase, takingNames, openNowAnswer, olderRows, statesCheckedLine,
+  takesApplications, src, dedupe, clean, fmtISO, STATES_CHECKED, STATES_CHECKED_ISO, VERIFIED,
 } from '../../../lib/us/programs';
 
 const taking = takingPhrase();
-const takingNames = COUNTS.taking.map((s) => (s.code === 'DC' ? 'DC' : s.name));
-const takingList = `${takingNames.slice(0, -1).join(', ')} and ${takingNames.at(-1)}`;
+const older = olderRows();
 
 const GA = stateByCode('GA')!;
 const WI = stateByCode('WI')!;
 const NC = stateByCode('NC')!;
 const VA = stateByCode('VA')!;
+const MI = stateByCode('MI')!;
+const UT = stateByCode('UT')!;
+const WV = stateByCode('WV')!;
+const CA = stateByCode('CA')!;
+const OR = stateByCode('OR')!;
+const WA = stateByCode('WA')!;
+const TN = stateByCode('TN')!;
+const KY = stateByCode('KY')!;
+const NY = stateByCode('NY')!;
+const DC = stateByCode('DC')!;
+
+// Sentences below name what particular states' rows say (as read December 29, 2026). If a later re-check changes one of
+// these rows, the build stops here so the sentence is rewritten rather than left wrong.
+const must = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`home-energy-rebates.astro: the row no longer says ${what}; rewrite the sentence that relies on it`);
+};
+must(MI.hear.chip.label === 'Paused' && MI.homes.chip.label === 'Paused' && /December 22, 2026/.test(MI.hear.status ?? ''), 'Michigan paused MiHER on December 22, 2026');
+must(UT.hear.chip.label === 'Paused', 'Utah is on hold');
+must(WI.hear.chip.status === 'closed' && /fully reserved/.test(WI.hear.status ?? '') && /February 28, 2027/.test(WI.hear.status ?? ''), 'Wisconsin HEEHR is fully reserved, self-installed claims to February 28, 2027');
+must(WV.taking && /October 5, 2026/.test(WV.hear.status ?? '') && /all income levels/.test(WV.homes.status ?? ''), 'West Virginia launched statewide on October 5, 2026, HOMES for all incomes');
+must(takesApplications(CA.homes.chip) && /Equitable Building Decarbonization/.test(CA.homes.status ?? '') && CA.hear.chip.status === 'closed', 'California HOMES only through EBD Direct Install, HEEHRA closed');
+must(OR.hear.chip.status === 'not-open' && /approval/.test(OR.hear.status ?? '') && WA.hear.chip.status === 'not-open' && /approved Washington/.test(WA.hear.status ?? ''), 'DOE approved Oregon and Washington, not yet open');
+must(/September 2026/.test(VA.hear.status ?? '') && /October 2026/.test(TN.hear.status ?? '') && KY.hear.chip.status === 'not-open', 'Virginia resubmitted in September 2026 and Tennessee in October 2026; Kentucky not launched');
+must(/fossil fuel systems with heat pumps/.test(NY.notes) && /switching from gas or oil to electric/.test(DC.notes), 'New York’s and DC’s pages still describe replacing fossil systems');
+must(/all incomes/.test(WI.homes.status ?? '') && /income-qualified/.test(NC.homes.status ?? ''), 'Wisconsin HOMES for all incomes, North Carolina income-qualified');
+must(/program-approved contractor/.test(GA.homes.status ?? '') && /IRA Registered Contractor/.test(WI.notes), 'Georgia and Wisconsin use program-approved and IRA Registered Contractors');
+
 const S = {
   doe: src(/scep\/home-energy-rebates-program$/),
   pn261: src(/program-notice-26-1$/),
@@ -38,7 +65,7 @@ const S = {
 };
 
 const title = 'Home Energy Rebates 2026: HOMES and HEEHR, the new rules and where they’re open | AuditYourHome';
-const description = `HOMES and HEEHR (formerly HEAR) are run by states. DOE’s May 29, 2026 rules ended HEEHR rebates for replacing gas equipment. Open in ${taking}.`;
+const description = `As of ${STATES_CHECKED}, HOMES or HEEHR (formerly HEAR) is taking applications in ${taking}. DOE’s May 29, 2026 rules ended HEEHR rebates for replacing gas equipment.`;
 
 const changes = [
   { h: 'New names', t: 'The programs went back to their names in the law: HOMES (Home Owner Managing Energy Savings) and HEEHR (High-Efficiency Electric Home Rebates). “Home Efficiency Rebates” and “Home Electrification and Appliance Rebates” (HEAR) are the old names, and many state pages still use them.' },
@@ -47,7 +74,7 @@ const changes = [
   { h: 'Equity set-asides removed', t: 'The Justice40 requirement to reserve 40% of funds for low-income households, Community Benefits Plans and disadvantaged-community mapping are gone. HOMES keeps the $200 payment the law sets for contractors per home in a disadvantaged community.' },
   { h: 'Fraud controls', t: 'Consumer protection plans became “Fraud, Waste, and Abuse Mitigation Plans,” and contractors are vetted against the Treasury “Do Not Pay” system.' },
   { h: 'Less paperwork', t: 'ENERGY STAR certification became optional for HOMES, and several inspection and paperwork requirements were dropped. If DOE doesn’t respond within 30 days of a state’s final Blueprint feedback, the state may launch.' },
-  { h: 'Deadlines', t: 'Launched programs had three months to comply; states cite August 31 or September 1, 2026. Reservations approved earlier may still be paid. States that hadn’t launched must align before launching, and many are resubmitting: Maryland on September 30, 2026, while Virginia and Kentucky are updating their documents.' },
+  { h: 'Deadlines', t: 'Launched programs had three months to comply; states cite August 31 or September 1, 2026. Reservations approved earlier may still be paid. States that hadn’t launched must align before launching, and many have resubmitted: Maryland on September 30, 2026, Virginia in September 2026 and Tennessee in October 2026, while Kentucky is still completing its documents.' },
 ];
 
 const caps = [
@@ -71,9 +98,10 @@ const applyNow = COUNTS.taking.map((s) => {
 });
 
 const faqs = [
+  { q: 'Which states have Home Energy Rebates open right now?', a: openNowAnswer() },
   {
     q: 'Are the federal Home Energy Rebates still available in 2026?',
-    a: `In some states. Both programs are still funded through September 30, 2031, but each state runs its own. As of ${VERIFIED}, ${taking} were taking applications for at least one program: ${takingList}. Most other states haven't launched.`,
+    a: `In some states. Both programs are still funded through September 30, 2031, but each state runs its own. As of ${STATES_CHECKED}, ${taking} were taking applications for at least one program. Most other states haven't launched.`,
   },
   {
     q: 'What is HEEHR, and is it the same as HEAR?',
@@ -85,7 +113,7 @@ const faqs = [
   },
   {
     q: 'How many states have launched Home Energy Rebates?',
-    a: `The Building Performance Association's June 2026 map counted 12 states plus DC as launched, and 55 states and territories applied (all but South Dakota). On ${VERIFIED}, state pages showed ${taking} taking applications. Colorado's and California's programs are now closed to new applicants, Utah's is on hold and West Virginia is running a pilot with a waitlist.`,
+    a: `The Building Performance Association's June 2026 map counted 12 states plus DC as launched, and 55 states and territories applied (all but South Dakota). On ${STATES_CHECKED}, state pages showed ${taking} taking applications. Since that map, West Virginia launched both programs statewide on October 5, 2026, California's HOMES rebates became available through its Equitable Building Decarbonization Direct Install program, and DOE approved Oregon and Washington, which expect to open applications in early 2027. Michigan paused new applications on December 22, 2026, Utah's program is on hold, and Wisconsin's HEEHR money is fully reserved.`,
   },
   {
     q: 'Do I apply to the Department of Energy?',
@@ -100,7 +128,7 @@ const faqs = [
 const sources = dedupe([
   ...REBATES.sources,
   { label: `Virginia Energy — Home Energy Rebates FAQ (federal HEEHR caps)`, href: VA.hear.url! },
-  { label: 'NC DEQ — Energy Saver North Carolina', href: NC.hear.url! },
+  { label: 'NC DEQ — Energy Saver North Carolina', href: NC.homes.url! },
   S.ncChanges,
   { label: "Georgia's Home Energy Rebates — Home Efficiency Rebates", href: GA.homes.url! },
   { label: 'Focus on Energy — IRA HOMES (Wisconsin)', href: WI.homes.url! },
@@ -115,6 +143,8 @@ const schema = [
     { name: 'Home Energy Rebates', path: '/programs/home-energy-rebates/' },
   ]),
   faqSchema(faqs),
+  // dateModified is the day the state rows and DOE's program page were last read
+  articleSchema({ headline: 'Home Energy Rebates in 2026: HOMES and HEEHR', description, path: '/programs/home-energy-rebates/', modified: STATES_CHECKED_ISO, country: 'us' }),
 ];
 ---
 
@@ -129,17 +159,19 @@ const schema = [
       <div class="hero-text">
         <p class="eyebrow">Federal rebates, run by states</p>
         <h1>Home Energy Rebates in 2026: HOMES and HEEHR</h1>
-        <p class="lede measure">
-          The Inflation Reduction Act created two rebate programs, and both still exist: HOMES for whole-home
-          upgrades and HEEHR for electric appliances. States run them, so whether you can apply depends on where
-          you live. As of {VERIFIED}, they’re taking applications in {taking}.
+        <p class="lede measure her-ans">
+          <strong>As of {STATES_CHECKED}, {taking} are taking applications</strong> for at least one of the two federal
+          Home Energy Rebates programs: {takingNames()}. The Inflation Reduction Act created both, HOMES for whole-home
+          upgrades and HEEHR for electric appliances, and states run them, so whether you can apply depends on where you live.
         </p>
         <ProgramStatus
           chip={statusChip('partly open')}
-          text={`DOE: “Home Energy Rebates are now available in select states” (program page modified July 8, 2026). DOE no longer publishes a current state-by-state list.`}
+          text={`DOE: “Home Energy Rebates are now available in select states” (program page updated December 1, 2026). DOE no longer publishes a current state-by-state list.`}
         />
         <p class="up-meta up-hero-meta">
-          <a href={S.doe.href} rel="noopener" target="_blank">DOE program page&nbsp;↗</a> · verified {VERIFIED}
+          Checked by <a href={EDITOR.path}>{EDITOR.name}</a> on <time datetime={STATES_CHECKED_ISO}>{STATES_CHECKED}</time> against
+          each state’s own program page{older && <>, except {older}</>} ·
+          <a class="up-nw" href={S.doe.href} rel="noopener" target="_blank">DOE program page&nbsp;↗</a>
         </p>
       </div>
       <Photo name="attic-insulation-inspection" eager />
@@ -155,7 +187,7 @@ const schema = [
             <dt>Law</dt><dd>Inflation Reduction Act Sec. 50121 (42 U.S.C. 18795)</dd>
             <dt>Funding</dt><dd>$4.3 billion, available through September 30, 2031</dd>
             <dt>Pays for</dt><dd>Whole-home projects, with rebates set by modeled or measured energy savings and household income. Open programs that state a threshold start at 20% modeled savings (Georgia, Indiana, North Carolina, Rhode Island, Wisconsin).</dd>
-            <dt>Who</dt><dd>Set by each state. Wisconsin opens HOMES to all incomes; North Carolina and Michigan limit it to low- and moderate-income households.</dd>
+            <dt>Who</dt><dd>Set by each state. Wisconsin and West Virginia open HOMES to all incomes; North Carolina limits it to income-qualified households.</dd>
           </dl>
           <p class="ex-h">Two open programs, as published</p>
           <p class="ex"><strong>Georgia:</strong> {clean(GA.homes.amounts)}</p>
@@ -190,7 +222,7 @@ const schema = [
           </div>
           <p class="up-meta">
             <a href={VA.hear.url!} rel="noopener" target="_blank">Virginia Energy FAQ&nbsp;↗</a> ·
-            <a href={NC.hear.url!} rel="noopener" target="_blank">NC DEQ&nbsp;↗</a> ·
+            <a href={NC.homes.url!} rel="noopener" target="_blank">NC DEQ&nbsp;↗</a> ·
             <a href={S.statute50122.href} rel="noopener" target="_blank">42 U.S.C. 18795a&nbsp;↗</a> · verified {VERIFIED}
           </p>
         </article>
@@ -247,8 +279,8 @@ const schema = [
           <li><strong>Plan for insulation and air sealing first,</strong> unless your home already meets your state’s level.</li>
           <li><strong>A reservation approved before your state changed its rules may still be paid.</strong></li>
           <li>
-            <strong>Some state pages don’t say yet how they’ve applied the new rules,</strong> including Michigan,
-            New Mexico, Rhode Island, California and DC. Ask the program before you buy equipment.
+            <strong>Some state pages don’t say yet how they’ve applied the new rules:</strong> New York’s EmPower+
+            page and DC’s AHEP page still describe replacing gas or oil systems. Ask the program before you buy equipment.
           </li>
         </ul>
       </div>
@@ -257,8 +289,8 @@ const schema = [
     <section class="up-s" id="states" aria-labelledby="states-h">
       <h2 class="up-sec" id="states-h">Where they’re open now</h2>
       <p class="up-intro">
-        Checked against each state’s own page on {VERIFIED}. {taking} are taking applications for at least one
-        program. Each state page quotes the state’s wording and links the official site.
+        {statesCheckedLine()} {taking} are taking applications for at least one program. Each state page quotes the
+        state’s wording and links the official site.
       </p>
       {(['open', 'limited', 'closed'] as const).map((g) => (
         <>
@@ -274,7 +306,7 @@ const schema = [
           <>{i > 0 && ' · '}<a href={`/programs/states/${s.slug}/`}>{s.name}</a>{s.mapOnly && <span class="q" title="No state page could be checked">*</span>}</>
         ))}
       </p>
-      <p class="small">* No state program page could be checked; the status comes from the Building Performance Association’s June 2026 map.</p>
+      <p class="small">* No state page we could read gives a status; the status comes from the Building Performance Association’s June 2026 map.</p>
       <p class="up-related">
         <a class="btn btn-ghost" href="/programs/states/">Every state with its exact wording →</a>
       </p>
@@ -285,13 +317,13 @@ const schema = [
       <ol class="up-steps measure">
         <li><p><strong>Find your state’s program.</strong> Open your state’s page in our <a href="/programs/states/">state list</a>; it links the official program site. You apply through the state or its contractors, not through DOE.</p></li>
         <li><p><strong>Check income eligibility.</strong> States use area median income (AMI). For HEEHR, households above 150% of AMI aren’t eligible; below 80% of AMI, rebates can cover up to 100% of the cost. Some states accept enrollment in other programs as proof: Arizona lists SNAP, AHCCCS/Medicaid, LIHEAP, Lifeline, Head Start and public housing.</p></li>
-        <li><p><strong>Use a participating contractor or retailer.</strong> Most programs pay through enrolled contractors, such as TECH-certified, HEEHRA-trained contractors in California, MiHER Registered Contractors in Michigan and registered contractors in North Carolina. Wisconsin, Arizona and New Mexico also use retail coupons.</p></li>
+        <li><p><strong>Use a participating contractor or retailer.</strong> Most programs pay through enrolled contractors, such as program-approved contractors in Georgia, registered contractors in North Carolina and IRA Registered Contractors in Wisconsin. Arizona and New Mexico also use retail coupons.</p></li>
         <li><p><strong>For HOMES, start with an energy assessment.</strong> The rebate depends on modeled savings. The assessment can carry a fee: Georgia warns of possible costs, Wisconsin gives low-income households up to $500 toward it, and North Carolina’s is free. Assessors usually have to be enrolled in the state program (Oregon requires every contractor, home energy assessor and energy modeler offering rebates to enroll), so check before you book one.</p></li>
         <li><p><strong>Get approved before work starts.</strong> Colorado guarantees a rebate only after a formal reservation notice, and several states say rebates aren’t retroactive.</p></li>
       </ol>
 
       <h3 class="up-sub" id="apply-now">Taking applications now</h3>
-      <p class="up-intro">Official program pages for the {taking} where at least one program is taking applications, as checked {VERIFIED}.</p>
+      <p class="up-intro">Official program pages for the {taking} where at least one program is taking applications, as checked {STATES_CHECKED}.</p>
       <div class="ap-grid">
         {applyNow.map((a) => (
           <div class="ap">
@@ -308,7 +340,7 @@ const schema = [
       <h3>Gotchas</h3>
       <ul class="up-list">
         <li><strong>Scams.</strong> Kentucky says anyone offering its rebates before launch “is misinformed,” North Dakota calls current offers likely scams, and Alaska and California warn of rebate scams. Indiana says its program contractors don’t go door to door.</li>
-        <li><strong>Money runs out.</strong> Colorado’s single-family rebates closed when its funds reached $0. California’s are fully reserved, with a waitlist. Michigan paused new income-qualified applications in several districts, which covers every county in metro Detroit.</li>
+        <li><strong>Money runs out.</strong> Colorado’s single-family rebates closed when its funds reached $0, California’s HEEHRA rebates are fully reserved, and Wisconsin’s HEEHR money is fully reserved, with only self-installed equipment claims accepted through February 28, 2027. Michigan paused all new applications on December 22, 2026 and expects to reopen in spring or early summer 2027.</li>
         <li><strong>Stale state pages.</strong> Some state pages haven’t been updated since 2024 or 2025 and still show launch dates that have passed, including Delaware, Iowa, Nevada and Wyoming.</li>
         <li><strong>Look-alike state programs.</strong> Washington’s state-funded HEAR, Oregon’s heat pump programs, DC’s DCSEU residential rebates and Alaska’s $10,000 new-home rebate are state programs, not the federal rebates.</li>
         <li><strong>No federal tax credit to combine.</strong> The 25C and 25D credits ended for work after December 31, 2025. <a href="/programs/federal-tax-credits/">What ended</a></li>
@@ -335,7 +367,7 @@ const schema = [
       <LeadFormUS context="us-home-energy-rebates" />
     </div>
 
-    <ProgramSources sources={sources} verified={VERIFIED} note="The state-by-state status comes from each state’s page; see the state pages for those sources." />
+    <ProgramSources sources={sources} verified={VERIFIED} note={`DOE’s program page and resources page and the state rows were read again on ${STATES_CHECKED}. The state-by-state status comes from each state’s page; see the state pages for those sources.`} />
 
     <p class="up-related">
       <a class="btn btn-ghost" href="/programs/">Full program tracker</a>
@@ -370,6 +402,7 @@ const schema = [
   .nl { font-size: 15px; line-height: 2; margin: 10px 0 4px; }
   .nl .q { color: var(--faint); margin-left: 1px; }
   .hero-text :global(.pstat) { margin-top: 4px; }
+  .her-ans strong { color: var(--ink); }
   .ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
   .ap { display: grid; gap: 2px; padding: 11px 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--pine); border-radius: var(--radius); }
   .ap-n { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; }

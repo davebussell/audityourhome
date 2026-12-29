@@ -12,10 +12,10 @@ import StateTileMap from '../../components/us/StateTileMap.astro';
 import FaqList from '../../components/us/FaqList.astro';
 import LeadFormUS from '../../components/us/LeadFormUS.astro';
 import { organizationSchema, faqSchema } from '../../lib/schema';
-import { METROS, FEDERAL, US_VERIFIED, STATE_NAMES } from '../../lib/us/data';
+import { METROS, FEDERAL, STATE_NAMES } from '../../lib/us/data';
 import { US_RECORDS_CHECKED } from '../../lib/us/record-dates';
 import { hasFreeVisitForAll, andList } from '../../lib/us/metro-view';
-import { STATES } from '../../lib/us/programs';
+import { STATES, STATES_CHECKED } from '../../lib/us/programs';
 import { profile } from '../../lib/climate';
 import { REGION_KEYS } from '../../lib/us/photos';
 
@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     q: 'Are the federal Home Energy Rebates open in my state?',
-    a: `It depends on the state, because each state runs its own program. Checking state pages on ${US_VERIFIED}, we found at least one rebate pathway taking applications in ${openCount} states${dcTaking ? ' plus DC' : ''}: ${andList(OPEN_STATES)}, often with income limits, waitlists or only some measures. The Building Performance Association’s June 2026 map counts ${bpaCount ?? 'twelve'} states plus DC as launched.${azNote ? ' Arizona’s page couldn’t be checked in that pass, but our Phoenix research found Efficiency Arizona accepting applications under the new rules.' : ''} DOE no longer publishes a current state-by-state list, and it rewrote the program rules effective May 29, 2026, so check your state’s own page before you buy anything.`,
+    a: `It depends on the state, because each state runs its own program. Checking state pages, most of them on ${STATES_CHECKED}, we found at least one rebate pathway taking applications in ${openCount} states${dcTaking ? ' plus DC' : ''}: ${andList(OPEN_STATES)}, often with income limits, waitlists or only some measures. The Building Performance Association’s June 2026 map counts ${bpaCount ?? 'twelve'} states plus DC as launched.${azNote ? ' Arizona’s page couldn’t be checked in that pass, but our Phoenix research found Efficiency Arizona accepting applications under the new rules.' : ''} DOE no longer publishes a current state-by-state list, and it rewrote the program rules effective May 29, 2026, so check your state’s own page before you buy anything.`,
   },
   {
     q: 'What does a home energy audit cost?',
@@ -202,7 +202,7 @@ const tests = [
           <span class="chip chip-info">{openCount} states{dcTaking ? ' + DC' : ''}</span>
           <h3>Most states aren’t paying yet</h3>
           <p>
-            On {US_VERIFIED}, at least one federal rebate pathway was taking applications in {openCount} states{dcTaking ? ' plus DC' : ''}:
+            On {STATES_CHECKED}, at least one federal rebate pathway was taking applications in {openCount} states{dcTaking ? ' plus DC' : ''}:
             {andList(OPEN_STATES)}, often with income limits or only some measures. On the map, {takingGreen} of them are green (fully
             open) and {takingAmber} amber (open with limits). Elsewhere they’re paused, closed or not launched.
           </p>
@@ -217,7 +217,7 @@ const tests = [
           <h3>Is your state paying out?</h3>
           <p>
             Each square is a state; tap yours. Green means at least one federal rebate pathway was fully open on
-            {US_VERIFIED}, amber means it’s open with limits, paused or waitlisted, red means it closed after the money was reserved, and grey means
+            {STATES_CHECKED}, amber means it’s open with limits, paused or waitlisted, red means it closed after the money was reserved or the state isn’t taking part, and grey means
             it hasn’t launched or the state posts no status.
           </p>
           <p class="map-cta"><a class="btn btn-light" href="/programs/states/">All 50 states and DC →</a></p>

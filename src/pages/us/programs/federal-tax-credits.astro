@@ -9,7 +9,7 @@ import ProgramSources from '../../../components/us/ProgramSources.astro';
 import { ogFor } from '../../../lib/photos';
 import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../lib/schema';
 import { statusChip, metroBySlug } from '../../../lib/us/data';
-import { TAX, src, dedupe, clean, takingPhrase, fmtISO, VERIFIED } from '../../../lib/us/programs';
+import { TAX, src, dedupe, clean, takingPhrase, fmtISO, STATES_CHECKED, VERIFIED } from '../../../lib/us/programs';
 
 const C = TAX['25C'];
 const D = TAX['25D'];
@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: 'What replaced the federal home energy credits?',
-    a: `No new federal credit. The help that remains comes from state-run Home Energy Rebates (taking applications in ${taking} as of ${VERIFIED}), utility programs and the Weatherization Assistance Program for income-qualified households.`,
+    a: `No new federal credit. The help that remains comes from state-run Home Energy Rebates (taking applications in ${taking} as of ${STATES_CHECKED}), utility programs and the Weatherization Assistance Program for income-qualified households.`,
   },
 ];
 

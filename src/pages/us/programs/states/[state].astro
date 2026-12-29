@@ -12,7 +12,7 @@ import { statusChip } from '../../../../lib/us/data';
 import { cleanStatus } from '../../../../lib/us/clean';
 import {
   STATES, stateBySlug, stateLede, baselineNote, metroProgramsFor, metroName, nameIn, NameStart,
-  PROG_LABEL, TAX, BPA_SOURCE, src, dedupe, clean, fmtISO, VERIFIED, takesApplications, type ProgView,
+  PROG_LABEL, TAX, BPA_SOURCE, src, dedupe, clean, fmtISO, VERIFIED, takesApplications, stateChecked, type ProgView,
 } from '../../../../lib/us/programs';
 
 export function getStaticPaths() {
@@ -23,10 +23,11 @@ const s = stateBySlug(Astro.params.state!)!;
 const progs: ProgView[] = [s.hear, s.homes];
 const viaProgs = progs.filter((p) => p.via);
 const lede = stateLede(s);
-const checked = fmtISO(s.hear.checked);
+// "on December 29, 2026", or "between October 12 and December 29, 2026" when the state's two rows were checked on different days
+const checked = stateChecked(s);
 
 const title = `${s.name} home energy rebates (2026): HOMES and HEEHR status | AuditYourHome`;
-const description = lede.length > 120 ? `${lede} Checked ${VERIFIED}.` : `${lede} Program names, amounts and official links, checked ${VERIFIED}.`;
+const description = lede.length > 120 ? `${lede} Checked ${checked}.` : `${lede} Program names, amounts and official links, checked ${checked}.`;
 
 const metros = s.metros
   .map((m) => metroProgramsFor(m, s.code))
@@ -50,7 +51,7 @@ const admins = [...new Set(progs.map((p) => p.administrator).filter(Boolean))] a
 const faqs = [
   {
     q: `Are Home Energy Rebates available in ${nameIn(s)} right now?`,
-    a: `${lede} As checked on ${checked}, HEEHR: ${words(s.hear)}. HOMES: ${words(s.homes)}.${s.mapOnly ? ` ${baselineNote(s)}` : ''}`,
+    a: `${lede} As checked ${checked}, HEEHR: ${words(s.hear)}. HOMES: ${words(s.homes)}.${s.mapOnly ? ` ${baselineNote(s)}` : ''}`,
   },
   {
     q: `Who runs Home Energy Rebates in ${nameIn(s)}?`,
@@ -123,7 +124,7 @@ const auditPoints = [
           {lede} Federal tax credits for home energy upgrades ended after 2025; income-qualified households can still
           apply for weatherization.
         </p>
-        <p class="up-meta">Checked against {nameIn(s)}’s own pages on {checked}</p>
+        <p class="up-meta">Checked against {nameIn(s)}’s own pages {checked}</p>
       </div>
       <aside class="card card-pad glance" aria-label={`${s.name} at a glance`}>
         <StateTileMap compact legend={false} current={s.code} />

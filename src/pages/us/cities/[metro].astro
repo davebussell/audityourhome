@@ -21,7 +21,7 @@ import MetroSignature from '../../../components/us/MetroSignature.astro';
 import { regionKeyFor } from '../../../lib/us/visual';
 import { REGION_PHOTOS } from '../../../lib/us/photos';
 import { breadcrumbSchema, faqSchema } from '../../../lib/schema';
-import { onOrBetween, metroDates, latestISO } from '../../../lib/us/record-dates';
+import { onOrBetween, metroDates, latestISO, longDate } from '../../../lib/us/record-dates';
 import { ogFor } from '../../../lib/photos';
 import { METROS, FEDERAL, US_VERIFIED, fmtInt } from '../../../lib/us/data';
 import type { Metro } from '../../../lib/us/data';
@@ -66,6 +66,9 @@ const sameState = relatedMetros(m);
 const region = regionOf(m);
 const related = sameState.length ? sameState : METROS.filter((o) => o.slug !== m.slug && regionOf(o) === region);
 const herSummary = cleanText(her.summary);
+// The status line can come from the state table, re-read later than this metro's record; then the summary says its own date.
+const herSummaryDated = her.summaryChecked && her.checked && her.summaryChecked < her.checked ? longDate(her.summaryChecked) : null;
+const herTableChecked = onOrBetween(herRows.flatMap((r) => [r.hear.checked, r.homes.checked]).filter((x): x is string => !!x));
 const income = (d.incomeQualified ?? []) as any[];
 const util = d.utilities ?? {};
 // Utility notes come from the research record: keep the homeowner guidance, move "couldn't confirm" lines to the limits note.
@@ -424,10 +427,10 @@ const pn26 = (herOverview.sources as any[]).find((s) => /program-notice-26-2/.te
         <StatusLine text={her.text} chip={her.chip} href={her.url} checked={her.checked} />
         {her.programName && <p class="small her-p"><strong>Program:</strong> {her.programName}</p>}
         {her.administrator && <p class="small her-p"><strong>Run by:</strong> {her.administrator}</p>}
-        {herSummary && <p class="small her-p">{herSummary}</p>}
+        {herSummary && <p class="small her-p">{herSummaryDated && `From our metro research (${herSummaryDated}): `}{herSummary}</p>}
       </div>
       <div class="tablewrap card her-table">
-        <table class="stack" aria-label={`Federal Home Energy Rebates by state, checked ${US_VERIFIED}`}>
+        <table class="stack" aria-label={`Federal Home Energy Rebates by state, checked ${herTableChecked}`}>
           <thead>
             <tr><th scope="col">State</th><th scope="col">HEAR / HEEHR (electric appliances)</th><th scope="col">HOMES (whole-home efficiency)</th></tr>
           </thead>

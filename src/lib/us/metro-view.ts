@@ -12,7 +12,7 @@ import {
   parseCost, audienceOf, formatOf, isOtherSide, shortUtility, ruleReach, RULE_REACH, notesFor, housingPlace, stateSlug,
 } from './metro-text';
 import type { CostInfo, Audience, AuditFormat, RuleReach, MetroNotes } from './metro-text';
-import { stateByCode, stateLede, metroProgramsFor, type ProgView, type StateView } from './programs';
+import { stateByCode, stateLede, metroProgramsFor, takesApplications, type ProgView, type StateView } from './programs';
 import { cleanStatus } from './clean';
 
 export { fmtISO, stateSlug, sentence, andList } from './metro-text';
@@ -233,6 +233,8 @@ export interface HerView {
   programName: string | null;
   administrator: string | null;
   summary: string | null;
+  /** the date of the metro record the summary comes from (it can be older than the status line, which may come from the state table) */
+  summaryChecked: string | null;
   /** true when the metro record had no status and the 50-state table filled in */
   fromStateTable: boolean;
 }
@@ -251,16 +253,19 @@ export function herStatus(m: Metro): HerView {
   const st = (m.data.states ?? [])[0];
   const sv = stateByCode(st);
   if (sv) {
-    const lead = [sv.hear, sv.homes].sort((a, b) => HER_RANK[a.chip.status] - HER_RANK[b.chip.status])[0];
+    // between two programs of the same rank, the one taking applications leads (DC: HOMES through AHRA, not AHEP's waitlist)
+    const lead = [sv.hear, sv.homes].sort((a, b) => HER_RANK[a.chip.status] - HER_RANK[b.chip.status] || Number(takesApplications(b.chip)) - Number(takesApplications(a.chip)))[0];
     const local = metroProgramsFor(m, st).localRebates;
     return {
       text: local ? `${cleanStatus(local.status)} Statewide: ${stateLede(sv)}` : stateLede(sv),
       chip: local?.chip ?? lead.chip,
       url: (local ? s.url : null) ?? lead.url ?? sv.hear.url ?? sv.homes.url ?? null,
-      checked: (local ? s.checked : null) ?? lead.checked ?? null,
+      // a metro record can carry a newer date for its status line alone (statusChecked) than for the rest of it
+      checked: (local ? s.statusChecked ?? s.checked : null) ?? lead.checked ?? null,
       programName: s.programName ?? lead.programName ?? null,
       administrator: s.administrator ?? lead.administrator ?? null,
       summary: s.summary ?? null,
+      summaryChecked: s.checked ?? null,
       fromStateTable: !local,
     };
   }
@@ -272,6 +277,7 @@ export function herStatus(m: Metro): HerView {
     programName: s.programName ?? null,
     administrator: s.administrator ?? null,
     summary: s.summary ?? null,
+    summaryChecked: s.checked ?? null,
     fromStateTable: false,
   };
 }

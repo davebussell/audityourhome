@@ -13,12 +13,30 @@ import { ogFor } from '../../../lib/photos';
 import { breadcrumbSchema } from '../../../lib/schema';
 import { statusChip, METROS } from '../../../lib/us/data';
 import {
-  STATES, COUNTS, TAX, otherFederal, src, stateByCode, takingPhrase, metroName, metroStates, VERIFIED,
+  STATES, COUNTS, TAX, otherFederal, src, stateByCode, takingPhrase, metroName, metroStates, STATES_CHECKED, statesCheckedLine, VERIFIED,
 } from '../../../lib/us/programs';
 
 const taking = takingPhrase();
+// states that launched or were set to launch, where new applications are now paused or waitlisted (no program taking applications)
+const pausedOnly = STATES.filter((s) => !s.taking && s.group === 'limited');
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const pausedLabels = new Set(pausedOnly.flatMap((s) => [s.hear.chip, s.homes.chip].filter((c) => c.status === 'limited').map((c) => c.label)));
+const one = pausedOnly.length === 1;
+const pausedVerb = [...pausedLabels].every((l) => l === 'Paused')
+  ? (one ? 'has paused its program' : 'have paused their programs')
+  : [...pausedLabels].every((l) => l === 'Waitlist')
+    ? (one ? 'has opened only a waitlist' : 'have opened only a waitlist')
+    : (one ? 'has paused its program or opened only a waitlist' : 'have paused their programs or opened only a waitlist');
+const pausedNote = pausedOnly.length ? `, ${andList(pausedOnly.map((s) => s.name))} ${pausedVerb}` : '';
+// states in the closed group: not taking part, or closed once the money was reserved
+const closedOnly = STATES.filter((s) => s.group === 'closed');
+const outOnly = closedOnly.every((s) => [s.hear.chip, s.homes.chip].every((c) => c.status !== 'closed' || c.label === 'Not participating'));
+const closedVerb = outOnly
+  ? (closedOnly.length === 1 ? 'is not taking part' : 'are not taking part')
+  : (closedOnly.length === 1 ? 'has closed its program to new applicants' : 'have closed their programs to new applicants');
+const closedNote = closedOnly.length ? `, ${andList(closedOnly.map((s) => s.name))} ${closedVerb}` : '';
 const title = 'US home energy rebates and programs in 2026: what’s open | AuditYourHome';
-const description = `Federal energy tax credits ended after 2025; Home Energy Rebates are open in ${taking}. Every federal program and all 50 states, checked ${VERIFIED}.`;
+const description = `Federal energy tax credits ended after 2025; as of ${STATES_CHECKED}, Home Energy Rebates are open in ${taking}. Every federal program and all 50 states.`;
 
 const S = {
   pl21: { label: 'Public Law 119-21', href: src(/PLAW-119publ21/).href },
@@ -37,6 +55,10 @@ const S = {
   bpa: { label: 'Trade-group map, June 2026', href: src(/06\.2026-State-Home-Energy-Rebates-Factsheet/).href },
   wap: { label: 'DOE WAP', href: src(/scep\/wap\/weatherization-assistance-program$/).href },
   wpn262: { label: 'DOE WPN 26-2', href: src(/wap-wpn-26-2\.pdf/).href },
+  wv: { label: 'West Virginia Office of Energy', href: src(/west-virginia-office-of-energy-launches-home-energy-rebate-programs-statewide/).href },
+  or: { label: 'Oregon Department of Energy', href: src(/energyinfo\.oregon\.gov\/blog\/2026\/11\/13/).href },
+  wa: { label: 'Washington Commerce', href: stateByCode('WA')!.hear.url! },
+  mi: { label: 'Michigan EGLE', href: src(/egle\/faqs\/climate-and-energy\/home-energy-rebates-program$/).href },
   liheap: { label: 'HHS ACF', href: src(/acf\.gov\/ocs\/programs\/liheap$/).href },
   liheapFinal: { label: 'ACF FY2026 final release', href: src(/final-block-grant-funding-release-ffy-2026/).href },
   estar: { label: 'DOE ENERGY STAR page', href: src(/buildings\/energy-starr/).href },
@@ -60,6 +82,10 @@ const changes = [
   { d: 'September 23, 2026', t: 'Rhode Island launched HOMES for income-eligible multifamily buildings of five or more units.', s: S.ri },
   { d: 'September 30, 2026', t: 'Maryland resubmitted its rebate applications under the new rules. Its launch depends on DOE approval.', s: S.md },
   { d: 'October 1, 2026', t: 'FY2027 began under a continuing resolution (Public Law 119-103) that funds programs at FY2026 rates through December 11, 2026.', s: S.pl103 },
+  { d: 'October 5, 2026', t: 'West Virginia launched both Home Energy Rebate programs statewide.', s: S.wv },
+  { d: 'November 13, 2026', t: 'Oregon announced DOE approval to launch its rebates; applications are expected in early 2027.', s: S.or },
+  { d: 'December 2, 2026', t: 'DOE approved Washington to launch its rebates; Commerce expects applications in February 2027.', s: S.wa },
+  { d: 'December 22, 2026', t: 'Michigan paused all new MiHER rebate applications and expects to reopen in spring or early summer 2027.', s: S.mi },
 ];
 
 const open = statusChip('open');
@@ -83,7 +109,7 @@ const schema = [
         <p class="lede measure">
           The federal tax credits most guides still quote ended with 2025. The new Home Energy Rebates
           run state by state, and most states haven’t opened them. Every program below links to its
-          official source, checked on {VERIFIED}.
+          official source, checked on {VERIFIED}; the state rebate rows were read again on {STATES_CHECKED}.
         </p>
         <div class="up-cta">
           <a class="btn btn-primary" href="#states">Check your state</a>
@@ -120,11 +146,11 @@ const schema = [
           <span class="chip chip-info">State by state</span>
           <h3>Rebates open in {taking}</h3>
           <p>
-            Each state runs its own rebates. {taking} are taking applications for at least one of the two
-            programs. California’s and Colorado’s launched programs are closed to new applicants, and
-            {COUNTS.group['not-open']} states haven’t launched or haven’t posted a status.
+            Each state runs its own rebates. As of {STATES_CHECKED}, {taking} are taking applications for at least
+            one of the two programs{pausedNote}{closedNote}, and
+            {' '}{COUNTS.group['not-open']} states haven’t launched or haven’t posted a status.
           </p>
-          <p class="up-meta"><a href="/programs/states/">All 50 states plus DC</a> · verified {VERIFIED}</p>
+          <p class="up-meta"><a href="/programs/states/">All 50 states plus DC</a> · verified {STATES_CHECKED}</p>
         </article>
       </div>
 
@@ -166,9 +192,9 @@ const schema = [
           href="/programs/home-energy-rebates/"
           cta="How HOMES and HEEHR work now"
           chip={statusChip('partly open')}
-          status={`DOE: “Home Energy Rebates are now available in select states” (program page modified July 8, 2026). Taking applications in ${taking} as of ${VERIFIED}.`}
+          status={`DOE: “Home Energy Rebates are now available in select states” (program page updated December 1, 2026). Taking applications in ${taking} as of ${STATES_CHECKED}.`}
           sources={[S.doeHer, S.bpa]}
-          verified={VERIFIED}
+          verified={STATES_CHECKED}
         >
           <p>
             Two Inflation Reduction Act programs, funded through September 30, 2031: HOMES pays for whole-home
@@ -287,7 +313,7 @@ const schema = [
       <h2 class="up-sec" id="states-h">Home Energy Rebates by state</h2>
       <p class="up-intro">
         HEEHR pays toward electric appliances; HOMES pays toward whole-home upgrades. Each chip summarizes the
-        state’s own page as checked on {VERIFIED}; the state page quotes the exact wording and links the
+        state’s own page; {statesCheckedLine().replace(/^E/, 'e')} The state page quotes the exact wording and links the
         official source. “Unconfirmed” means the state hasn’t posted a status we can link to, so ask its energy office.
       </p>
       <div class="card card-pad up-map">
@@ -323,7 +349,7 @@ const schema = [
     <div class="card card-pad up-note">
       <h3>How this tracker works</h3>
       <p>
-        Every program here links to its official source, checked on {VERIFIED}. DOE no longer publishes a
+        Every program here links to its official source, checked on {VERIFIED}; the state rebate rows were read again on {STATES_CHECKED}. DOE no longer publishes a
         current state-by-state list, so we checked each state’s own program page and compared it with the
         Building Performance Association’s June 2026 map, a trade-group source. Where they disagree, we report
         the state’s page and say so on that state’s page. Some state pages are out of date themselves; the

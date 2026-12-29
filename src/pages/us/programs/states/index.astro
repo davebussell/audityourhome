@@ -5,17 +5,26 @@ import ProgramStyles from '../../../../components/us/ProgramStyles.astro';
 import ProgramStateTable from '../../../../components/us/ProgramStateTable.astro';
 import StateTileMap from '../../../../components/us/StateTileMap.astro';
 import ProgramSources from '../../../../components/us/ProgramSources.astro';
+import ProgramFaq from '../../../../components/us/ProgramFaq.astro';
 import { ogFor } from '../../../../lib/photos';
-import { breadcrumbSchema } from '../../../../lib/schema';
-import { STATES, COUNTS, GROUPS, GROUP_ORDER, statesIn, takingPhrase, src, dedupe, VERIFIED } from '../../../../lib/us/programs';
+import { breadcrumbSchema, faqSchema, articleSchema, EDITOR } from '../../../../lib/schema';
+import {
+  STATES, COUNTS, GROUPS, GROUP_ORDER, statesIn, takingPhrase, takingNames, othersPhrase, openNowAnswer, olderRows,
+  statesCheckedShort, STATES_CHECKED, STATES_CHECKED_ISO, src, dedupe, VERIFIED,
+} from '../../../../lib/us/programs';
 
 const taking = takingPhrase();
 const differs = STATES.filter((s) => s.differs);
 const mapOnly = STATES.filter((s) => s.mapOnly);
+// no state page could be read at all, or a page was read and gives no status
+const noPage = mapOnly.filter((s) => !s.hear.url && !s.homes.url);
+const noStatus = mapOnly.filter((s) => s.hear.url || s.homes.url);
 const via = STATES.filter((s) => s.hear.via || s.homes.via);
+const viaLabel = (s: (typeof STATES)[number]) => `${s.name}’s ${[s.hear, s.homes].filter((p) => p.via).map((p) => p.short).join(' and ')} row`;
+const older = olderRows();
 
 const title = 'Home Energy Rebates by state (2026): HOMES and HEEHR status in all 50 states | AuditYourHome';
-const description = `HOMES and HEEHR rebate status for all 50 states plus DC from each state’s own page, checked ${VERIFIED}. Open in ${taking}.`;
+const description = `As of ${STATES_CHECKED}, Home Energy Rebates (HOMES or HEEHR) are taking applications in ${taking}. Status for all 50 states and DC, from each state’s own page.`;
 
 const sources = dedupe([
   src(/06\.2026-State-Home-Energy-Rebates-Factsheet/),
@@ -25,12 +34,23 @@ const sources = dedupe([
   src(/nccleantech\.ncsu\.edu/),
 ]);
 
+const faqs = [
+  { q: 'Which states have Home Energy Rebates open right now?', a: openNowAnswer() },
+  {
+    q: 'How is this list checked?',
+    a: `We read each state’s own program page and record its wording, then compare it with the Building Performance Association’s June 2026 map, a trade-group source, because DOE no longer publishes a state-by-state list. Where the two disagree, we report the state’s page. ${older ? `Rows were last checked on ${STATES_CHECKED}, except ${older}.` : `Every row was last checked on ${STATES_CHECKED}.`} Each state page shows the date its row was checked and links the official site.`,
+  },
+];
+
 const schema = [
   breadcrumbSchema([
     { name: 'Home', path: '/' },
     { name: 'Rebates & programs', path: '/programs/' },
     { name: 'Rebates by state', path: '/programs/states/' },
   ]),
+  faqSchema(faqs),
+  // dateModified is the day the state rows were last read on the states' own pages
+  articleSchema({ headline: 'Home Energy Rebates by state', description, path: '/programs/states/', modified: STATES_CHECKED_ISO, country: 'us' }),
 ];
 const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).join('') : `${xs.slice(0, -1).map((x) => x.name).join(', ')} and ${xs.at(-1)!.name}`);
 ---
@@ -46,10 +66,18 @@ const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).
       <div class="hero-text">
         <p class="eyebrow">Home Energy Rebates · 50 states plus DC</p>
         <h1>Home Energy Rebates by state</h1>
-        <p class="lede measure">
-          Where the two federal rebate programs stand in every state, from each state’s own program page as checked on
-          {' '}{VERIFIED}. HEEHR pays toward electric appliances; HOMES pays toward whole-home upgrades.
-          {' '}{taking} are taking applications for at least one of them.
+        <p class="lede measure st-ans">
+          <strong>As of {STATES_CHECKED}, {taking} are taking applications</strong> for at least one of the two federal
+          Home Energy Rebates programs, HOMES or HEEHR: {takingNames()}. In {othersPhrase()}, neither program is taking
+          applications, or the state posts no status.
+        </p>
+        <p class="measure st-sub">
+          DOE funds both programs through September 30, 2031, but each state runs its own. HEEHR pays toward electric
+          appliances; HOMES pays toward whole-home upgrades. Below, every state’s status in the state’s own words.
+        </p>
+        <p class="up-meta">
+          Checked by <a href={EDITOR.path}>{EDITOR.name}</a> on <time datetime={STATES_CHECKED_ISO}>{STATES_CHECKED}</time> against each
+          state’s own program page{older && <>, except {older}</>}.
         </p>
         <p class="up-related" style="margin:18px 0 0">
           <a class="btn btn-ghost btn-sm" href="/programs/home-energy-rebates/">How the programs work →</a>
@@ -64,7 +92,7 @@ const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).
             <span>{GROUPS[g].label}</span>
           </a>
         ))}
-        <p class="up-meta g-f">Checked {VERIFIED}</p>
+        <p class="up-meta g-f">{statesCheckedShort()}</p>
       </aside>
     </div>
 
@@ -80,11 +108,12 @@ const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).
       <p>
         DOE no longer publishes a current state-by-state list; its old status map shows “Last updated 04/09/2024.” We
         checked each state’s own page and compared it with the Building Performance Association’s June 2026 map, a
-        trade-group source. Where they disagree, we report the state’s page{differs.length > 0 && <>: {list(differs)} differs from the map</>}.
+        trade-group source. Where they disagree, we report the state’s page{differs.length > 0 && `: ${list(differs)} ${differs.length === 1 ? 'differs' : 'differ'} from the map`}.
       </p>
       <p>
-        {mapOnly.length > 0 && <>No state page could be checked for {list(mapOnly)}, so their status comes from that map and the chip says Unconfirmed. </>}
-        {via.length > 0 && <>For {list(via)}, the status comes from our metro research, which reached the program’s own site; the state pages explain. </>}
+        {noPage.length > 0 && <>No state page could be read for {list(noPage)}, so {noPage.length === 1 ? 'its' : 'their'} status comes from that map and the chip says Unconfirmed. </>}
+        {noStatus.length > 0 && <>{list(noStatus)}’s page describes the rebates without giving a status, so the chip says Unconfirmed. </>}
+        {via.length > 0 && <>For {list(via.map((s) => ({ name: viaLabel(s) })))}, the status comes from our metro research, which reached the program’s own site; the state pages explain. </>}
         Some state pages are themselves out of date, and the state pages note when.
       </p>
     </div>
@@ -104,7 +133,9 @@ const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).
       <LeadFormUS context="us-rebates-by-state" />
     </div>
 
-    <ProgramSources sources={sources} verified={VERIFIED} note="Each state page lists the state’s own sources." />
+    <ProgramFaq faqs={faqs} />
+
+    <ProgramSources sources={sources} verified={VERIFIED} note={`DOE’s program page and the state rows were read again on ${STATES_CHECKED}. Each state page lists the state’s own sources.`} />
 
     <p class="up-related">
       <a class="btn btn-ghost" href="/programs/">Full program tracker</a>
@@ -127,4 +158,6 @@ const list = (xs: { name: string }[]) => (xs.length < 2 ? xs.map((x) => x.name).
   .jump { margin: 0 0 8px; }
   .jump-h { margin: 0 0 4px; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .jump-l { margin: 0; font-size: 14.5px; line-height: 1.9; }
+  .st-ans strong { color: var(--ink); }
+  .st-sub { margin: 10px 0 0; color: var(--muted); font-size: 15.5px; }
 </style>
