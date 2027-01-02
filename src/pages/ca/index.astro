@@ -427,4 +427,15 @@ const quickPrivacy = ACCOUNTS_ENABLED
   .guides-link { margin-top: 14px; }
   .pro-band { padding: 48px 0; }
   .pro-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+
+  /* Phones: the plan form comes right after the headline (core sites review, Dave's pick 2027-01-01) */
+  @media (max-width: 900px) {
+    .hero-grid { row-gap: 0; }
+    .hero-copy { display: contents; }
+    .hero-copy .eyebrow { order: 1; }
+    .hero-copy h1 { order: 2; }
+    .hero-form { order: 3; margin-top: 20px; }
+    .hero-copy .lede { order: 4; margin-top: 24px; }
+    .hero-copy .trust-list { order: 5; }
+  }
 </style>
